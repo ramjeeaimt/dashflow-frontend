@@ -454,42 +454,41 @@ const EmployeeModal = ({
 
   return (
     <div className="fixed inset-0 bg-sidebar/40 backdrop-blur-md flex items-center justify-center z-50 p-0 md:p-4 animate-in fade-in duration-300">
-      <div className="bg-card rounded-none md:rounded-lg w-full max-w-5xl h-full md:h-auto md:max-h-[90vh] flex flex-col overflow-hidden text-foreground shadow-sm border border-border">
-        {/* Header */}
-        <div className="flex items-center justify-between px-8 py-6 bg-card border-b border-border">
-          <div className="flex items-center space-x-5">
-            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center border border-border">
-              <Icon name="User" size={24} className="text-primary" />
+      <div className="bg-card rounded-none md:rounded-lg w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden text-foreground shadow-sm border border-border">
+        <div className="flex items-center justify-between px-3 py-2 bg-card border-b border-border">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-md bg-primary/10 flex items-center justify-center border border-border shrink-0">
+              <Icon name="User" size={16} className="text-primary" />
             </div>
-            <div>
-              <h2 className="text-xl font-bold text-foreground tracking-tight">{modalTitle}</h2>
-              {employee && <p className="text-xs font-semibold text-muted-foreground/70 mt-0.5">ID: {employee?.id || employee?._id}</p>}
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-foreground tracking-tight">{modalTitle}</h2>
+              {employee && <p className="text-[10px] text-muted-foreground truncate">ID: {employee?.id || employee?._id}</p>}
             </div>
           </div>
-          <button onClick={onClose} className="p-2.5 bg-muted/60 text-muted-foreground/70 hover:text-foreground hover:bg-muted transition-all rounded-xl border border-border">
-            <Icon name="X" size={20} />
+          <button onClick={onClose} className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors rounded-md">
+            <Icon name="X" size={16} />
           </button>
         </div>
 
-        <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
+        <div className="flex flex-col md:flex-row min-h-0">
           {/* Side Tabs - Modern Style */}
-          <div className="w-full md:w-64 bg-muted/50 border-b md:border-b-0 md:border-r border-border flex flex-col">
-            <div className="p-4 md:p-5 border-b border-border hidden md:block">
-              <p className="text-[11px] font-bold text-muted-foreground/70 uppercase tracking-wide">Information Sections</p>
+          <div className="w-full md:w-48 bg-muted/40 border-b md:border-b-0 md:border-r border-border flex flex-col">
+            <div className="px-3 py-2 border-b border-border hidden md:block">
+              <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Sections</p>
             </div>
-            <nav className="flex md:flex-col p-2 md:p-3 space-y-0 md:space-y-1 space-x-2 md:space-x-0 overflow-x-auto md:overflow-x-visible no-scrollbar">
+            <nav className="flex md:flex-col p-1.5 gap-0.5 overflow-x-auto md:overflow-x-visible no-scrollbar">
               {tabs?.map((tab) => {
                 const hasError = hasTabError(tab.id);
                 return (
                   <button
                     key={tab?.id}
                     onClick={() => setActiveTab(tab?.id)}
-                    className={`flex-shrink-0 md:flex-shrink-1 flex items-center space-x-3 px-4 py-2.5 md:py-3 text-left text-xs md:text-sm font-semibold rounded-xl transition-all ${activeTab === tab?.id
- ? hasError ? 'bg-rose-50 text-rose-700 shadow-sm border border-rose-100 md:border-transparent' : 'bg-primary/10 text-primary shadow-sm border border-border md:border-transparent'
+                    className={`flex-shrink-0 md:flex-shrink-1 flex items-center gap-2 px-2.5 py-1.5 text-left text-xs font-medium rounded-md transition-colors ${activeTab === tab?.id
+ ? hasError ? 'bg-rose-50 text-rose-700' : 'bg-primary/10 text-primary'
  : hasError ? 'text-rose-600 hover:bg-rose-50' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
  }`}
                   >
-                    <Icon name={tab?.icon} size={18} />
+                    <Icon name={tab?.icon} size={14} />
                     <span>{tab?.label}</span>
                     {hasError && <div className="w-1.5 h-1.5 rounded-full bg-rose-500 ml-auto" />}
                   </button>
@@ -499,14 +498,14 @@ const EmployeeModal = ({
           </div>
 
           {/* Content Area */}
-          <div className="flex-1 flex flex-col overflow-hidden bg-card">
-            <div ref={contentRef} className="p-4 sm:p-8 overflow-y-auto flex-1 custom-scrollbar">
+          <div className="flex-1 min-w-0 flex flex-col bg-card">
+            <div ref={contentRef} className="p-3 sm:p-4 overflow-y-auto max-h-[min(60vh,520px)] custom-scrollbar">
               {activeTab === 'basic' && (
-                <div className="space-y-6 md:space-y-10 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                  <div className="flex flex-col sm:flex-row items-center sm:items-start space-y-6 sm:space-y-0 sm:space-x-8 pb-6 md:pb-10 border-b border-border">
+                <div className="space-y-4 animate-in fade-in duration-200">
+                  <div className="flex items-center gap-3 pb-3 border-b border-border">
                     <div className="relative group">
-                      <div className="w-32 h-32 rounded-full overflow-hidden bg-muted/60 flex-shrink-0 border-4 border-white shadow-md ring-1 ring-slate-200 p-1 relative">
-                        <div className="w-full h-full rounded-full overflow-hidden relative flex items-center justify-center bg-primary/10 text-primary font-bold text-4xl">
+                      <div className="w-14 h-14 rounded-full overflow-hidden bg-muted flex-shrink-0 border border-border">
+                        <div className="w-full h-full rounded-full overflow-hidden relative flex items-center justify-center bg-primary/10 text-primary font-semibold text-lg">
                           {formData?.avatar ? (
                             <img
                               src={formData.avatar}
@@ -526,20 +525,20 @@ const EmployeeModal = ({
                       {(mode === 'edit' || mode === 'add') && (
                         <button
                           onClick={() => avatarInputRef.current.click()}
-                          className="absolute -bottom-1 -right-1 bg-primary text-white p-2.5 rounded-full hover:bg-primary/90 transition-all border-2 border-white shadow-sm"
+                          className="absolute -bottom-0.5 -right-0.5 bg-primary text-white p-1 rounded-full hover:bg-primary/90 transition-colors border border-white"
                         >
-                          <Icon name="Camera" size={16} />
+                          <Icon name="Camera" size={12} />
                         </button>
                       )}
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-foreground mb-4">Profile Picture</h3>
+                      <h3 className="text-xs font-semibold text-foreground mb-1.5">Profile Picture</h3>
                       {(mode === 'edit' || mode === 'add') && (
                         <div className="space-y-3">
                           <input type="file" ref={avatarInputRef} hidden accept="image/*" onChange={(e) => handleFileChange(e, 'profileImage')} />
                           <button
                             onClick={() => avatarInputRef.current.click()}
-                            className="px-5 py-2 bg-card border border-border text-xs font-semibold rounded-xl hover:bg-muted/60 transition-all shadow-sm"
+                            className="h-7 px-2.5 bg-card border border-border text-[11px] font-medium rounded-md hover:bg-muted/60 transition-colors"
                           >
                             Upload Photo
                           </button>
@@ -549,11 +548,11 @@ const EmployeeModal = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-                    <div className="space-y-2">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-2.5">
+                    <div className="space-y-1">
                       <label className="text-xs font-semibold text-muted-foreground ml-1">Employee ID (Required)</label>
                       <input
-                        className={`w-full px-4 py-2.5 bg-muted/60 border text-sm font-semibold uppercase rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-blue-400 outline-none transition-all ${errors?.employeeCode ? 'border-rose-500' : 'border-border'
+                        className={`w-full h-8 px-2.5 bg-muted/60 border text-sm font-semibold uppercase rounded-md focus:ring-1 focus:ring-ring/30 focus:border-primary outline-none transition-colors ${errors?.employeeCode ? 'border-rose-500' : 'border-border'
  }`}
                         value={formData?.employeeCode}
                         onChange={(e) => handleInputChange('employeeCode', e?.target?.value)}
@@ -576,48 +575,48 @@ const EmployeeModal = ({
                     {/* Empty div to maintain grid layout since employee ID is wide or keep it as one column */}
                     <div className="hidden md:block"></div>
 
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                       <label className="text-xs font-semibold text-muted-foreground ml-1">First Name</label>
                       <input
-                        className="w-full px-4 py-2.5 bg-muted/60 border border-border text-sm font-semibold rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-blue-400 outline-none transition-all"
+                        className="w-full h-8 px-2.5 bg-muted/60 border border-border text-sm font-semibold rounded-md focus:ring-1 focus:ring-ring/30 focus:border-primary outline-none transition-colors"
                         value={formData?.firstName} onChange={(e) => handleInputChange('firstName', e?.target?.value)} disabled={isReadOnly}
                       />
                       {errors?.firstName && <p className="text-xs text-rose-500 font-medium ml-1">{errors.firstName}</p>}
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                       <label className="text-xs font-semibold text-muted-foreground ml-1">Last Name</label>
                       <input
-                        className="w-full px-4 py-2.5 bg-muted/60 border border-border text-sm font-semibold rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-blue-400 outline-none transition-all"
+                        className="w-full h-8 px-2.5 bg-muted/60 border border-border text-sm font-semibold rounded-md focus:ring-1 focus:ring-ring/30 focus:border-primary outline-none transition-colors"
                         value={formData?.lastName} onChange={(e) => handleInputChange('lastName', e?.target?.value)} disabled={isReadOnly}
                       />
                       {errors?.lastName && <p className="text-xs text-rose-500 font-medium ml-1">{errors.lastName}</p>}
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                       <label className="text-xs font-semibold text-muted-foreground ml-1">Email Address</label>
                       <input
                         type="email"
-                        className={`w-full px-4 py-2.5 bg-muted/60 border text-sm font-medium rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-blue-400 outline-none transition-all ${errors?.email ? 'border-rose-500' : 'border-border'
+                        className={`w-full h-8 px-2.5 bg-muted/60 border text-sm font-medium rounded-md focus:ring-1 focus:ring-ring/30 focus:border-primary outline-none transition-colors ${errors?.email ? 'border-rose-500' : 'border-border'
  }`}
                         value={formData?.email} onChange={(e) => handleInputChange('email', e?.target?.value)} disabled={isReadOnly}
                       />
                       {errors?.email && <p className="text-xs text-rose-500 font-medium ml-1">{errors.email}</p>}
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                       <label className="text-xs font-semibold text-muted-foreground ml-1">Phone Number</label>
                       <input
                         type="tel"
-                        className="w-full px-4 py-2.5 bg-muted/60 border border-border text-sm font-medium rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-blue-400 outline-none transition-all"
+                        className="w-full h-8 px-2.5 bg-muted/60 border border-border text-sm font-medium rounded-md focus:ring-1 focus:ring-ring/30 focus:border-primary outline-none transition-colors"
                         value={formData?.phone} onChange={(e) => handleInputChange('phone', e?.target?.value)} disabled={isReadOnly}
                       />
                     </div>
                   </div>
 
                   {/* Skills Section */}
-                  <div className="pt-6 border-t border-border">
+                  <div className="pt-3 border-t border-border">
                     <label className="text-xs font-semibold text-muted-foreground ml-1 mb-2 block">Skills & Competencies</label>
                     <textarea
                       placeholder="Enter skills separated by commas..."
-                      className="w-full px-4 py-3 bg-muted/60 border border-border text-sm font-medium rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-blue-400 outline-none transition-all min-h-[100px] resize-none"
+                      className="w-full px-2.5 py-1.5 bg-muted/60 border border-border text-sm font-medium rounded-md focus:ring-1 focus:ring-ring/30 focus:border-primary outline-none transition-colors min-h-[72px] resize-none"
                       value={formData?.skills?.join(', ')}
                       onChange={(e) => handleInputChange('skills', e.target.value.split(',').map(s => s.trim()))}
                       disabled={isReadOnly}
@@ -627,8 +626,8 @@ const EmployeeModal = ({
               )}
 
               {activeTab === 'employment' && (
-                <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-2.5">
                     {[
                       { label: 'Department', key: 'departmentId', options: departments },
                       { label: 'Designation', key: 'designationId', options: designations },
@@ -637,14 +636,14 @@ const EmployeeModal = ({
                       { label: 'Branch', key: 'branch', options: branchOptions },
                       { label: 'Manager', key: 'manager', options: availableManagers }
                     ].map((f, i) => (
-                      <div key={i} className="space-y-2">
+                      <div key={i} className="space-y-1">
                         <label className="text-xs font-semibold text-muted-foreground ml-1">{f.label}</label>
                         <div className="relative">
                           <select
                             value={formData[f.key]}
                             onChange={(e) => handleInputChange(f.key, e.target.value)}
                             disabled={isReadOnly}
-                            className={`w-full appearance-none px-4 py-2.5 bg-muted/60 border text-xs font-semibold rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-blue-400 outline-none transition-all cursor-pointer ${errors?.[f.key] ? 'border-rose-500' : 'border-border'
+                            className={`w-full appearance-none h-8 px-2.5 bg-muted/60 border text-xs font-semibold rounded-md focus:ring-1 focus:ring-ring/30 focus:border-primary outline-none transition-colors cursor-pointer ${errors?.[f.key] ? 'border-rose-500' : 'border-border'
  }`}
                           >
                             <option value="">Select {f.label}</option>
@@ -662,7 +661,7 @@ const EmployeeModal = ({
                             <input
                               type="text"
                               placeholder="Enter custom designation..."
-                              className="w-full px-4 py-2.5 bg-card border border-border text-xs font-semibold rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-blue-400 outline-none transition-all"
+                              className="w-full h-8 px-2.5 bg-card border border-border text-xs font-semibold rounded-md focus:ring-1 focus:ring-ring/30 focus:border-primary outline-none transition-colors"
                               value={formData.customDesignation || ''}
                               onChange={(e) => handleInputChange('customDesignation', e.target.value)}
                               disabled={isReadOnly}
@@ -671,28 +670,28 @@ const EmployeeModal = ({
                         )}
                       </div>
                     ))}
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                       <label className="text-xs font-semibold text-muted-foreground ml-1">Hire Date</label>
                       <input
                         type="date"
                         value={formData?.hireDate}
                         onChange={(e) => handleInputChange('hireDate', e?.target?.value)}
                         disabled={isReadOnly}
-                        className={`w-full px-4 py-2 bg-muted/60 border text-sm font-medium rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-blue-400 outline-none transition-all ${errors?.hireDate ? 'border-rose-500' : 'border-border'
+                        className={`w-full h-8 px-2.5 bg-muted/60 border text-sm font-medium rounded-md focus:ring-1 focus:ring-ring/30 focus:border-primary outline-none transition-colors ${errors?.hireDate ? 'border-rose-500' : 'border-border'
  }`}
                       />
                       {errors?.hireDate && <p className="text-xs text-rose-500 font-medium ml-1">{errors.hireDate}</p>}
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                       <label className="text-xs font-semibold text-muted-foreground ml-1">Salary</label>
                       <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/70 text-xs font-bold">INR</span>
-                        <input type="number" value={formData?.salary} onChange={(e) => handleInputChange('salary', e?.target?.value)} disabled={isReadOnly} className="w-full pl-12 pr-4 py-2.5 bg-muted/60 border border-border text-sm font-medium rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-blue-400 outline-none transition-all" />
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground text-[10px] font-semibold">INR</span>
+                        <input type="number" value={formData?.salary} onChange={(e) => handleInputChange('salary', e?.target?.value)} disabled={isReadOnly} className="w-full pl-9 pr-2.5 h-8 bg-muted/60 border border-border text-xs font-medium rounded-md focus:ring-1 focus:ring-ring/30 focus:border-primary outline-none transition-colors" />
                       </div>
                     </div>
 
                     {/* Employee Type & WFH */}
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                       <label className="text-xs font-semibold text-muted-foreground ml-1">Work Setting</label>
                       <div className="flex space-x-4 pt-1">
                         {['office', 'hybrid', 'remote'].map((type) => (
@@ -712,7 +711,7 @@ const EmployeeModal = ({
                       </div>
                     </div>
 
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                       <label className="text-xs font-semibold text-muted-foreground ml-1">Work From Home</label>
                       <div className="flex items-center space-x-3 pt-1">
                         <button
@@ -738,7 +737,7 @@ const EmployeeModal = ({
 
                     {/* Working Hours - Added Square Styling */}
                     <div className="col-span-1 md:col-span-2 pt-4">
-                      <div className="bg-muted/60 border border-border p-6 rounded-none space-y-6">
+                      <div className="bg-muted/60 border border-border p-3 rounded-none space-y-6">
                         <div className="flex items-center space-x-3 border-b border-border pb-4">
                           <div className="w-8 h-8 bg-primary/10 text-primary flex items-center justify-center rounded-none border border-border">
                             <Icon name="Clock" size={16} />
@@ -749,7 +748,7 @@ const EmployeeModal = ({
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                           <div className="space-y-3">
                             <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-tight ml-0.5">Start Time</label>
                             <div className="relative group">
@@ -787,7 +786,7 @@ const EmployeeModal = ({
                   </div>
 
                   {/* System Roles */}
-                  <div className="pt-6 border-t border-border">
+                  <div className="pt-3 border-t border-border">
                     <label className="text-xs font-semibold text-muted-foreground ml-1 mb-4 block">System Authorization Roles</label>
                     {errors?.roleIds && <p className="text-xs text-rose-500 font-medium ml-1 mb-3">{errors.roleIds}</p>}
                     <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
@@ -801,7 +800,7 @@ const EmployeeModal = ({
                               const newRoles = isSelected ? formData.roleIds.filter(id => id !== role.id) : [...formData.roleIds, role.id];
                               handleInputChange('roleIds', newRoles);
                             }}
-                            className={`flex items-center space-x-3 p-4 border transition-all rounded-xl text-left ${isSelected
+                            className={`flex items-center gap-2 px-2.5 py-2 border transition-colors rounded-md text-left ${isSelected
  ? 'bg-primary/10 border-border ring-1 ring-ring/20'
  : 'bg-card border-border text-muted-foreground hover:border-border hover:bg-muted/50'
  }`}
@@ -819,19 +818,19 @@ const EmployeeModal = ({
               )}
 
               {activeTab === 'permissions' && (
-                <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                  <div className="flex items-center justify-between p-6 bg-sidebar text-white rounded-lg shadow-sm border border-slate-800 mb-6 group hover:shadow-sm transition-all">
+                <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                  <div className="flex items-center justify-between p-3 bg-sidebar text-white rounded-lg shadow-sm border border-slate-800 mb-6 group hover:shadow-sm transition-all">
                     <div>
                       <h4 className="text-sm font-bold tracking-tight">Access Privilege Matrix</h4>
                       <p className="text-xs text-muted-foreground/70 font-medium mt-1">Direct system overrides and inherited permissions</p>
                     </div>
-                    <div className="bg-white/10 px-5 py-2.5 rounded-xl border border-white/10 flex items-center space-x-3">
-                      <span className="text-2xl font-bold font-mono text-blue-400">{formData.permissionIds.length.toString().padStart(2, '0')}</span>
+                    <div className="bg-white/10 px-3 py-1.5 rounded-md border border-white/10 flex items-center gap-2">
+                      <span className="text-lg font-semibold font-mono text-blue-400">{formData.permissionIds.length.toString().padStart(2, '0')}</span>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">Overrides</span>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     {Object.entries(
                       availablePermissions.reduce((acc, perm) => {
                         if (!acc[perm.resource]) acc[perm.resource] = [];
@@ -853,7 +852,7 @@ const EmployeeModal = ({
                               <Icon name="Database" size={14} className="text-muted-foreground/70 group-hover:text-primary" />
                             </div>
                           </div>
-                          <div className="p-4 grid grid-cols-2 gap-2.5">
+                          <div className="p-2.5 grid grid-cols-2 gap-2">
                             {perms.sort((a, b) => a.action.localeCompare(b.action)).map((perm) => {
                               const isInherited = inheritedPermIds.includes(perm.id);
                               const isDirect = formData.permissionIds.includes(perm.id);
@@ -887,30 +886,30 @@ const EmployeeModal = ({
               )}
 
               {activeTab === 'contact' && (
-                <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="space-y-3">
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-muted-foreground ml-1">Home Address</label>
                     <textarea
-                      className="w-full px-4 py-3 bg-muted/60 border border-border text-sm font-medium rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-blue-400 outline-none transition-all min-h-[100px] resize-none"
+                      className="w-full px-2.5 py-1.5 bg-muted/60 border border-border text-sm font-medium rounded-md focus:ring-1 focus:ring-ring/30 focus:border-primary outline-none transition-colors min-h-[72px] resize-none"
                       value={formData?.address} onChange={(e) => handleInputChange('address', e?.target?.value)} disabled={isReadOnly}
                       placeholder="Enter full street, city, and zip code..."
                     />
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-border">
-                    <div className="space-y-2">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-border">
+                    <div className="space-y-1">
                       <label className="text-xs font-semibold text-muted-foreground ml-1">Emergency Contact Person</label>
-                      <input className="w-full px-4 py-2.5 bg-muted/60 border border-border text-sm font-semibold rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-blue-400 outline-none transition-all" value={formData?.emergencyContact} onChange={(e) => handleInputChange('emergencyContact', e?.target?.value)} disabled={isReadOnly} />
+                      <input className="w-full h-8 px-2.5 bg-muted/60 border border-border text-sm font-semibold rounded-md focus:ring-1 focus:ring-ring/30 focus:border-primary outline-none transition-colors" value={formData?.emergencyContact} onChange={(e) => handleInputChange('emergencyContact', e?.target?.value)} disabled={isReadOnly} />
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                       <label className="text-xs font-semibold text-muted-foreground ml-1">Emergency Phone Number</label>
-                      <input className="w-full px-4 py-2.5 bg-muted/60 border border-border text-sm font-medium rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-blue-400 outline-none transition-all" value={formData?.emergencyPhone} onChange={(e) => handleInputChange('emergencyPhone', e?.target?.value)} disabled={isReadOnly} />
+                      <input className="w-full h-8 px-2.5 bg-muted/60 border border-border text-sm font-medium rounded-md focus:ring-1 focus:ring-ring/30 focus:border-primary outline-none transition-colors" value={formData?.emergencyPhone} onChange={(e) => handleInputChange('emergencyPhone', e?.target?.value)} disabled={isReadOnly} />
                     </div>
                   </div>
                 </div>
               )}
 
               {activeTab === 'documents' && (
-                <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
                   {(mode === 'edit' || mode === 'add') && (
                     <div
                       onClick={() => !uploadingDocs && docInputRef.current.click()}
@@ -945,7 +944,7 @@ const EmployeeModal = ({
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {formData.documents.map((doc, idx) => (
-                        <div key={idx} className="flex items-center justify-between p-4 bg-card border border-border rounded-xl hover:shadow-md transition-all group">
+                        <div key={idx} className="flex items-center justify-between px-2.5 py-2 bg-card border border-border rounded-md group">
                           <div className="flex items-center space-x-4 overflow-hidden">
                             <div className="w-10 h-10 bg-muted/60 rounded-lg flex items-center justify-center text-muted-foreground/70 group-hover:bg-primary/90 group-hover:text-white transition-all">
                               <Icon name="FileText" size={18} />
@@ -968,64 +967,53 @@ const EmployeeModal = ({
             </div>
 
             {apiError && (
-              <div className="mx-4 md:mx-8 mt-4 flex items-start gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3">
-                <Icon name="AlertCircle" size={18} className="flex-shrink-0 mt-0.5 text-red-500" />
-                <p className="text-sm font-medium">{apiError}</p>
+              <div className="mx-3 mb-2 flex items-start gap-2 bg-red-50 border border-red-200 text-red-700 rounded-md px-2.5 py-1.5">
+                <Icon name="AlertCircle" size={14} className="flex-shrink-0 mt-0.5 text-red-500" />
+                <p className="text-xs font-medium">{apiError}</p>
               </div>
             )}
-            <div className="px-4 md:px-8 py-4 md:py-6 bg-muted/50 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
-              <div className="flex items-center space-x-3 hidden md:flex">
-                <div className="flex -space-x-1">
-                  {[1, 2, 3].map(i => (
-                    <div key={i} className="w-6 h-6 rounded-full border-2 border-slate-50 bg-border" />
-                  ))}
-                </div>
-                <span className="text-[11px] font-semibold text-muted-foreground/70">Collaborating with the HR team</span>
-              </div>
-              <div className="flex space-x-3 w-full md:w-auto">
+            <div className="px-3 py-2 bg-muted/40 border-t border-border flex items-center justify-end gap-2">
+              <div className="flex gap-2 w-full md:w-auto">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 md:flex-none px-6 py-2.5 bg-card border border-border text-sm font-bold text-muted-foreground rounded-xl hover:bg-muted/60 transition-all shadow-sm "
+                  className="flex-1 md:flex-none h-8 px-3 bg-card border border-border text-xs font-medium text-muted-foreground rounded-md hover:bg-muted/60 transition-colors"
                 >
                   Cancel
                 </button>
-                {tabs.findIndex(t => t.id === activeTab) > 0 && (
+                {mode === 'add' && tabs.findIndex(t => t.id === activeTab) > 0 && (
                   <button
                     type="button"
                     onClick={() => setActiveTab(tabs[tabs.findIndex(t => t.id === activeTab) - 1].id)}
-                    className="flex-1 md:flex-none px-6 py-2.5 bg-muted border border-border text-sm font-bold text-muted-foreground rounded-xl hover:bg-border transition-all shadow-sm flex items-center space-x-2 justify-center"
+                    className="flex-1 md:flex-none h-8 px-3 bg-muted border border-border text-xs font-medium text-muted-foreground rounded-md hover:bg-border transition-colors flex items-center justify-center"
                   >
                     <span>Previous</span>
                   </button>
                 )}
-                {(mode === 'edit' || mode === 'add') && (
-                  <>
-                    {tabs.findIndex(t => t.id === activeTab) < tabs.length - 1 ? (
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab(tabs[tabs.findIndex(t => t.id === activeTab) + 1].id)}
-                        className="flex-1 md:flex-none px-8 py-2.5 text-white text-sm font-bold rounded-xl transition-all shadow-sm flex items-center space-x-2 min-w-[140px] justify-center bg-primary hover:bg-primary/90 "
-                      >
-                        <span>Next</span>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={handleSave}
-                        disabled={isSaving || isLoading}
-                        className={`flex-1 md:flex-none px-8 py-2.5 text-white text-sm font-bold rounded-xl transition-all shadow-sm flex items-center space-x-2 min-w-[140px] justify-center ${isSaving || isLoading
- ? 'bg-blue-400 cursor-not-allowed shadow-none'
- : 'bg-emerald-600 hover:bg-emerald-700 '
+                {mode === 'add' && tabs.findIndex(t => t.id === activeTab) < tabs.length - 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab(tabs[tabs.findIndex(t => t.id === activeTab) + 1].id)}
+                    className="flex-1 md:flex-none h-8 px-3 text-white text-xs font-medium rounded-md transition-colors flex items-center justify-center bg-primary hover:bg-primary/90"
+                  >
+                    <span>Next</span>
+                  </button>
+                )}
+                {(mode === 'edit' || (mode === 'add' && tabs.findIndex(t => t.id === activeTab) === tabs.length - 1)) && (
+                  <button
+                    type="button"
+                    onClick={handleSave}
+                    disabled={isSaving || isLoading}
+                    className={`flex-1 md:flex-none h-8 px-3 text-white text-xs font-medium rounded-md transition-colors flex items-center justify-center ${isSaving || isLoading
+ ? 'bg-blue-400 cursor-not-allowed'
+ : 'bg-primary hover:bg-primary/90'
  }`}
-                      >
-                        {(isSaving || isLoading) && (
-                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                        )}
-                        <span>{isSaving ? 'Processing...' : (mode === 'add' ? 'Create' : 'Save')}</span>
-                      </button>
+                  >
+                    {(isSaving || isLoading) && (
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                     )}
-                  </>
+                    <span>{isSaving ? 'Saving...' : (mode === 'add' ? 'Create' : 'Save')}</span>
+                  </button>
                 )}
               </div>
             </div>

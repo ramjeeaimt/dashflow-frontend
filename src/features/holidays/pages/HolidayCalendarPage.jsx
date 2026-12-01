@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
-import BreadcrumbNavigation from '../../../components/ui/BreadcrumbNavigation';
 import useAuthStore from '../../../store/useAuthStore';
 import { isAdminUser, isSystemAdmin, hasRole, ROLES, hasNonEmployeeRole } from '../../../config/roles';
 import holidayService from '../../../services/holiday.service';
@@ -12,7 +11,6 @@ import HolidayModal from '../components/HolidayModal';
 import ImportPresetsModal from '../components/ImportPresetsModal';
 import DeleteHolidayModal from '../components/DeleteHolidayModal';
 import {
-  CalendarDays,
   Calendar as CalendarIcon,
   List,
   Plus,
@@ -211,11 +209,6 @@ const HolidayCalendarPage = () => {
     toast.success('Holidays CSV exported');
   };
 
-  const breadcrumbs = [
-    { label: 'Dashboard', path: '/dashboard' },
-    { label: 'Holiday Calendar', path: '/holiday-calendar' },
-  ];
-
   return (
     <div className="min-h-screen bg-background">
       <Header onToggleSidebar={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)} />
@@ -229,32 +222,19 @@ const HolidayCalendarPage = () => {
       <main
         className={`transition-all duration-300 ${
           sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'
-        } pt-16 pb-12`}
+        } pt-14 pb-6`}
       >
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+        <div className="p-3 sm:p-4 md:p-5 max-w-7xl mx-auto space-y-3">
           {/* Breadcrumb & Header Bar */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <BreadcrumbNavigation items={breadcrumbs} />
-              <div className="flex items-center gap-2.5 mt-1">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                  <CalendarDays className="w-5 h-5" />
-                </div>
-                <div>
-                  <h1 className="text-2xl sm:text-3xl font-display font-semibold tracking-tight text-foreground">
-                    Holiday Calendar
-                  </h1>
-                  <p className="text-xs sm:text-sm text-muted-foreground">
-                    Official company holidays, public observances, and festive celebrations
-                  </p>
-                </div>
-              </div>
-            </div>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground">
+              Company holidays and observances
+            </p>
 
             {/* Top Toolbar Actions */}
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {/* Year Selector */}
-              <div className="flex items-center rounded-xl border border-border bg-card px-2.5 py-1.5 shadow-2xs">
+              <div className="flex items-center h-8 rounded-md border border-border bg-card px-2">
                 <span className="text-xs text-muted-foreground mr-2 font-medium">Year:</span>
                 <select
                   value={selectedYear}
@@ -270,11 +250,11 @@ const HolidayCalendarPage = () => {
               </div>
 
               {/* View Toggle */}
-              <div className="flex items-center rounded-xl border border-border bg-card p-0.5 shadow-2xs">
+              <div className="flex items-center h-8 rounded-md border border-border bg-card p-0.5">
                 <button
                   type="button"
                   onClick={() => setViewMode('calendar')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+                  className={`h-7 px-2.5 rounded text-xs font-medium flex items-center gap-1 transition-colors ${
                     viewMode === 'calendar'
                       ? 'bg-primary text-primary-foreground shadow-xs'
                       : 'text-muted-foreground hover:text-foreground'
@@ -287,7 +267,7 @@ const HolidayCalendarPage = () => {
                 <button
                   type="button"
                   onClick={() => setViewMode('list')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+                  className={`h-7 px-2.5 rounded text-xs font-medium flex items-center gap-1 transition-colors ${
                     viewMode === 'list'
                       ? 'bg-primary text-primary-foreground shadow-xs'
                       : 'text-muted-foreground hover:text-foreground'
@@ -304,7 +284,7 @@ const HolidayCalendarPage = () => {
                 <button
                   type="button"
                   onClick={handleExportICS}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-xl border border-border bg-card hover:bg-muted text-foreground transition-colors flex items-center gap-1.5 shadow-2xs"
+                  className="h-8 px-2.5 text-xs font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground transition-colors flex items-center gap-1.5"
                   title="Download .ics file to add to Google Calendar or Apple Calendar"
                 >
                   <Download className="w-3.5 h-3.5 text-primary" />
@@ -313,7 +293,7 @@ const HolidayCalendarPage = () => {
                 <button
                   type="button"
                   onClick={handleExportCSV}
-                  className="p-2 text-xs font-semibold rounded-xl border border-border bg-card hover:bg-muted text-foreground transition-colors shadow-2xs"
+                  className="h-8 w-8 inline-flex items-center justify-center rounded-md border border-border bg-card hover:bg-muted text-foreground transition-colors"
                   title="Export to CSV Spreadsheet"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5 text-muted-foreground" />
@@ -326,7 +306,7 @@ const HolidayCalendarPage = () => {
                   <button
                     type="button"
                     onClick={() => setIsImportModalOpen(true)}
-                    className="px-3 py-1.5 text-xs font-semibold rounded-xl border border-purple-300 dark:border-purple-800 bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-500/20 transition-colors flex items-center gap-1.5 shadow-2xs"
+                    className="h-8 px-2.5 text-xs font-medium rounded-md border border-purple-300 dark:border-purple-800 bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-500/20 transition-colors flex items-center gap-1.5"
                     title="Import standard national and festival holidays"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -336,7 +316,7 @@ const HolidayCalendarPage = () => {
                   <button
                     type="button"
                     onClick={() => handleOpenAddModal()}
-                    className="px-4 py-1.5 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5 shadow-xs"
+                    className="h-8 px-3 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add Holiday</span>
@@ -351,10 +331,10 @@ const HolidayCalendarPage = () => {
 
           {/* Quick Setup Banner when no holidays are configured */}
           {!loading && holidays.length === 0 && canManageHolidays && (
-            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-purple-500/10 via-primary/5 to-transparent border border-purple-200 dark:border-purple-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-600 dark:text-purple-300 flex items-center justify-center shrink-0">
-                  <Sparkles className="w-5 h-5" />
+            <div className="px-3 py-2.5 rounded-lg bg-gradient-to-r from-purple-500/10 via-primary/5 to-transparent border border-purple-200 dark:border-purple-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-md bg-purple-500/20 text-purple-600 dark:text-purple-300 flex items-center justify-center shrink-0">
+                  <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-foreground">
@@ -368,7 +348,7 @@ const HolidayCalendarPage = () => {
               <button
                 type="button"
                 onClick={() => setIsImportModalOpen(true)}
-                className="px-4 py-2 text-xs font-bold rounded-xl bg-purple-600 text-white hover:bg-purple-700 transition-colors flex items-center gap-1.5 shrink-0 shadow-xs"
+                className="h-8 px-3 text-xs font-medium rounded-md bg-purple-600 text-white hover:bg-purple-700 transition-colors flex items-center gap-1.5 shrink-0"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>Import Common Festivals</span>
@@ -378,7 +358,7 @@ const HolidayCalendarPage = () => {
 
           {/* Main Content Area */}
           {loading ? (
-            <div className="bg-card border border-border rounded-2xl p-16 flex flex-col items-center justify-center text-center shadow-xs">
+            <div className="bg-card border border-border rounded-lg py-10 flex flex-col items-center justify-center text-center">
               <RefreshCw className="w-8 h-8 text-primary animate-spin mb-3" />
               <p className="text-sm font-semibold text-foreground">Loading holidays...</p>
               <p className="text-xs text-muted-foreground">Fetching official calendar dates</p>

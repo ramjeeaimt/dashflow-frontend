@@ -16,8 +16,8 @@ const BreadcrumbNavigation = ({ items = [] }) => {
   const breadcrumbItems = items?.length > 0 ? items : defaultBreadcrumb;
 
   return (
-    <nav className="flex items-center space-x-2 text-sm text-muted-foreground mb-6" aria-label="Breadcrumb">
-      <ol className="flex items-center space-x-2">
+    <nav className="flex items-center space-x-1.5 text-xs text-muted-foreground" aria-label="Breadcrumb">
+      <ol className="flex items-center space-x-1.5">
         {breadcrumbItems?.map((item, index) => {
           const isLast = index === breadcrumbItems?.length - 1;
           

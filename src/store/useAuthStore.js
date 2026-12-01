@@ -128,6 +128,34 @@ const useAuthStore = create((set, get) => ({
         }
     },
 
+    registerCompany: async (companyData) => {
+        set({ isLoading: true, error: null });
+        try {
+            const response = await authService.registerCompany(companyData);
+            const payload = response.data || response;
+            const accessToken = payload.access_token;
+            const sanitizedUser = sanitizeUser(payload.user);
+
+            if (accessToken) localStorage.setItem('token', accessToken);
+            if (sanitizedUser) localStorage.setItem('user', JSON.stringify(sanitizedUser));
+
+            set({
+                user: sanitizedUser,
+                token: accessToken || get().token,
+                isAuthenticated: !!(accessToken || get().token),
+                isLoading: false
+            });
+
+            return response;
+        } catch (error) {
+            set({
+                error: error.response?.data?.message || 'Registration failed',
+                isLoading: false
+            });
+            throw error;
+        }
+    },
+
     register: async (companyData) => {
         set({ isLoading: true, error: null });
         try {

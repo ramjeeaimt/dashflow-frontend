@@ -41,7 +41,7 @@ const TaskListView = ({ tasks, onTaskClick, onQuickAdd, canManage }) => {
   }, [tasks]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {STATUS_COLUMNS.map((col) => {
         const items = topByStatus[col.key] || [];
         const meta = statusMeta(col.key);

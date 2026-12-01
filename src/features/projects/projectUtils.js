@@ -33,12 +33,14 @@ export const HEALTH_META = {
   },
 };
 
+// Full class strings so Tailwind emits them. Hex tints, because `bg-primary/10`
+// is transparent when the theme color is a hex CSS variable.
 export const PHASE_STYLES = {
   Planning: "bg-muted text-muted-foreground",
-  Development: "bg-primary/10 text-primary",
-  Testing: "bg-warning/10 text-warning",
-  Deployment: "bg-primary/10 text-primary",
-  Completed: "bg-success/10 text-success",
+  Development: "bg-[color-mix(in_srgb,#6d5efc_16%,white)] text-primary",
+  Testing: "bg-[color-mix(in_srgb,#d97706_18%,white)] text-warning",
+  Deployment: "bg-[color-mix(in_srgb,#6d5efc_16%,white)] text-primary",
+  Completed: "bg-[color-mix(in_srgb,#0f9f6e_18%,white)] text-success",
   default: "bg-muted text-muted-foreground",
 };
 

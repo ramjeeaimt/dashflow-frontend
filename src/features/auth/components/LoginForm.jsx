@@ -12,23 +12,23 @@ const LoginForm = ({ onSubmit, isLoading, error, clearError, onForgotPasswordCli
   };
 
   const fieldClass =
-    'block w-full pl-10 pr-3 h-12 bg-white border border-border/80 rounded-xl text-sm text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all shadow-[0_1px_2px_rgba(0,0,0,0.02)]';
+    'block w-full pl-8 pr-2.5 h-9 bg-white border border-border/80 rounded-md text-xs text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all';
 
   return (
-    <form className="space-y-5" onSubmit={handleSubmit}>
+    <form className="space-y-3" onSubmit={handleSubmit}>
       {error && (
-        <div className="flex items-start gap-2.5 bg-error/10 border border-error/20 text-error rounded-xl p-3.5">
-          <AlertCircle size={16} className="mt-0.5 shrink-0" />
-          <p className="text-sm">{error}</p>
+        <div className="flex items-start gap-2 bg-error/10 border border-error/20 text-error rounded-md px-2.5 py-2">
+          <AlertCircle size={14} className="mt-0.5 shrink-0" />
+          <p className="text-xs">{error}</p>
         </div>
       )}
 
-      <div className="space-y-1.5">
-        <label htmlFor="email" className="block text-sm font-medium text-foreground">
+      <div className="space-y-1">
+        <label htmlFor="email" className="block text-xs font-medium text-foreground">
           Email address
         </label>
         <div className="relative group">
-          <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+          <Mail className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground group-focus-within:text-primary transition-colors" />
           <input
             id="email"
             type="email"
@@ -45,27 +45,27 @@ const LoginForm = ({ onSubmit, isLoading, error, clearError, onForgotPasswordCli
         </div>
       </div>
 
-      <div className="space-y-1.5">
+      <div className="space-y-1">
         <div className="flex items-center justify-between gap-3">
-          <label htmlFor="password" className="block text-sm font-medium text-foreground">
+          <label htmlFor="password" className="block text-xs font-medium text-foreground">
             Password
           </label>
           <button
             type="button"
             onClick={onForgotPasswordClick}
-            className="text-sm text-muted-foreground hover:text-primary transition-colors"
+            className="text-xs text-muted-foreground hover:text-primary transition-colors"
           >
             Forgot password?
           </button>
         </div>
         <div className="relative group">
-          <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+          <Lock className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground group-focus-within:text-primary transition-colors" />
           <input
             id="password"
             type={showPassword ? 'text' : 'password'}
             required
             autoComplete="current-password"
-            className={`${fieldClass} pr-11`}
+            className={`${fieldClass} pr-8`}
             placeholder="••••••••"
             value={password}
             onChange={(e) => {
@@ -75,11 +75,11 @@ const LoginForm = ({ onSubmit, isLoading, error, clearError, onForgotPasswordCli
           />
           <button
             type="button"
-            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
             onClick={() => setShowPassword(!showPassword)}
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
           </button>
         </div>
       </div>
@@ -87,7 +87,7 @@ const LoginForm = ({ onSubmit, isLoading, error, clearError, onForgotPasswordCli
       <button
         type="submit"
         disabled={isLoading}
-        className="group w-full h-12 mt-1 flex items-center justify-center gap-2 bg-primary text-primary-foreground text-sm font-semibold rounded-xl hover:bg-primary/90 active:scale-[0.99] focus:outline-none focus:ring-4 focus:ring-primary/20 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+        className="group w-full h-9 mt-0.5 flex items-center justify-center gap-1.5 bg-primary text-primary-foreground text-xs font-medium rounded-md hover:bg-primary/90 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
       >
         {isLoading ? (
           <>
@@ -97,7 +97,7 @@ const LoginForm = ({ onSubmit, isLoading, error, clearError, onForgotPasswordCli
         ) : (
           <>
             Sign in
-            <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+            <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
           </>
         )}
       </button>

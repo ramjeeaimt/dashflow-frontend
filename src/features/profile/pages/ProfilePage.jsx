@@ -186,10 +186,7 @@ const Profile = () => {
 
       <main className={`transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-60"} pt-16 pb-8`}>
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="mb-8">
-            <h1 className="text-2xl font-bold text-foreground">User Settings</h1>
-            <p className="text-muted-foreground mt-1">Manage your identity and workplace configuration.</p>
-          </div>
+          <p className="text-muted-foreground mb-8">Manage your identity and workplace configuration.</p>
 
           <div className="flex flex-col lg:flex-row gap-8">
             {/* Page Internal Sidebar */}

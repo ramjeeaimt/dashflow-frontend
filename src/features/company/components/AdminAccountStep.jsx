@@ -100,8 +100,8 @@ const AdminAccountStep = ({ formData, setFormData, errors, setErrors, miniStep =
     switch (step.key) {
       case 'name':
         return (
-          <div className="space-y-6">
-            <Input
+          <div className="space-y-3">
+            <Input size="sm"
               label="First Name"
               type="text"
               placeholder="Enter your first name"
@@ -111,7 +111,7 @@ const AdminAccountStep = ({ formData, setFormData, errors, setErrors, miniStep =
               required
               autoFocus
             />
-            <Input
+            <Input size="sm"
               label="Last Name"
               type="text"
               placeholder="Enter your last name"
@@ -125,7 +125,7 @@ const AdminAccountStep = ({ formData, setFormData, errors, setErrors, miniStep =
 
       case 'contact':
         return (
-          <div className="space-y-6">
+          <div className="space-y-3">
             {isLinking ? (
               <div className="bg-primary/10 border border-border rounded-lg p-6 space-y-3">
                 <div className="w-12 h-12 bg-card rounded-lg flex items-center justify-center text-primary shadow-sm border border-border">
@@ -138,7 +138,7 @@ const AdminAccountStep = ({ formData, setFormData, errors, setErrors, miniStep =
                 </p>
               </div>
             ) : (
-              <Input
+              <Input size="sm"
                 label="Email Address"
                 type="email"
                 placeholder="admin@yourcompany.com"
@@ -150,7 +150,7 @@ const AdminAccountStep = ({ formData, setFormData, errors, setErrors, miniStep =
                 autoFocus
               />
             )}
-            <Input
+            <Input size="sm"
               label="Phone Number"
               type="tel"
               placeholder="+1 (555) 123-4567"
@@ -164,9 +164,9 @@ const AdminAccountStep = ({ formData, setFormData, errors, setErrors, miniStep =
 
       case 'password':
         return (
-          <div className="space-y-6">
+          <div className="space-y-3">
             <div className="relative">
-              <Input
+              <Input size="sm"
                 label="Security Password"
                 type={showPassword ? 'text' : 'password'}
                 placeholder="Create a robust password"
@@ -212,7 +212,7 @@ const AdminAccountStep = ({ formData, setFormData, errors, setErrors, miniStep =
             )}
 
             <div className="relative">
-              <Input
+              <Input size="sm"
                 label="Confirm Password"
                 type={showConfirmPassword ? 'text' : 'password'}
                 placeholder="Re-enter password"
@@ -240,17 +240,17 @@ const AdminAccountStep = ({ formData, setFormData, errors, setErrors, miniStep =
 
   return (
     <div>
-      <div className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary mb-2">
+      <div className="mb-4">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary mb-1">
           Admin account
         </p>
-        <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-foreground mb-2">
+        <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
           {step.title}
         </h2>
-        <p className="text-sm text-muted-foreground leading-relaxed">{step.description}</p>
+        <p className="text-xs text-muted-foreground mt-1 leading-snug">{step.description}</p>
       </div>
 
-      <div className="min-h-[160px]">{renderFields()}</div>
+      <div>{renderFields()}</div>
     </div>
   );
 };

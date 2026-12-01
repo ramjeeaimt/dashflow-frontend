@@ -17,7 +17,6 @@ import apiClient from "../../../api/client";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import Sidebar from "../../../components/ui/Sidebar";
 import Header from "../../../components/ui/Header";
-import BreadcrumbNavigation from "../../../components/ui/BreadcrumbNavigation";
 import {
   decorateProject,
   HEALTH_META,
@@ -59,12 +58,6 @@ const ProjectDetails = () => {
     };
   }, [id]);
 
-  const breadcrumbItems = [
-    { label: "Dashboard", path: "/dashboard" },
-    { label: "Projects", path: "/projects" },
-    { label: project?.projectName || "Details", path: "#" },
-  ];
-
   const health = project ? HEALTH_META[project.health] : null;
 
   return (
@@ -80,7 +73,7 @@ const ProjectDetails = () => {
       <main
         className={`transition-all duration-300 ${
           sidebarCollapsed ? "lg:ml-16" : "lg:ml-60"
-        } pt-16 pb-12 px-4 sm:px-8`}
+        } pt-14 pb-6 px-3 sm:px-5`}
       >
         <div className="max-w-6xl mx-auto">
           {loading ? (
@@ -101,30 +94,27 @@ const ProjectDetails = () => {
               </button>
             </div>
           ) : (
-            <div className="space-y-6 pt-6">
-              <BreadcrumbNavigation items={breadcrumbItems} />
-
-              {/* Header */}
-              <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+            <div className="space-y-3 pt-2">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h1 className="text-2xl font-semibold text-foreground tracking-tight">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <h1 className="text-lg font-medium text-foreground tracking-tight">
                       {project.projectName || "Untitled project"}
                     </h1>
                     <span
-                      className={`px-2.5 py-1 rounded-md text-xs font-medium ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-medium ${
                         PHASE_STYLES[project.phase] || PHASE_STYLES.default
                       }`}
                     >
                       {project.phase || "Planning"}
                     </span>
                     <span
-                      className={`px-2.5 py-1 rounded-md text-xs font-medium ${health.badge}`}
+                      className={`px-2 py-0.5 rounded text-[11px] font-medium ${health.badge}`}
                     >
                       {health.label}
                     </span>
                   </div>
-                  <p className="text-sm text-muted-foreground mt-1.5">
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     {project.clientName || "No client"} · Started{" "}
                     {formatDate(project.assigningDate)}
                   </p>
@@ -133,63 +123,63 @@ const ProjectDetails = () => {
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={() => navigate("/projects")}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium text-muted-foreground bg-card border border-border rounded-lg hover:text-foreground hover:bg-muted transition-colors"
+                    className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-muted-foreground bg-card border border-border rounded-md hover:text-foreground hover:bg-muted transition-colors"
                   >
-                    <ArrowLeft size={15} />
+                    <ArrowLeft size={14} />
                     Back
                   </button>
                   <button
                     onClick={() => navigate(`/edit-project/${id}`)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-colors"
+                    className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-primary-foreground bg-primary rounded-md hover:bg-primary/90 transition-colors"
                   >
-                    <Pencil size={15} />
+                    <Pencil size={14} />
                     Edit
                   </button>
                 </div>
               </div>
 
               {/* Key figures */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
                 <Stat
-                  icon={<Wallet size={16} />}
+                  icon={<Wallet size={14} />}
                   label="Contract value"
                   value={formatCurrency(project.totalPayment)}
                 />
                 <Stat
-                  icon={<Wallet size={16} />}
+                  icon={<Wallet size={14} />}
                   label="Outstanding"
                   value={formatCurrency(project.outstandingPayment)}
                   emphasis={project.outstandingPayment > 0 ? "text-error" : undefined}
                 />
                 <Stat
-                  icon={<CalendarClock size={16} />}
+                  icon={<CalendarClock size={14} />}
                   label="Deadline"
                   value={formatDate(project.deadline)}
                   hint={deadlineLabel(project)}
                   hintClass={health.text}
                 />
                 <Stat
-                  icon={<Users size={16} />}
+                  icon={<Users size={14} />}
                   label="Team size"
                   value={project.assignedEmployees.length}
                 />
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-start">
                 {/* Main column */}
-                <div className="lg:col-span-2 space-y-6">
+                <div className="lg:col-span-2 space-y-3">
                   <Card title="Overview">
                     {project.description ? (
-                      <p className="text-sm text-foreground leading-relaxed">
+                      <p className="text-xs text-foreground leading-relaxed">
                         {project.description}
                       </p>
                     ) : (
-                      <p className="text-sm text-muted-foreground italic">
+                      <p className="text-xs text-muted-foreground">
                         No description added yet.
                       </p>
                     )}
 
-                    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 mt-6 pt-6 border-t border-border">
+                    <dl className="grid grid-cols-2 gap-x-4 gap-y-2 mt-3 pt-3 border-t-[0.5px] border-border">
                       <Field
                         icon={<Calendar size={14} />}
                         label="Start date"
@@ -214,13 +204,13 @@ const ProjectDetails = () => {
                         Nobody assigned to this project yet.
                       </p>
                     ) : (
-                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                         {project.assignedEmployees.map((member) => (
                           <li
                             key={member.id}
-                            className="flex items-center gap-3 p-3 rounded-lg border border-border"
+                            className="flex items-center gap-2 px-2.5 py-1.5 rounded-md border-[0.5px] border-border"
                           >
-                            <div className="w-9 h-9 rounded-full bg-muted overflow-hidden flex items-center justify-center text-xs font-medium text-muted-foreground shrink-0">
+                            <div className="w-7 h-7 rounded-full bg-muted overflow-hidden flex items-center justify-center text-[10px] font-medium text-muted-foreground shrink-0">
                               {member.avatar ? (
                                 <img
                                   src={member.avatar}
@@ -232,7 +222,7 @@ const ProjectDetails = () => {
                               )}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-sm font-medium text-foreground truncate">
+                              <p className="text-xs font-medium text-foreground truncate">
                                 {member.name}
                               </p>
                               <p className="text-xs text-muted-foreground truncate">
@@ -246,7 +236,7 @@ const ProjectDetails = () => {
                   </Card>
 
                   <Card title="Links">
-                    <div className="space-y-2">
+                    <div className="divide-y-[0.5px] divide-border -my-1">
                       <LinkRow
                         icon={<Github size={15} />}
                         label="Repository"
@@ -262,23 +252,23 @@ const ProjectDetails = () => {
                 </div>
 
                 {/* Side column */}
-                <div className="space-y-6">
+                <div className="space-y-3">
                   <Card title="Payment">
-                    <div className="flex items-baseline justify-between mb-2">
-                      <span className="text-2xl font-semibold text-foreground tracking-tight">
+                    <div className="flex items-baseline justify-between mb-1.5">
+                      <span className="text-base font-medium text-foreground tracking-tight">
                         {formatCurrency(project.paymentReceived)}
                       </span>
-                      <span className="text-sm text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         of {formatCurrency(project.totalPayment)}
                       </span>
                     </div>
-                    <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+                    <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
                       <div
                         className="h-full bg-success rounded-full transition-all duration-500"
                         style={{ width: `${project.paymentProgress}%` }}
                       />
                     </div>
-                    <div className="flex items-center justify-between mt-3 text-sm">
+                    <div className="flex items-center justify-between mt-2 text-xs">
                       <span className="text-muted-foreground">
                         {project.paymentProgress}% collected
                       </span>
@@ -297,10 +287,10 @@ const ProjectDetails = () => {
                   </Card>
 
                   <Card title="Client">
-                    <p className="text-base font-medium text-foreground">
+                    <p className="text-sm font-medium text-foreground">
                       {project.clientName || "Not specified"}
                     </p>
-                    <div className="mt-4 space-y-3">
+                    <div className="mt-2 space-y-1.5">
                       <ContactRow
                         icon={<Mail size={14} />}
                         value={project.clientEmail}
@@ -319,7 +309,7 @@ const ProjectDetails = () => {
                     {project.clientEmail && (
                       <a
                         href={`mailto:${project.clientEmail}`}
-                        className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-foreground bg-muted rounded-lg hover:bg-border transition-colors"
+                        className="mt-3 h-8 w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-foreground bg-muted rounded-md hover:bg-border transition-colors"
                       >
                         <Mail size={15} />
                         Email client
@@ -337,47 +327,47 @@ const ProjectDetails = () => {
 };
 
 const Card = ({ title, count, children }) => (
-  <section className="bg-card rounded-xl border border-border">
-    <div className="px-5 py-3.5 border-b border-border flex items-center gap-2">
-      <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+  <section className="bg-card rounded-lg border-[0.5px] border-border">
+    <div className="px-3 py-2 border-b-[0.5px] border-border flex items-center gap-1.5">
+      <h2 className="text-xs font-medium text-foreground">{title}</h2>
       {count !== undefined && (
         <span className="text-xs text-muted-foreground">({count})</span>
       )}
     </div>
-    <div className="p-5">{children}</div>
+    <div className="p-3">{children}</div>
   </section>
 );
 
 const Stat = ({ icon, label, value, hint, hintClass, emphasis }) => (
-  <div className="bg-card p-5 rounded-xl border border-border">
-    <div className="flex items-center gap-2 text-muted-foreground mb-2.5">
+  <div className="bg-card px-3 py-2.5 rounded-lg border-[0.5px] border-border">
+    <div className="flex items-center gap-1.5 text-muted-foreground mb-0.5">
       {icon}
-      <span className="text-xs font-medium">{label}</span>
+      <span className="text-[10px] font-medium uppercase tracking-wide">{label}</span>
     </div>
     <p
-      className={`text-xl font-semibold tracking-tight ${
+      className={`text-base font-medium tracking-tight leading-tight ${
         emphasis || "text-foreground"
       }`}
     >
       {value}
     </p>
-    {hint && <p className={`text-xs mt-1 ${hintClass || "text-muted-foreground"}`}>{hint}</p>}
+    {hint && <p className={`text-[11px] mt-0.5 ${hintClass || "text-muted-foreground"}`}>{hint}</p>}
   </div>
 );
 
 const Field = ({ icon, label, value }) => (
   <div>
-    <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-1">
+    <dt className="flex items-center gap-1 text-[11px] text-muted-foreground">
       {icon}
       {label}
     </dt>
-    <dd className="text-sm text-foreground capitalize">{value || "Not set"}</dd>
+    <dd className="text-xs text-foreground capitalize mt-0.5">{value || "Not set"}</dd>
   </div>
 );
 
 const LinkRow = ({ icon, label, url }) => (
-  <div className="flex items-center justify-between p-3 rounded-lg border border-border">
-    <span className="flex items-center gap-2.5 text-sm text-foreground">
+  <div className="flex items-center justify-between py-2">
+    <span className="flex items-center gap-2 text-xs text-foreground">
       <span className="text-muted-foreground">{icon}</span>
       {label}
     </span>
@@ -386,19 +376,19 @@ const LinkRow = ({ icon, label, url }) => (
         href={url}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+        className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
       >
         Open
         <ExternalLink size={13} />
       </a>
     ) : (
-      <span className="text-sm text-muted-foreground">Not set</span>
+      <span className="text-xs text-muted-foreground">Not set</span>
     )}
   </div>
 );
 
 const ContactRow = ({ icon, value, href }) => (
-  <div className="flex items-center gap-2.5 text-sm min-w-0">
+  <div className="flex items-center gap-2 text-xs min-w-0">
     <span className="text-muted-foreground shrink-0">{icon}</span>
     {value ? (
       <a href={href} className="text-foreground hover:text-primary truncate transition-colors">

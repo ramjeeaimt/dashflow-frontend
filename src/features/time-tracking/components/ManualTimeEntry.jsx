@@ -155,11 +155,11 @@ const ManualTimeEntry = ({ onAddEntry, onClose, tasks = [] }) => {
   };
 
   return (
-    <div className="bg-card border border-border rounded-lg p-6 card-shadow">
-      <div className="flex items-center justify-between mb-6">
+    <div className="bg-card border border-border rounded-lg p-4 card-shadow">
+      <div className="flex items-center justify-between mb-3">
         <div>
-          <h3 className="text-lg font-semibold text-foreground">Manual Time Entry</h3>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h3 className="text-sm font-semibold text-foreground">Manual Time Entry</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
             Add time entries for work completed outside of automatic tracking
           </p>
         </div>
@@ -172,7 +172,7 @@ const ManualTimeEntry = ({ onAddEntry, onClose, tasks = [] }) => {
           />
         )}
       </div>
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-3">
         {/* Date and Category */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input

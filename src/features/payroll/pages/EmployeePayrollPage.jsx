@@ -138,10 +138,7 @@ const EmployeePayrollPage = () => {
         <main className="flex-1 mt-16 overflow-y-auto p-4 md:p-8 space-y-6 pb-8">
           {/* Header */}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-              <h1 className="text-2xl font-semibold text-foreground tracking-tight">Payroll History</h1>
-              <p className="text-sm text-muted-foreground">Welcome, {user?.name || "Employee"}. View your earnings summary.</p>
-            </div>
+            <p className="text-sm text-muted-foreground">Welcome, {user?.name || "Employee"}. View your earnings summary.</p>
             <button className="flex items-center gap-2 px-4 py-2 bg-card border border-border text-xs font-semibold text-foreground hover:shadow-md transition-all rounded-xl">
               {/* <Download size={14} /> Download YTD Report */}
             </button>

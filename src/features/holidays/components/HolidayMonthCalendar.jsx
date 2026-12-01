@@ -141,15 +141,15 @@ const HolidayMonthCalendar = ({
   };
 
   return (
-    <div className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden">
+    <div className="bg-card border border-border rounded-lg overflow-hidden">
       {/* Calendar Header Navigation */}
-      <div className="p-4 sm:p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-            <CalendarIcon className="w-5 h-5" />
+      <div className="px-3 py-2 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-md bg-primary/10 flex items-center justify-center text-primary">
+            <CalendarIcon className="w-3.5 h-3.5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-foreground">
+            <h2 className="text-sm font-semibold text-foreground leading-tight">
               {MONTH_NAMES[currentMonth]} {selectedYear}
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -232,7 +232,7 @@ const HolidayMonthCalendar = ({
                   onAddHoliday && onAddHoliday(cell.dateStr);
                 }
               }}
-              className={`min-h-[96px] sm:min-h-[115px] p-2 flex flex-col justify-between transition-colors relative group ${
+              className={`min-h-[72px] sm:min-h-[84px] p-1.5 flex flex-col justify-between transition-colors relative group ${
                 !cell.isCurrentMonth
                   ? 'bg-muted/20 opacity-40'
                   : cell.isWeekend

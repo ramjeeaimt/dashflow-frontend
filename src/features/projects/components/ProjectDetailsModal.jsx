@@ -69,8 +69,8 @@ const ProjectDetailsModal = ({ projectId, onClose }) => {
     if (!projectId) return null;
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-sidebar/40 backdrop-blur-none transition-all duration-300">
-            <div className="bg-card w-full max-w-5xl max-h-[95vh] rounded-none shadow-none border border-border flex flex-col animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-sidebar/40 animate-in fade-in duration-200">
+            <div className="bg-card w-full max-w-5xl max-h-[95vh] rounded-lg shadow-sm border border-border flex flex-col animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-300">
                 {/* Dashboard Style Header */}
                 <div className="px-6 py-4 border-b border-border flex justify-between items-center bg-card">
                     <div className="flex items-center gap-4">

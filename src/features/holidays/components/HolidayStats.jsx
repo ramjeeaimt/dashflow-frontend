@@ -27,13 +27,13 @@ const HolidayStats = ({ holidays = [], selectedYear }) => {
   };
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
       {/* Next Upcoming Holiday Highlight Card */}
-      <div className="bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-transparent border border-indigo-200/60 dark:border-indigo-800/40 rounded-2xl p-5 relative overflow-hidden flex flex-col justify-between shadow-sm">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
-            <PartyPopper className="w-4 h-4" />
-            Next Holiday
+      <div className="bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-transparent border border-indigo-200/60 dark:border-indigo-800/40 rounded-lg px-3 py-2.5 relative overflow-hidden flex flex-col justify-between">
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
+            <PartyPopper className="w-3.5 h-3.5" />
+            Next
           </span>
           {nextHoliday && (
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500 text-white shadow-xs">
@@ -43,7 +43,7 @@ const HolidayStats = ({ holidays = [], selectedYear }) => {
         </div>
         {nextHoliday ? (
           <div>
-            <h3 className="text-lg font-bold text-foreground truncate" title={nextHoliday.name}>
+            <h3 className="text-sm font-semibold text-foreground truncate" title={nextHoliday.name}>
               {nextHoliday.name}
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -67,53 +67,53 @@ const HolidayStats = ({ holidays = [], selectedYear }) => {
       </div>
 
       {/* Total Holidays */}
-      <div className="bg-card border border-border rounded-2xl p-5 flex items-center justify-between shadow-xs">
-        <div>
-          <p className="text-xs font-medium text-muted-foreground">Total Holidays ({selectedYear})</p>
-          <div className="flex items-baseline gap-2 mt-1">
-            <span className="text-2xl font-bold font-data text-foreground">{totalCount}</span>
-            <span className="text-xs text-muted-foreground">declared days</span>
+      <div className="bg-card border border-border rounded-lg px-3 py-2.5 flex items-center justify-between">
+        <div className="min-w-0">
+          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Total ({selectedYear})</p>
+          <div className="flex items-baseline gap-1.5 mt-0.5">
+            <span className="text-lg font-semibold font-data text-foreground leading-none">{totalCount}</span>
+            <span className="text-[10px] text-muted-foreground">days</span>
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1">
-            {upcomingHolidays.length} upcoming • {totalCount - upcomingHolidays.length} passed
+          <p className="text-[10px] text-muted-foreground mt-1">
+            {upcomingHolidays.length} upcoming · {totalCount - upcomingHolidays.length} passed
           </p>
         </div>
-        <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-          <Calendar className="w-6 h-6" />
+        <div className="w-7 h-7 rounded-md bg-primary/10 flex items-center justify-center text-primary shrink-0">
+          <Calendar className="w-3.5 h-3.5" />
         </div>
       </div>
 
       {/* Full-Day Paid Holidays */}
-      <div className="bg-card border border-border rounded-2xl p-5 flex items-center justify-between shadow-xs">
-        <div>
-          <p className="text-xs font-medium text-muted-foreground">Full Day Off</p>
-          <div className="flex items-baseline gap-2 mt-1">
-            <span className="text-2xl font-bold font-data text-emerald-600 dark:text-emerald-400">
+      <div className="bg-card border border-border rounded-lg px-3 py-2.5 flex items-center justify-between">
+        <div className="min-w-0">
+          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Full day</p>
+          <div className="flex items-baseline gap-1.5 mt-0.5">
+            <span className="text-lg font-semibold font-data text-emerald-600 dark:text-emerald-400 leading-none">
               {fullDayCount}
             </span>
-            <span className="text-xs text-muted-foreground">paid days</span>
+            <span className="text-[10px] text-muted-foreground">paid</span>
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1">100% full company holiday credit</p>
+          <p className="text-[10px] text-muted-foreground mt-1">Full company holiday</p>
         </div>
-        <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-          <CheckCircle2 className="w-6 h-6" />
+        <div className="w-7 h-7 rounded-md bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+          <CheckCircle2 className="w-3.5 h-3.5" />
         </div>
       </div>
 
       {/* Half-Day Festival Holidays */}
-      <div className="bg-card border border-border rounded-2xl p-5 flex items-center justify-between shadow-xs">
-        <div>
-          <p className="text-xs font-medium text-muted-foreground">Half-Day Celebrations</p>
-          <div className="flex items-baseline gap-2 mt-1">
-            <span className="text-2xl font-bold font-data text-amber-600 dark:text-amber-400">
+      <div className="bg-card border border-border rounded-lg px-3 py-2.5 flex items-center justify-between">
+        <div className="min-w-0">
+          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Half day</p>
+          <div className="flex items-baseline gap-1.5 mt-0.5">
+            <span className="text-lg font-semibold font-data text-amber-600 dark:text-amber-400 leading-none">
               {halfDayCount}
             </span>
-            <span className="text-xs text-muted-foreground">festival days</span>
+            <span className="text-[10px] text-muted-foreground">days</span>
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1">Special celebration / optional half days</p>
+          <p className="text-[10px] text-muted-foreground mt-1">Festival or optional</p>
         </div>
-        <div className="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400">
-          <Sparkles className="w-6 h-6" />
+        <div className="w-7 h-7 rounded-md bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+          <Sparkles className="w-3.5 h-3.5" />
         </div>
       </div>
     </div>

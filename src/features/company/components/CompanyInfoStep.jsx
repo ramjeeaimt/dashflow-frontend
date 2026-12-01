@@ -123,7 +123,7 @@ const CompanyInfoStep = ({ formData, setFormData, errors, setErrors, miniStep = 
     switch (step.key) {
       case 'name':
         return (
-          <Input
+          <Input size="sm"
             label="Company Name"
             type="text"
             placeholder="Enter your company name"
@@ -137,7 +137,7 @@ const CompanyInfoStep = ({ formData, setFormData, errors, setErrors, miniStep = 
 
       case 'website':
         return (
-          <Input
+          <Input size="sm"
             label="Company Website"
             type="url"
             placeholder="https://www.yourcompany.com"
@@ -151,8 +151,8 @@ const CompanyInfoStep = ({ formData, setFormData, errors, setErrors, miniStep = 
 
       case 'classification':
         return (
-          <div className="space-y-6">
-            <Select
+          <div className="space-y-3">
+            <Select size="sm"
               label="Industry"
               placeholder="Select your industry"
               options={industryOptions}
@@ -163,7 +163,7 @@ const CompanyInfoStep = ({ formData, setFormData, errors, setErrors, miniStep = 
               searchable
               description="This helps us provide industry-specific features"
             />
-            <Select
+            <Select size="sm"
               label="Company Size"
               placeholder="Select number of employees"
               options={companySizeOptions}
@@ -186,7 +186,7 @@ const CompanyInfoStep = ({ formData, setFormData, errors, setErrors, miniStep = 
               Upload your company logo (PNG, JPG, SVG - Max 5MB)
             </p>
 
-            <div className="border-2 border-dashed border-border rounded-lg p-8 text-center max-w-md mx-auto">
+            <div className="border-2 border-dashed border-border rounded-lg p-4 text-center max-w-sm">
               {formData?.logo ? (
                 <div className="space-y-4">
                   <div className="w-24 h-24 mx-auto bg-muted rounded-lg overflow-hidden">
@@ -254,8 +254,8 @@ const CompanyInfoStep = ({ formData, setFormData, errors, setErrors, miniStep = 
 
       case 'location':
         return (
-          <div className="space-y-6">
-            <Input
+          <div className="space-y-3">
+            <Input size="sm"
               label="Country"
               type="text"
               placeholder="Country"
@@ -265,7 +265,7 @@ const CompanyInfoStep = ({ formData, setFormData, errors, setErrors, miniStep = 
               required
               autoFocus
             />
-            <Input
+            <Input size="sm"
               label="Company Address"
               type="text"
               placeholder="Enter your company address"
@@ -274,8 +274,8 @@ const CompanyInfoStep = ({ formData, setFormData, errors, setErrors, miniStep = 
               error={errors?.address}
               description="Optional — main office or headquarters"
             />
-            <div className="grid grid-cols-2 gap-4">
-              <Input
+            <div className="grid grid-cols-2 gap-3">
+              <Input size="sm"
                 label="City"
                 type="text"
                 placeholder="City"
@@ -283,7 +283,7 @@ const CompanyInfoStep = ({ formData, setFormData, errors, setErrors, miniStep = 
                 onChange={(e) => handleInputChange('city', e?.target?.value)}
                 error={errors?.city}
               />
-              <Input
+              <Input size="sm"
                 label="Postal Code"
                 type="text"
                 placeholder="ZIP/Postal Code"
@@ -302,17 +302,17 @@ const CompanyInfoStep = ({ formData, setFormData, errors, setErrors, miniStep = 
 
   return (
     <div>
-      <div className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary mb-2">
+      <div className="mb-4">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary mb-1">
           Company profile
         </p>
-        <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-foreground mb-2">
+        <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
           {step.title}
         </h2>
-        <p className="text-sm text-muted-foreground leading-relaxed">{step.description}</p>
+        <p className="text-xs text-muted-foreground mt-1 leading-snug">{step.description}</p>
       </div>
 
-      <div className="min-h-[160px]">{renderFields()}</div>
+      <div>{renderFields()}</div>
     </div>
   );
 };

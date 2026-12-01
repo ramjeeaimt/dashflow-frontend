@@ -43,12 +43,16 @@ const PAGE_TITLES = [
   ['/attendance-analytics', 'Attendance analytics'],
   ['/attendance-management', 'Attendance'],
   ['/add-project', 'New project'],
+  ['/edit-project', 'Edit project'],
+  ['/project-details', 'Project'],
+  ['/my-companies', 'Workspaces'],
   ['/task-management', 'Tasks'],
   ['/time-tracking', 'Time'],
   ['/monitoring-dashboard', 'Monitoring'],
   ['/notifications/templates', 'Email templates'],
   ['/notifications', 'Inbox'],
   ['/company-profile', 'Company'],
+  ['/subscription', 'Subscription'],
   ['/settings/user-permissions', 'Permissions'],
   ['/settings/roles', 'Roles'],
   ['/client-management', 'Clients'],
@@ -76,6 +80,7 @@ const Header = ({ onToggleSidebar }) => {
 
   const pageTitle = useMemo(() => {
     const path = location.pathname;
+    if (/^\/payroll\/[^/]+\/attendance\/?$/.test(path)) return 'Attendance';
     const hit = [...PAGE_TITLES]
       .sort((a, b) => b[0].length - a[0].length)
       .find(([prefix]) => path === prefix || path.startsWith(prefix));
@@ -119,32 +124,39 @@ const Header = ({ onToggleSidebar }) => {
   };
 
   return (
-    <header className="fixed top-0 left-0 lg:left-60 right-0 bg-card border-b border-border z-40 h-16">
-      <div className="flex items-center justify-between gap-3 h-full px-4 sm:px-6 lg:px-8">
+    <header className="fixed top-0 left-0 lg:left-60 right-0 bg-card border-b border-border z-40 h-14">
+      <div className="flex items-center justify-between gap-2 h-full px-3 sm:px-4 lg:px-5">
 
-        {/* Left: mobile menu + page context */}
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
           <button
             onClick={onToggleSidebar}
-            className="lg:hidden p-2 -ml-1 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors"
+            className="lg:hidden p-1.5 -ml-0.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors"
             aria-label="Open menu"
           >
-            <Icon name="Menu" size={22} />
+            <Icon name="Menu" size={20} />
           </button>
-          <div className="min-w-0">
-            <h2 className="font-display text-base font-semibold tracking-tight text-foreground truncate">
+          {location.pathname.startsWith('/client-details') ? (
+            <button
+              type="button"
+              onClick={() => navigate('/client-management')}
+              className="inline-flex items-center gap-1.5 min-w-0 text-sm font-semibold tracking-tight text-foreground hover:text-primary transition-colors"
+            >
+              <Icon name="ArrowLeft" size={16} />
+              <span className="truncate">Clients</span>
+            </button>
+          ) : (
+            <h2 className="font-display text-sm font-semibold tracking-tight text-foreground truncate">
               {pageTitle}
             </h2>
-          </div>
+          )}
         </div>
 
-        {/* Center: global quick-nav search */}
-        <div ref={searchRef} className="relative hidden md:block w-full max-w-md">
+        <div ref={searchRef} className="relative hidden md:block w-full max-w-sm">
           <div className="relative">
             <Icon
               name="Search"
-              size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+              size={14}
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
             />
             <input
               ref={inputRef}
@@ -154,23 +166,23 @@ const Header = ({ onToggleSidebar }) => {
                 setOpen(true);
               }}
               onFocus={() => query && setOpen(true)}
-              placeholder="Search people, payroll, tasks…"
-              className="w-full h-9 pl-9 pr-12 bg-background border border-border focus:border-primary/40 focus:bg-card focus:ring-2 focus:ring-primary/15 rounded-lg text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors"
+              placeholder="Search…"
+              className="w-full h-8 pl-8 pr-9 bg-background border border-border focus:border-primary/40 focus:bg-card focus:ring-1 focus:ring-primary/15 rounded-md text-xs text-foreground placeholder:text-muted-foreground outline-none transition-colors"
             />
-            <kbd className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground border border-border rounded px-1.5 py-0.5 bg-card">
+            <kbd className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground border border-border rounded px-1 py-0.5 bg-card">
               /
             </kbd>
           </div>
 
           {open && results.length > 0 && (
-            <div className="absolute top-11 left-0 right-0 bg-popover border border-border rounded-lg dropdown-shadow overflow-hidden">
+            <div className="absolute top-9 left-0 right-0 bg-popover border border-border rounded-md shadow-sm overflow-hidden z-50">
               {results.map((r) => (
                 <button
                   key={r.path}
                   onClick={() => go(r.path)}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-foreground hover:bg-muted text-left transition-colors"
+                  className="w-full flex items-center gap-2 px-2.5 py-2 text-xs text-foreground hover:bg-muted text-left transition-colors"
                 >
-                  <Icon name="CornerDownRight" size={14} className="text-muted-foreground" />
+                  <Icon name="CornerDownRight" size={12} className="text-muted-foreground" />
                   {r.label}
                 </button>
               ))}
@@ -178,11 +190,10 @@ const Header = ({ onToggleSidebar }) => {
           )}
         </div>
 
-        {/* Right: compact actions */}
-        <div className="flex items-center gap-1 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
           {isAdmin && <CompanySwitcher />}
           <NotificationCenter />
-          <div className="h-6 w-px bg-border hidden sm:block" />
+          <div className="h-5 w-px bg-border hidden sm:block mx-0.5" />
           <UserProfileDropdown />
         </div>
       </div>

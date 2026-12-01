@@ -285,7 +285,7 @@ const AttendanceTable = ({
 
   const SortableHeader = ({ field, children }) => (
     <th
-      className="px-6 py-4 text-left text-[11px] font-bold text-muted-foreground/70 uppercase tracking-wide cursor-pointer hover:bg-muted/60 hover:text-foreground transition-all duration-150 group"
+      className="px-3 py-2 text-left text-[11px] font-bold text-muted-foreground/70 uppercase tracking-wide cursor-pointer hover:bg-muted/60 hover:text-foreground transition-all duration-150 group"
       onClick={() => handleSort(field)}
     >
       <div className="flex items-center gap-2">
@@ -322,7 +322,7 @@ const AttendanceTable = ({
         <table className="min-w-full divide-y divide-border">
           <thead className="bg-muted/50">
             <tr>
-              <th className="px-6 py-4 text-left w-12">
+              <th className="px-3 py-2 text-left w-12">
                 <input
                   type="checkbox"
                   checked={selectedEmployees?.length === attendanceData?.length && attendanceData?.length > 0}
@@ -341,7 +341,7 @@ const AttendanceTable = ({
               {visibleColumns.location && <SortableHeader field="location">Location</SortableHeader>}
               {visibleColumns.productivity && <SortableHeader field="productivity">Productivity</SortableHeader>}
 
-              <th className="px-6 py-4 text-left text-[11px] font-bold text-muted-foreground/70 uppercase tracking-wide relative">
+              <th className="px-3 py-2 text-left text-[11px] font-bold text-muted-foreground/70 uppercase tracking-wide relative">
                 <div className="flex items-center gap-2">
                   <span>Actions</span>
                   <button
@@ -398,7 +398,7 @@ const AttendanceTable = ({
                 className="hover:bg-primary/30 transition-colors duration-150 cursor-pointer group"
                 onClick={() => handleEmployeeClick(employee)}
               >
-                <td className="px-6 py-4 whitespace-nowrap" onClick={(e) => e?.stopPropagation()}>
+                <td className="px-3 py-2 whitespace-nowrap" onClick={(e) => e?.stopPropagation()}>
                   <input
                     type="checkbox"
                     checked={selectedEmployees?.includes(employee?.id || employee?.employeeId)}
@@ -407,22 +407,22 @@ const AttendanceTable = ({
                   />
                 </td>
                 {visibleColumns.employeeName && (
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-3 py-2 whitespace-nowrap">
                     <div className="flex items-center gap-3">
-                      <EmployeeAvatar employee={employee} size="md" />
+                      <EmployeeAvatar employee={employee} size="sm" />
                       <div>
-                        <div className="text-sm font-bold text-foreground tracking-tight">{employee?.employeeName || '—'}</div>
+                        <div className="text-xs font-semibold text-foreground tracking-tight">{employee?.employeeName || '—'}</div>
                       </div>
                     </div>
                   </td>
                 )}
                 {visibleColumns.department && (
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-3 py-2 whitespace-nowrap">
                     <span className="text-xs font-semibold text-muted-foreground bg-muted px-2.5 py-1 rounded-lg">{employee?.department || 'Not Assigned'}</span>
                   </td>
                 )}
                 {visibleColumns.checkInTime && (
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-3 py-2 whitespace-nowrap">
                     <div className="flex flex-col">
                       <div className="text-sm text-foreground font-bold">
                         {formatTime(employee?.checkInTime)}
@@ -436,14 +436,14 @@ const AttendanceTable = ({
                   </td>
                 )}
                 {visibleColumns.checkOutTime && (
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-3 py-2 whitespace-nowrap">
                     <div className="text-sm text-foreground font-bold">
                       {formatTime(employee?.checkOutTime)}
                     </div>
                   </td>
                 )}
                 {visibleColumns.workDuration && (
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-3 py-2 whitespace-nowrap">
                     <div className="text-sm font-bold text-foreground">
                       {employee?.workDuration || '—'}
                     </div>
@@ -456,7 +456,7 @@ const AttendanceTable = ({
                   </td>
                 )}
                 {visibleColumns.status && (
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-3 py-2 whitespace-nowrap">
                     <div className="flex flex-col items-start gap-1">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none text-[10px] font-bold uppercase tracking-wider border ${employee?.status === 'present' ? 'border-emerald-100 bg-emerald-50 text-emerald-700' :
  employee?.status === 'late' ? 'border-amber-100 bg-amber-50 text-amber-700' :
@@ -478,7 +478,7 @@ const AttendanceTable = ({
                   </td>
                 )}
                 {visibleColumns.label && (
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-3 py-2 whitespace-nowrap">
                     {employee?.label ? (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary border border-border uppercase tracking-tight">
                         {employee.label}
@@ -487,7 +487,7 @@ const AttendanceTable = ({
                   </td>
                 )}
                 {visibleColumns.notes && (
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-3 py-2 whitespace-nowrap">
                     {employee?.notes ? (
                       <div className="max-w-[250px] overflow-hidden text-ellipsis">
                         {employee.notes.split('|').map((note, i) => {
@@ -503,7 +503,7 @@ const AttendanceTable = ({
                   </td>
                 )}
                 {visibleColumns.location && (
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-3 py-2 whitespace-nowrap">
                     <div className="flex items-center gap-1.5 text-muted-foreground">
                       <Icon
                         name={employee?.location === 'Office' ? 'Building' : employee?.location === 'WFH' ? 'Home' : 'MapPin'}
@@ -515,7 +515,7 @@ const AttendanceTable = ({
                   </td>
                 )}
                 {visibleColumns.productivity && (
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-3 py-2 whitespace-nowrap">
                     {employee?.productivity > 0 ? (
                       <div className="flex items-center space-x-2">
                         <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
@@ -527,7 +527,7 @@ const AttendanceTable = ({
                   </td>
                 )}
 
-                <td className="px-6 py-4 whitespace-nowrap" onClick={(e) => e?.stopPropagation()}>
+                <td className="px-3 py-2 whitespace-nowrap" onClick={(e) => e?.stopPropagation()}>
                   <div className="flex items-center gap-3">
                     {!employee.hasRecord ? (
                       <button

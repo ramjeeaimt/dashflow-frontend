@@ -19,6 +19,12 @@ export const authService = {
         return resData?.data || resData;
     },
 
+    registerCompany: async (companyData) => {
+        const response = await apiClient.post(API_ENDPOINTS.AUTH.REGISTER_COMPANY, companyData);
+        const resData = response.data;
+        return resData?.data || resData;
+    },
+
     logout: async () => {
         try {
             const fcmToken = localStorage.getItem('fcm_token');

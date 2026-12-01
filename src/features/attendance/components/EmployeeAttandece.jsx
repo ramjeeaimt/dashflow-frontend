@@ -78,8 +78,6 @@ const AttendanceHistory = () => {
 
         <main className="p-4 sm:p-6 max-w-6xl mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">Attendance Overview</h1>
-
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto bg-card p-1 rounded-lg border border-border">
             <div className="relative flex-1">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/70" size={14} />

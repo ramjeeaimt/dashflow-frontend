@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Clock, MapPin, CheckCircle, XCircle } from 'lucide-react';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
-import BreadcrumbNavigation from '../../../components/ui/BreadcrumbNavigation';
 import attendanceService from '../../../services/attendance.service';
 import employeeService from '../../../services/employee.service';
 import useAuthStore from '../../../store/useAuthStore';
@@ -15,11 +14,6 @@ const QuickAttendance = () => {
   const [location, setLocation] = useState('');
   const [notes, setNotes] = useState('');
   const { user, isAuthenticated } = useAuthStore();
-
-  const breadcrumbItems = [
-    { label: 'Dashboard', path: '/dashboard' },
-    { label: 'Quick Attendance', path: '/employee-check-in-check-out' }
-  ];
 
   useEffect(() => {
     if (isAuthenticated && user?.id) {
@@ -128,14 +122,9 @@ const QuickAttendance = () => {
 
       <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-16 pb-8`}>
         <div className="px-4 sm:px-6 md:px-8">
-          <BreadcrumbNavigation items={breadcrumbItems} />
-
-          <div className="mb-8">
-            <h1 className="text-3xl font-semibold text-foreground mb-2">Quick Attendance</h1>
-            <p className="text-muted-foreground">
-              Check in and check out quickly and easily
-            </p>
-          </div>
+          <p className="text-muted-foreground mb-8">
+            Check in and check out quickly and easily
+          </p>
 
           <div className="max-w-2xl mx-auto">
             {/* Current Time Card */}

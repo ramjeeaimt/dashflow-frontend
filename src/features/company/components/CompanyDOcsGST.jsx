@@ -68,54 +68,35 @@ const ComanyDocsGST = () => {
     };
 
     return (
-        <form onSubmit={handleSave} className="space-y-8 animate-in fade-in duration-500">
-            {/* Section 1: Business Identity */}
-            <div className="bg-card p-6 rounded-xl border border-border shadow-sm">
-                <div className="flex items-center gap-2 mb-6 border-b border-border pb-4">
-                    <Building2 className="w-5 h-5 text-primary" />
-                    <h2 className="font-semibold text-lg">Tax & Business Identity</h2>
+        <form onSubmit={handleSave} className="space-y-3">
+            <div className="border border-border rounded-lg">
+                <div className="flex items-center gap-1.5 px-3 py-2 border-b border-border">
+                    <Building2 className="w-3.5 h-3.5 text-primary" />
+                    <h2 className="font-semibold text-xs">Tax & Business Identity</h2>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <Input
-                        label="Registered Company Name"
-                        name="companyName"
-                        value={formData.companyName}
-                        onChange={handleChange}
-                    />
-                    <Input
-                        label="GST Number"
-                        name="gstNumber"
-                        value={formData.gstNumber}
-                        onChange={handleChange}
-                        className="uppercase"
-                    />
-                    <Input
-                        label="PAN Number"
-                        name="panNumber"
-                        value={formData.panNumber}
-                        onChange={handleChange}
-                        className="uppercase"
-                    />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 p-3">
+                    <Input size="sm" label="Registered Company Name" name="companyName" value={formData.companyName} onChange={handleChange} />
+                    <Input size="sm" label="GST Number" name="gstNumber" value={formData.gstNumber} onChange={handleChange} className="uppercase" />
+                    <Input size="sm" label="PAN Number" name="panNumber" value={formData.panNumber} onChange={handleChange} className="uppercase" />
                 </div>
             </div>
 
-            {/* Section 2: Banking Details */}
-            <div className="bg-card p-6 rounded-xl border border-border shadow-sm">
-                <div className="flex items-center gap-2 mb-6 border-b border-border pb-4">
-                    <Landmark className="w-5 h-5 text-primary" />
-                    <h2 className="font-semibold text-lg">Settlement Account Details</h2>
+            <div className="border border-border rounded-lg">
+                <div className="flex items-center gap-1.5 px-3 py-2 border-b border-border">
+                    <Landmark className="w-3.5 h-3.5 text-primary" />
+                    <h2 className="font-semibold text-xs">Settlement Account</h2>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <Input label="Account Holder" name="accountName" value={formData.accountName} onChange={handleChange} />
-                    <Input label="Account Number" name="accountNumber" value={formData.accountNumber} onChange={handleChange} />
-                    <Input label="IFSC Code" name="ifscCode" value={formData.ifscCode} onChange={handleChange} className="uppercase" />
-                    <Input label="Bank & Branch" name="bankName" value={formData.bankName} onChange={handleChange} />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 p-3">
+                    <Input size="sm" label="Account Holder" name="accountName" value={formData.accountName} onChange={handleChange} />
+                    <Input size="sm" label="Account Number" name="accountNumber" value={formData.accountNumber} onChange={handleChange} />
+                    <Input size="sm" label="IFSC Code" name="ifscCode" value={formData.ifscCode} onChange={handleChange} className="uppercase" />
+                    <Input size="sm" label="Bank & Branch" name="bankName" value={formData.bankName} onChange={handleChange} />
                 </div>
             </div>
 
-            <div className="flex justify-end pt-4">
-                <Button type="submit" disabled={isUpdating} className="min-w-[150px]">
-                    {isUpdating ? 'Saving...' : 'Save Company Profile'}
+            <div className="flex justify-end">
+                <Button type="submit" size="xs" disabled={isUpdating}>
+                    {isUpdating ? 'Saving...' : 'Save'}
                 </Button>
             </div>
         </form>

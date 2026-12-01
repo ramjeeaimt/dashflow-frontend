@@ -15,7 +15,7 @@ const ProductivityChart = ({ data, loading }) => {
 
   if (loading) {
     return (
-      <div className="h-[320px] space-y-3">
+      <div className="h-[240px] space-y-2">
         <div className="skeleton-shimmer h-4 w-32 rounded-md"></div>
         <div className="skeleton-shimmer h-3 w-48 rounded-md"></div>
         <div className="skeleton-shimmer h-56 w-full rounded-xl"></div>
@@ -31,7 +31,7 @@ const ProductivityChart = ({ data, loading }) => {
 
   return (
     <div className="bg-card h-full flex flex-col">
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between mb-3">
         <div className="space-y-1">
           <h3 className="text-base font-semibold text-foreground tracking-tight">Productivity</h3>
           <p className="text-xs text-muted-foreground">Task completion over time</p>
@@ -48,7 +48,7 @@ const ProductivityChart = ({ data, loading }) => {
         </div>
       </div>
 
-      <div className="flex-1 min-h-[300px]">
+      <div className="flex-1 min-h-[200px]">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
             <defs>

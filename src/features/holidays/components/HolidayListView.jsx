@@ -117,9 +117,9 @@ const HolidayListView = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Search and Filters Bar */}
-      <div className="bg-card border border-border rounded-2xl p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="bg-card border border-border rounded-lg px-3 py-2 flex flex-col md:flex-row md:items-center justify-between gap-2">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
@@ -127,7 +127,7 @@ const HolidayListView = ({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search holidays, festivals, or keywords..."
-            className="w-full pl-9 pr-3 py-2 text-xs bg-background border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full h-8 pl-8 pr-3 text-xs bg-background border border-border rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
 
@@ -236,7 +236,7 @@ const HolidayListView = ({
           </p>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {Object.entries(groupedByMonth).map(([monthTitle, items]) => (
             <div key={monthTitle} className="space-y-3">
               <div className="flex items-center gap-2 px-1">
@@ -259,14 +259,14 @@ const HolidayListView = ({
                   return (
                     <div
                       key={holiday.id || holiday.date}
-                      className="bg-card border border-border hover:border-primary/40 rounded-2xl p-4 shadow-xs hover:shadow-sm transition-all flex items-start gap-3.5 group relative"
+                      className="bg-card border border-border hover:border-primary/40 rounded-lg px-3 py-2.5 transition-colors flex items-start gap-2.5 group relative"
                     >
                       {/* Date Badge */}
-                      <div className="shrink-0 w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex flex-col items-center justify-center text-center">
-                        <span className="text-[10px] font-bold uppercase text-primary tracking-wider">
+                      <div className="shrink-0 w-11 h-11 rounded-md bg-primary/10 border border-primary/20 flex flex-col items-center justify-center text-center">
+                        <span className="text-[9px] font-bold uppercase text-primary tracking-wider">
                           {monthShort}
                         </span>
-                        <span className="text-lg font-black font-data text-foreground leading-none">
+                        <span className="text-sm font-semibold font-data text-foreground leading-none">
                           {dayNum}
                         </span>
                       </div>

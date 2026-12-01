@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState, useRef } from 'react';
+import React, { useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import Icon from '../../../components/AppIcon';
 import { Bone } from '../../../components/ui/Skeleton';
 import { attendanceService } from '../../../services/attendance.service';
 import useAuthStore from '../../../store/useAuthStore';
 import { toast } from 'react-hot-toast';
+import AttendanceDayEditModal from './AttendanceDayEditModal';
 
 /**
  * Month-grid attendance view with rich hover inspection, check-in/out times,
@@ -41,14 +42,24 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const pad = (n) => String(n).padStart(2, '0');
 const toISO = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
 
-const AttendanceCalendar = ({ employeeId }) => {
+const AttendanceCalendar = ({ employeeId, initialYear, initialMonth, compact = false }) => {
     const { user } = useAuthStore();
     const now = new Date();
-    const [cursor, setCursor] = useState({ year: now.getFullYear(), month: now.getMonth() });
+    const startYear = Number.isFinite(Number(initialYear)) ? Number(initialYear) : now.getFullYear();
+    const startMonth = Number.isFinite(Number(initialMonth)) ? Number(initialMonth) : now.getMonth();
+    const [cursor, setCursor] = useState({ year: startYear, month: startMonth });
+
+    useEffect(() => {
+        if (Number.isFinite(Number(initialYear)) && Number.isFinite(Number(initialMonth))) {
+            setCursor({ year: Number(initialYear), month: Number(initialMonth) });
+        }
+    }, [employeeId, initialYear, initialMonth]);
     const [days, setDays] = useState([]);
     const [loading, setLoading] = useState(true);
     const [hoveredCell, setHoveredCell] = useState(null);
     const [actionLoading, setActionLoading] = useState(false);
+    const [selectedCellForEdit, setSelectedCellForEdit] = useState(null);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const containerRef = useRef(null);
     const hoverTimeoutRef = useRef(null);
 
@@ -157,22 +168,66 @@ const AttendanceCalendar = ({ employeeId }) => {
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const leadingBlanks = firstDay.getDay();
 
-    useEffect(() => {
+    const fetchTimeline = useCallback(() => {
         if (!employeeId) return;
-        let cancelled = false;
         setLoading(true);
         attendanceService
             .getTimeline(employeeId, {
-                startDate: toISO(year, month, 1),
-                endDate: toISO(year, month, daysInMonth),
+                startDate: toISO(cursor.year, cursor.month, 1),
+                endDate: toISO(cursor.year, cursor.month, new Date(cursor.year, cursor.month + 1, 0).getDate()),
             })
             .then((data) => {
-                if (!cancelled) setDays(Array.isArray(data?.days) ? data.days : []);
+                setDays(Array.isArray(data?.days) ? data.days : []);
             })
-            .catch(() => { if (!cancelled) setDays([]); })
-            .finally(() => { if (!cancelled) setLoading(false); });
-        return () => { cancelled = true; };
-    }, [employeeId, year, month, daysInMonth]);
+            .catch(() => { setDays([]); })
+            .finally(() => { setLoading(false); });
+    }, [employeeId, cursor.year, cursor.month]);
+
+    useEffect(() => {
+        fetchTimeline();
+    }, [fetchTimeline]);
+
+    const handleCellClick = (cellData) => {
+        if (!isAdminOrManager) return;
+        if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+        setHoveredCell(null);
+        setSelectedCellForEdit(cellData);
+        setIsEditModalOpen(true);
+    };
+
+    const handleDaySaved = (savedData) => {
+        setDays((prevDays) => {
+            const exists = prevDays.some((d) => d.date === savedData.iso);
+            if (exists) {
+                return prevDays.map((d) => {
+                    if (d.date === savedData.iso) {
+                        return {
+                            ...d,
+                            type: savedData.status,
+                            checkInTime: savedData.checkInTime,
+                            checkOutTime: savedData.checkOutTime,
+                            isMissingCheckout: Boolean(savedData.checkInTime && !savedData.checkOutTime && !savedData.lateDeductionWaived),
+                            lateDeductionWaived: Boolean(savedData.lateDeductionWaived),
+                        };
+                    }
+                    return d;
+                });
+            } else {
+                return [
+                    ...prevDays,
+                    {
+                        date: savedData.iso,
+                        type: savedData.status,
+                        checkInTime: savedData.checkInTime,
+                        checkOutTime: savedData.checkOutTime,
+                        isMissingCheckout: Boolean(savedData.checkInTime && !savedData.checkOutTime && !savedData.lateDeductionWaived),
+                        lateDeductionWaived: Boolean(savedData.lateDeductionWaived),
+                    },
+                ];
+            }
+        });
+        fetchTimeline();
+    };
 
     const byDate = useMemo(() => {
         const map = new Map();
@@ -203,45 +258,44 @@ const AttendanceCalendar = ({ employeeId }) => {
 
     return (
         <div ref={containerRef} className="relative select-none">
-            {/* Header / Month Navigation */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <div className="flex items-center gap-2">
+            <div className={`flex flex-col justify-between ${compact ? 'gap-2 mb-2' : 'sm:flex-row sm:items-center gap-3 mb-4'}`}>
+                <div className="flex items-center gap-1.5">
                     <button
                         onClick={() => goto(-1)}
-                        className="p-2 border border-border rounded-xl hover:bg-muted/80 text-muted-foreground transition-all shadow-sm"
+                        className={`${compact ? 'p-1 rounded-md' : 'p-2 rounded-xl shadow-sm'} border border-border hover:bg-muted/80 text-muted-foreground transition-all`}
                         title="Previous Month"
                     >
-                        <Icon name="ChevronLeft" size={16} />
+                        <Icon name="ChevronLeft" size={compact ? 14 : 16} />
                     </button>
-                    <span className="text-sm font-bold text-foreground min-w-[140px] text-center">{monthLabel}</span>
+                    <span className={`${compact ? 'text-xs min-w-[108px]' : 'text-sm min-w-[140px]'} font-bold text-foreground text-center`}>{monthLabel}</span>
                     <button
                         onClick={() => goto(1)}
                         disabled={isCurrentMonth}
-                        className="p-2 border border-border rounded-xl hover:bg-muted/80 text-muted-foreground disabled:opacity-40 transition-all shadow-sm"
+                        className={`${compact ? 'p-1 rounded-md' : 'p-2 rounded-xl shadow-sm'} border border-border hover:bg-muted/80 text-muted-foreground disabled:opacity-40 transition-all`}
                         title="Next Month"
                     >
-                        <Icon name="ChevronRight" size={16} />
+                        <Icon name="ChevronRight" size={compact ? 14 : 16} />
                     </button>
                 </div>
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className={`flex flex-wrap items-center ${compact ? 'gap-x-2 gap-y-1' : 'gap-2.5'}`}>
                     {LEGEND.map((l) => (
-                        <span key={l.type} className="flex items-center gap-1.5 text-[10px] font-semibold text-muted-foreground/80">
-                            <span className={`w-2.5 h-2.5 rounded-sm border ${DAY_STYLE[l.type]}`} /> {l.label}
+                        <span key={l.type} className={`flex items-center gap-1 font-semibold text-muted-foreground/80 ${compact ? 'text-[9px]' : 'text-[10px] gap-1.5'}`}>
+                            <span className={`${compact ? 'w-2 h-2' : 'w-2.5 h-2.5'} rounded-sm border ${DAY_STYLE[l.type]}`} /> {l.label}
                         </span>
                     ))}
                 </div>
             </div>
 
             {loading ? (
-                <div className="grid grid-cols-7 gap-2 p-4">
+                <div className={`grid grid-cols-7 ${compact ? 'gap-1' : 'gap-2 p-4'}`}>
                     {Array.from({ length: 35 }).map((_, i) => (
-                        <Bone key={i} className="h-16 rounded-lg" />
+                        <Bone key={i} className={compact ? 'h-10 rounded-md' : 'h-16 rounded-lg'} />
                     ))}
                 </div>
             ) : (
                 <>
                     {/* Weekday headers */}
-                    <div className="grid grid-cols-7 gap-1.5 mb-1.5">
+                    <div className={`grid grid-cols-7 ${compact ? 'gap-1 mb-1' : 'gap-1.5 mb-1.5'}`}>
                         {WEEKDAYS.map((w) => (
                             <div key={w} className="text-center text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide py-1">
                                 {w}
@@ -250,9 +304,9 @@ const AttendanceCalendar = ({ employeeId }) => {
                     </div>
 
                     {/* Month grid */}
-                    <div className="grid grid-cols-7 gap-1.5 relative">
+                    <div className={`grid grid-cols-7 relative ${compact ? 'gap-1' : 'gap-1.5'}`}>
                         {cells.map((day, idx) => {
-                            if (day === null) return <div key={`b${idx}`} className="aspect-square" />;
+                            if (day === null) return <div key={`b${idx}`} className={compact ? 'h-9' : 'h-11'} />;
                             const iso = toISO(year, month, day);
                             const info = byDate.get(iso);
                             const type = info?.type || 'upcoming';
@@ -264,13 +318,15 @@ const AttendanceCalendar = ({ employeeId }) => {
                             return (
                                 <div
                                     key={iso}
+                                    onClick={() => handleCellClick({ day, iso, info, type })}
                                     onMouseEnter={(e) => handleCellMouseEnter(e, { day, iso, info, type })}
                                     onMouseLeave={handleCellMouseLeave}
-                                    className={`aspect-square rounded-xl border flex flex-col items-center justify-center relative cursor-pointer transition-all duration-200 transform hover:scale-[1.07] hover:shadow-md hover:z-20 ${style} ${
-                                        info?.isToday ? 'ring-2 ring-primary ring-offset-2 font-black' : ''
+                                    title={isAdminOrManager ? "Click to edit attendance" : undefined}
+                                    className={`group border flex flex-col items-center justify-center relative cursor-pointer transition-colors ${compact ? 'h-9 rounded-md' : 'h-11 rounded-md'} ${style} ${
+                                        info?.isToday ? 'ring-2 ring-primary ring-offset-1 font-black' : ''
                                     }`}
                                 >
-                                    <span className="text-sm font-bold leading-none">{day}</span>
+                                    <span className={`${compact ? 'text-[11px]' : 'text-sm'} font-bold leading-none`}>{day}</span>
 
                                     {/* Sub-label: Check-in time or Holiday / Half-day indicator */}
                                     {info?.isMissingCheckout ? (
@@ -290,6 +346,13 @@ const AttendanceCalendar = ({ employeeId }) => {
                                             Half Day
                                         </span>
                                     ) : null}
+
+                                    {/* Edit pencil indicator on hover for admins */}
+                                    {isAdminOrManager && (
+                                        <span className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 hover:text-foreground">
+                                            <Icon name="Edit3" size={8} />
+                                        </span>
+                                    )}
 
                                     {/* Icons badges */}
                                     {info?.isMissingCheckout && (
@@ -565,11 +628,38 @@ const AttendanceCalendar = ({ employeeId }) => {
                                         <span>WFH: "{hoveredCell.info.wfh.reason}"</span>
                                     </div>
                                 )}
+
+                                {/* Admin Edit Day Button in Popover */}
+                                {isAdminOrManager && (
+                                    <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
+                                        <span className="text-[9px] text-slate-400">Click cell or button to edit</span>
+                                        <button
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleCellClick(hoveredCell);
+                                            }}
+                                            className="px-2.5 py-1 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-[10px] font-bold transition-all shadow-sm flex items-center gap-1 cursor-pointer"
+                                        >
+                                            <Icon name="Edit3" size={10} />
+                                            <span>Edit Day</span>
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     )}
                 </>
             )}
+
+            {/* Attendance Day Edit Modal */}
+            <AttendanceDayEditModal
+                isOpen={isEditModalOpen}
+                onClose={() => setIsEditModalOpen(false)}
+                cellData={selectedCellForEdit}
+                employeeId={employeeId}
+                onSaved={handleDaySaved}
+            />
         </div>
     );
 };

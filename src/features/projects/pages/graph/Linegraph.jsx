@@ -76,26 +76,26 @@ const ProjectLineGraph = () => {
 
     return (
         <div className="w-full bg-card transition-all group">
-            <div className="px-4 pt-4 pb-6 flex justify-between items-end">
-                <div className="space-y-1">
-                    <h3 className="text-lg font-bold text-foreground">Project Growth</h3>
-                    <p className="text-xs text-muted-foreground font-medium italic">Monthly project initialization trends</p>
+            <div className="px-1 pt-1 pb-2 flex justify-between items-end">
+                <div>
+                    <h3 className="text-sm font-semibold text-foreground">Project Growth</h3>
+                    <p className="text-[11px] text-muted-foreground">Monthly project initialization trends</p>
                 </div>
-                <div className="flex gap-10">
+                <div className="flex gap-5">
                     <div className="text-right">
-                        <p className="text-[10px] text-muted-foreground/70 font-bold uppercase tracking-wider mb-0.5">Total</p>
-                        <p className="text-2xl font-bold text-foreground">{stats.total}</p>
+                        <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">Total</p>
+                        <p className="text-lg font-semibold text-foreground leading-tight">{stats.total}</p>
                     </div>
                     <div className="text-right">
-                        <p className="text-[10px] text-muted-foreground/70 font-bold uppercase tracking-wider mb-0.5">Growth</p>
-                        <p className={`text-2xl font-bold ${Number(stats.pct) >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                        <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">Growth</p>
+                        <p className={`text-lg font-semibold leading-tight ${Number(stats.pct) >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
                             {Number(stats.pct) >= 0 ? '↑' : '↓'}{Math.abs(stats.pct)}%
                         </p>
                     </div>
                 </div>
             </div>
 
-            <div className="h-[320px]">
+            <div className="h-[180px]">
                 <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={growthData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                         <defs>
@@ -139,7 +139,7 @@ const ProjectLineGraph = () => {
                 </ResponsiveContainer>
             </div>
             
-            <div className="mt-8 flex items-center justify-between px-4 border-t border-slate-50 pt-6">
+            <div className="mt-2 flex items-center justify-between px-1 border-t border-border pt-2">
                 <div className="flex items-center gap-3">
                     <div className="w-2.5 h-2.5 bg-primary rounded-full shadow-sm"></div>
                     <span className="text-xs font-bold text-foreground">Project Distribution Overview</span>

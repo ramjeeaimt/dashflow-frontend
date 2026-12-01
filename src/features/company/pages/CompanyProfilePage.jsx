@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
-import BreadcrumbNavigation from '../../../components/ui/BreadcrumbNavigation';
 import CompanyDetails from '../components/CompanyDetails';
 import DepartmentManager from '../components/DepartmentManager';
 import ManagerList from '../components/ManagerList';
@@ -15,20 +14,14 @@ const CompanyProfile = () => {
     const [activeTab, setActiveTab] = useState('details');
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-    const breadcrumbItems = [
-        { label: 'Dashboard', path: '/dashboard' },
-        { label: 'Settings', path: '#' },
-        { label: 'Company Profile', path: '/company-profile' }
-    ];
-
     const tabs = [
-        { id: 'details', label: 'General Information', icon: 'Building', description: 'View and update your company details' },
-        { id: 'departments', label: 'Departments', icon: 'Layers', description: 'Organize your team structure' },
-        { id: 'managers', label: 'Managers', icon: 'Users', description: 'Manage administrators and leads' },
-        { id: 'GST', label: 'Compliance & Docs', icon: 'FileText', description: 'GST, tax and legal documentation' },
-        { id: 'attendance-policy', label: 'Attendance Policy', icon: 'Clock', description: 'Late marking, check-in windows, and half-day rules' },
-        { id: 'finance-policy', label: 'Finance Policy', icon: 'DollarSign', description: 'Manage payroll notifications and finance rules' },
-        { id: 'rewards', label: 'Reward System', icon: 'Star', description: 'Configure employee point-based rewards' },
+        { id: 'details', label: 'General', icon: 'Building', description: 'Company identity and contact details' },
+        { id: 'departments', label: 'Departments', icon: 'Layers', description: 'Organize team structure' },
+        { id: 'managers', label: 'Managers', icon: 'Users', description: 'Administrators and leads' },
+        { id: 'GST', label: 'Compliance', icon: 'FileText', description: 'GST, tax and legal docs' },
+        { id: 'attendance-policy', label: 'Attendance', icon: 'Clock', description: 'Check-in windows and rules' },
+        { id: 'finance-policy', label: 'Finance', icon: 'DollarSign', description: 'Payroll and finance rules' },
+        { id: 'rewards', label: 'Rewards', icon: 'Star', description: 'Point-based rewards' },
     ];
 
     return (
@@ -39,55 +32,48 @@ const CompanyProfile = () => {
                 onMobileClose={() => setIsMobileSidebarOpen(false)}
             />
 
-            <main className="transition-all duration-300 lg:ml-60 pt-16 pb-8">
-                <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    <div className="mb-8">
-                        <BreadcrumbNavigation items={breadcrumbItems} />
-                        <div className="mt-4">
-                            <h1 className="text-2xl font-bold text-foreground">Organization Settings</h1>
-                            <p className="text-muted-foreground mt-1">Manage your company's identity, team structure, and legal compliance.</p>
-                        </div>
-                    </div>
+            <main className="transition-all duration-300 lg:ml-60 pt-14 pb-6">
+                <div className="max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-5 py-4 space-y-3">
+                    <p className="text-muted-foreground text-xs">Identity, structure, and policies</p>
 
-                    <div className="flex flex-col lg:flex-row gap-8 items-start">
-                        {/* Sticky Internal Navigation Sidebar */}
-                        <aside className="lg:w-64 w-full flex-shrink-0 lg:sticky lg:top-20 self-start z-10">
-                            <nav className="space-y-1">
+                    <div className="flex flex-col lg:flex-row gap-3 items-start">
+                        <aside className="lg:w-48 w-full shrink-0 lg:sticky lg:top-16 self-start z-10">
+                            <nav className="flex lg:flex-col gap-0.5 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0">
                                 {tabs.map((tab) => (
                                     <button
                                         key={tab.id}
                                         onClick={() => setActiveTab(tab.id)}
-                                        className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === tab.id
- ? 'bg-card text-primary shadow-sm border border-border'
- : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
- }`}
+                                        className={`flex items-center gap-2 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                                            activeTab === tab.id
+                                                ? 'bg-card text-primary border border-border shadow-sm'
+                                                : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+                                        }`}
                                     >
-                                        <Icon name={tab.icon} size={18} className={activeTab === tab.id ? 'text-primary' : 'text-muted-foreground/70'} />
+                                        <Icon name={tab.icon} size={14} className={activeTab === tab.id ? 'text-primary' : 'text-muted-foreground'} />
                                         <span>{tab.label}</span>
                                     </button>
                                 ))}
                             </nav>
                         </aside>
 
-                        {/* Content Area */}
-                        <div className="flex-1 bg-card rounded-xl border border-border shadow-sm overflow-hidden">
-                            <div className="border-b border-border px-8 py-6">
-                                <h2 className="text-lg font-semibold text-foreground">
+                        <div className="flex-1 bg-card rounded-lg border border-border overflow-hidden min-w-0">
+                            <div className="border-b border-border px-4 py-2.5">
+                                <h2 className="text-sm font-semibold text-foreground">
                                     {tabs.find(t => t.id === activeTab)?.label}
                                 </h2>
-                                <p className="text-sm text-muted-foreground mt-1">
+                                <p className="text-[11px] text-muted-foreground mt-0.5">
                                     {tabs.find(t => t.id === activeTab)?.description}
                                 </p>
                             </div>
 
-                            <div className="p-8">
+                            <div className="p-3">
                                 {activeTab === 'details' && <CompanyDetails />}
                                 {activeTab === 'departments' && <DepartmentManager />}
                                 {activeTab === 'managers' && <ManagerList />}
                                 {activeTab === 'GST' && <ComanyDocsGST />}
-                                { activeTab === 'attendance-policy' && <AttendancePolicySettings /> }
-                                { activeTab === 'finance-policy' && <FinancePolicySettings /> }
-                                { activeTab === 'rewards' && <RewardSystemSettings /> }
+                                {activeTab === 'attendance-policy' && <AttendancePolicySettings />}
+                                {activeTab === 'finance-policy' && <FinancePolicySettings />}
+                                {activeTab === 'rewards' && <RewardSystemSettings />}
                             </div>
                         </div>
                     </div>

@@ -7,8 +7,34 @@ import financeService from '../../../services/finance.service';
 import { leaveService } from '../../../services/leaveService';
 import { attendanceService } from '../../../services/attendance.service';
 import PayrollReviewModal from '../components/PayrollReviewModal';
+import SalaryHoldModal from '../components/SalaryHoldModal';
+import AttendanceCalendar from '../../attendance/components/AttendanceCalendar';
 import { DetailSkeleton } from '../../../components/ui/Skeleton';
 import { toast } from 'react-hot-toast';
+
+const actionBtn =
+    "inline-flex items-center gap-1.5 h-8 px-2.5 text-xs font-medium rounded-md border transition-colors disabled:opacity-50 whitespace-nowrap";
+
+const STATUS_CHIP = {
+    paid: "bg-emerald-50 text-emerald-700",
+    sent: "bg-[color-mix(in_srgb,#6d5efc_12%,white)] text-primary",
+    hold: "bg-amber-50 text-amber-800",
+    unpaid: "bg-rose-50 text-rose-700",
+    draft: "bg-amber-50 text-amber-700",
+};
+
+const StatRow = ({ label, hint, value, valueClass = "text-foreground", extra }) => (
+    <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+            <p className="text-xs text-muted-foreground">{label}</p>
+            {hint ? <p className="text-[10px] text-muted-foreground/80 mt-0.5 leading-snug">{hint}</p> : null}
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+            <p className={`text-xs font-medium tabular-nums whitespace-nowrap ${valueClass}`}>{value}</p>
+            {extra}
+        </div>
+    </div>
+);
 
 const formatTime = (time) => {
     if (!time) return '---';
@@ -43,6 +69,7 @@ const PayrollDetailsPage = () => {
     const [isPrintingPdf, setIsPrintingPdf] = useState(false);
     const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
     const [isRecalculating, setIsRecalculating] = useState(false);
+    const [isHoldModalOpen, setIsHoldModalOpen] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 
     // Edit form state
@@ -120,12 +147,14 @@ const PayrollDetailsPage = () => {
                     const exceptions = [];
                     for (const day of days) {
                         const isScheduledHalfDay = day.saturdayInfo?.policy === 'half_day' || day.type === 'holiday_half';
-                        const isMissingCheckout = Boolean(day.isMissingCheckout || (day.checkInTime && !day.checkOutTime && day.date < new Date().toLocaleDateString('en-CA')));
+                        const isUnclosedPunch = Boolean(day.checkInTime && !day.checkOutTime && day.date < new Date().toLocaleDateString('en-CA'));
+                        const isMissingCheckout = Boolean(!day.lateDeductionWaived && (day.isMissingCheckout || isUnclosedPunch));
+                        const isWaivedMissingCheckout = Boolean(day.lateDeductionWaived && (day.isMissingCheckout || isUnclosedPunch));
                         const isLoggedHalfDay = (day.type === 'half-day' && !isScheduledHalfDay) || isMissingCheckout;
-                        const isLateArrival = day.isLate || day.type === 'late';
+                        const isLateArrival = (day.isLate || day.type === 'late') && !day.isMissingCheckout && !isWaivedMissingCheckout;
                         const isHalfDayLeave = day.leave && (day.leave.type?.toLowerCase().includes('half') || day.type === 'half-day');
 
-                        if (isScheduledHalfDay || isLoggedHalfDay || isLateArrival || isHalfDayLeave) {
+                        if (isScheduledHalfDay || isLoggedHalfDay || isWaivedMissingCheckout || isLateArrival || isHalfDayLeave) {
                             let category = 'Office Schedule';
                             let reasonLabel = day.policyLabel || 'Official Half-Day Shift';
                             let deductionText = '₹0 (Paid)';
@@ -136,6 +165,11 @@ const PayrollDetailsPage = () => {
                                 reasonLabel = 'Employee Did Not Check Out (Penalized as Half Day)';
                                 deductionText = `-₹${halfDeductionUnit.toLocaleString('en-IN')} (50% Pay Deducted)`;
                                 deductionType = 'deducted';
+                            } else if (isWaivedMissingCheckout) {
+                                category = 'Missing Check-Out';
+                                reasonLabel = 'Employee Did Not Check Out (Waived by Admin)';
+                                deductionText = '₹0 (Waived by Admin)';
+                                deductionType = 'waived';
                             } else if (isScheduledHalfDay) {
                                 category = 'Office Policy';
                                 reasonLabel = day.policyLabel || `${day.saturdayInfo?.isSecondSaturday ? '2nd Saturday' : 'Saturday'} Half-Day Shift`;
@@ -470,37 +504,34 @@ const PayrollDetailsPage = () => {
             <Header />
             <Sidebar isCollapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)} />
 
-            <main className={`transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-60"} pt-16 pb-12`}>
-                <div className="max-w-5xl mx-auto px-6 py-6 space-y-6">
+            <main className={`transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-60"} pt-14 pb-6`}>
+                <div className="max-w-[1100px] mx-auto px-3 sm:px-4 md:px-5 py-3 space-y-3">
 
-                    {/* Top Navigation Row: Back Link & Employee Switcher */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div className="flex items-center gap-3">
-                            <button onClick={() => navigate('/payroll')} className="p-2 hover:bg-muted/60 rounded-xl transition-all border border-border/50">
-                                <Icon name="ArrowLeft" size={20} className="text-muted-foreground/70" />
-                            </button>
-                            <div>
-                                <span className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">Back to Payroll Suite</span>
-                                <h1 className="text-xl font-bold text-foreground">Payslip Audit Details</h1>
-                            </div>
-                        </div>
+                    <div className="flex items-center justify-between gap-2">
+                        <button
+                            onClick={() => navigate('/payroll')}
+                            className="inline-flex items-center gap-1.5 h-8 px-2.5 text-xs font-medium text-foreground bg-card border border-border rounded-md hover:bg-muted transition-colors"
+                        >
+                            <Icon name="ArrowLeft" size={14} />
+                            Payroll
+                        </button>
 
-                        {/* Employee Switcher Toolbar */}
-                        <div className="flex items-center gap-2 self-start sm:self-auto bg-card p-1.5 rounded-2xl border border-border shadow-xs">
+                        <div className="flex items-center gap-1">
                             <button
                                 onClick={() => prevPayroll && navigate(`/payroll/${prevPayroll.id}`)}
                                 disabled={!prevPayroll}
-                                className="p-1.5 hover:bg-muted/80 rounded-xl text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                                className="h-8 w-8 inline-flex items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                                 title={prevPayroll ? `Previous: ${prevPayroll.employee?.user?.firstName || 'Employee'}` : 'First employee in cycle'}
+                                aria-label="Previous employee"
                             >
-                                <Icon name="ChevronLeft" size={18} />
+                                <Icon name="ChevronLeft" size={15} />
                             </button>
 
                             <div className="relative">
                                 <select
                                     value={payroll.id}
                                     onChange={(e) => navigate(`/payroll/${e.target.value}`)}
-                                    className="appearance-none bg-muted/40 hover:bg-muted/70 text-foreground text-xs font-semibold py-1.5 pl-3 pr-8 rounded-xl border border-border/60 focus:outline-hidden focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer max-w-[210px] sm:max-w-[260px] truncate"
+                                    className="appearance-none h-8 bg-card hover:bg-muted text-foreground text-xs font-medium pl-2.5 pr-7 rounded-md border border-border focus:outline-none focus:border-primary cursor-pointer max-w-[200px] sm:max-w-[280px]"
                                 >
                                     {cyclePayrolls.length > 0 ? (
                                         cyclePayrolls.map((cp, idx) => {
@@ -517,328 +548,300 @@ const PayrollDetailsPage = () => {
                                         <option value={payroll.id}>{fullName} ({employee.employeeCode || 'N/A'})</option>
                                     )}
                                 </select>
-                                <Icon name="ChevronDown" size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/60 pointer-events-none" />
+                                <Icon name="ChevronDown" size={13} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
                             </div>
 
                             <button
                                 onClick={() => nextPayroll && navigate(`/payroll/${nextPayroll.id}`)}
                                 disabled={!nextPayroll}
-                                className="p-1.5 hover:bg-muted/80 rounded-xl text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                                className="h-8 w-8 inline-flex items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                                 title={nextPayroll ? `Next: ${nextPayroll.employee?.user?.firstName || 'Employee'}` : 'Last employee in cycle'}
+                                aria-label="Next employee"
                             >
-                                <Icon name="ChevronRight" size={18} />
+                                <Icon name="ChevronRight" size={15} />
                             </button>
 
                             {cyclePayrolls.length > 0 && (
-                                <span className="text-[10px] font-bold text-muted-foreground/70 px-2 py-0.5 bg-muted rounded-lg border border-border/40 hidden md:inline-block">
+                                <span className="text-[11px] font-medium text-muted-foreground tabular-nums pl-1">
                                     {currentIdx >= 0 ? currentIdx + 1 : 1}/{cyclePayrolls.length}
                                 </span>
                             )}
                         </div>
                     </div>
 
-                    {/* Employee Profile Header Summary + Action Toolbar */}
-                    <div className="bg-card rounded-2xl border border-border shadow-sm p-6 space-y-5">
-                        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                            <div className="flex items-center gap-4">
-                                <div className="w-14 h-14 bg-primary text-white rounded-[16px] flex items-center justify-center text-lg font-bold shadow-xs">
+                    <div className="bg-card rounded-lg border border-border p-3.5 space-y-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                                <div className="w-9 h-9 bg-primary text-primary-foreground rounded-lg flex items-center justify-center text-xs font-semibold shrink-0">
                                     {user.firstName?.[0] || 'E'}{user.lastName?.[0] || ''}
                                 </div>
-                                <div>
-                                    <div className="flex items-center gap-2">
-                                        <h2 className="text-lg font-bold text-foreground">{fullName}</h2>
+                                <div className="min-w-0">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        <h2 className="text-sm font-semibold text-foreground truncate">{fullName}</h2>
                                         {employee.department && (
-                                            <span className="text-[10px] font-semibold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-md border border-border/40">
+                                            <span className="text-[10px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded shrink-0">
                                                 {typeof employee.department === 'string' ? employee.department : employee.department.name}
                                             </span>
                                         )}
                                     </div>
-                                    <p className="text-xs text-muted-foreground/80 font-medium mt-0.5">
-                                        ID: {employee.employeeCode || 'N/A'} · {payroll.month}/{payroll.year} Cycle
+                                    <p className="text-xs text-muted-foreground mt-0.5">
+                                        {employee.employeeCode || 'No ID'} · {monthLabel} {payroll.year}
                                     </p>
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-4 self-end md:self-auto">
-                                <div className="text-right">
-                                    <span className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">Net Payable</span>
-                                    <h3 className="text-xl font-extrabold text-foreground">{formatCurrency(payroll.netSalary)}</h3>
+                            <div className="flex items-center gap-3 sm:text-right">
+                                <div>
+                                    <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Net payable</p>
+                                    <p className="text-lg font-semibold text-foreground tabular-nums leading-tight">{formatCurrency(payroll.netSalary)}</p>
                                 </div>
-                                <span className={`px-2.5 py-1 text-[10px] font-bold rounded-full uppercase border ${
-                                    payroll.status === 'paid' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
-                                    payroll.status === 'sent' ? 'bg-blue-50 text-blue-600 border-blue-100' : 'bg-amber-50 text-amber-600 border-amber-100'
-                                }`}>
-                                    {payroll.status || 'draft'}
+                                <span className={`inline-flex items-center h-6 px-2 text-[10px] font-semibold rounded-md uppercase tracking-wide ${STATUS_CHIP[payroll.status] || STATUS_CHIP.draft}`}>
+                                    {payroll.status === 'hold' ? 'On hold' : (payroll.status || 'draft')}
                                 </span>
                             </div>
                         </div>
 
-                        {/* All Action Buttons Row */}
-                        <div className="pt-4 border-t border-border/50 flex flex-wrap items-center justify-between gap-3">
-                            <div className="flex flex-wrap items-center gap-2">
-                                {/* Mark as Paid / Mark as Draft Toggle */}
+                        {payroll.status === 'hold' && (
+                            <div className="rounded-md bg-amber-50 border border-amber-200 px-3 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div className="flex items-start gap-2 min-w-0">
+                                    <Icon name="AlertTriangle" size={15} className="text-amber-700 shrink-0 mt-0.5" />
+                                    <div className="min-w-0">
+                                        <p className="font-medium text-amber-950">This salary is on hold</p>
+                                        <p className="text-[11px] text-amber-800 mt-0.5">
+                                            {payroll.notes || 'Disbursement is blocked. Payslip email is disabled until the hold is released.'}
+                                        </p>
+                                    </div>
+                                </div>
                                 <button
-                                    onClick={handleTogglePaidStatus}
-                                    disabled={isUpdatingStatus}
-                                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl border shadow-xs transition-all ${
-                                        payroll.status === 'paid'
-                                            ? 'bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200'
-                                            : 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600'
-                                    }`}
+                                    onClick={() => setIsHoldModalOpen(true)}
+                                    className={`${actionBtn} bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 self-start sm:self-auto`}
                                 >
-                                    <Icon name={payroll.status === 'paid' ? "RotateCcw" : "CheckCircle2"} size={15} />
-                                    {payroll.status === 'paid' ? "Mark as Draft" : "Mark as Paid"}
-                                </button>
-
-                                {/* Review & Send Email Modal */}
-                                <button
-                                    onClick={() => setIsReviewModalOpen(true)}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-xl border border-blue-200 shadow-xs transition-all"
-                                >
-                                    <Icon name="Mail" size={15} />
-                                    Review & Send Email
-                                </button>
-
-                                {/* Download PDF */}
-                                <button
-                                    onClick={handleDownloadPdf}
-                                    disabled={isDownloadingPdf}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-card hover:bg-muted/80 text-foreground text-xs font-semibold rounded-xl border border-border shadow-xs transition-all disabled:opacity-50"
-                                >
-                                    <Icon name={isDownloadingPdf ? "Loader2" : "Download"} size={15} className={isDownloadingPdf ? "animate-spin" : ""} />
-                                    {isDownloadingPdf ? "Downloading..." : "Download PDF"}
-                                </button>
-
-                                {/* Print / Preview PDF */}
-                                <button
-                                    onClick={handlePrintPdf}
-                                    disabled={isPrintingPdf}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-card hover:bg-muted/80 text-foreground text-xs font-semibold rounded-xl border border-border shadow-xs transition-all disabled:opacity-50"
-                                >
-                                    <Icon name="Printer" size={15} />
-                                    Print
-                                </button>
-
-                                {/* Recalculate Live Attendance */}
-                                <button
-                                    onClick={handleRecalculate}
-                                    disabled={isRecalculating}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-card hover:bg-muted/80 text-foreground text-xs font-semibold rounded-xl border border-border shadow-xs transition-all disabled:opacity-50"
-                                    title="Recalculate from live attendance, late arrivals, half-days, and holidays"
-                                >
-                                    <Icon name="RefreshCw" size={15} className={isRecalculating ? "animate-spin" : ""} />
-                                    {isRecalculating ? "Recalculating..." : "Recalculate"}
+                                    <Icon name="CheckCircle2" size={14} />
+                                    Release hold
                                 </button>
                             </div>
+                        )}
 
-                            <div className="flex items-center gap-2">
-                                {/* Edit Details */}
-                                <button
-                                    onClick={() => setIsEditModalOpen(true)}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-card hover:bg-muted/80 text-foreground text-xs font-semibold rounded-xl border border-border shadow-xs transition-all"
-                                >
-                                    <Icon name="Pencil" size={15} />
-                                    Edit
-                                </button>
+                        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border">
+                            <button
+                                onClick={() => setIsHoldModalOpen(true)}
+                                className={`${actionBtn} ${
+                                    payroll.status === 'hold'
+                                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600'
+                                        : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'
+                                }`}
+                            >
+                                <Icon name={payroll.status === 'hold' ? "CheckCircle2" : "PauseCircle"} size={14} />
+                                {payroll.status === 'hold' ? "Release hold" : "Put on hold"}
+                            </button>
 
-                                {/* Delete Payroll */}
-                                <button
-                                    onClick={handleDeletePayroll}
-                                    disabled={isDeleting}
-                                    className="inline-flex items-center gap-1.5 px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold rounded-xl border border-rose-200 transition-all disabled:opacity-50"
-                                    title="Delete this payroll record"
-                                >
-                                    <Icon name="Trash2" size={15} />
-                                    Delete
-                                </button>
-                            </div>
+                            <button
+                                onClick={handleTogglePaidStatus}
+                                disabled={isUpdatingStatus}
+                                className={`${actionBtn} ${
+                                    payroll.status === 'paid'
+                                        ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'
+                                        : 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600'
+                                }`}
+                            >
+                                <Icon name={payroll.status === 'paid' ? "RotateCcw" : "CheckCircle2"} size={14} />
+                                {payroll.status === 'paid' ? "Mark as draft" : "Mark as paid"}
+                            </button>
+
+                            <button
+                                onClick={() => {
+                                    if (payroll.status === 'hold') {
+                                        toast.error('This salary is currently ON HOLD. Please release the hold before sending payslips.');
+                                        return;
+                                    }
+                                    setIsReviewModalOpen(true);
+                                }}
+                                className={`${actionBtn} ${
+                                    payroll.status === 'hold'
+                                        ? 'bg-muted text-muted-foreground border-border opacity-60 cursor-not-allowed'
+                                        : 'bg-card hover:bg-muted text-foreground border-border'
+                                }`}
+                            >
+                                <Icon name="Mail" size={14} />
+                                Review & send
+                            </button>
+
+                            <button
+                                onClick={handleDownloadPdf}
+                                disabled={isDownloadingPdf}
+                                className={`${actionBtn} bg-card hover:bg-muted text-foreground border-border`}
+                            >
+                                <Icon name={isDownloadingPdf ? "Loader2" : "Download"} size={14} className={isDownloadingPdf ? "animate-spin" : ""} />
+                                {isDownloadingPdf ? "Downloading..." : "PDF"}
+                            </button>
+
+                            <button
+                                onClick={handlePrintPdf}
+                                disabled={isPrintingPdf}
+                                className={`${actionBtn} bg-card hover:bg-muted text-foreground border-border`}
+                            >
+                                <Icon name="Printer" size={14} />
+                                Print
+                            </button>
+
+                            <button
+                                onClick={handleRecalculate}
+                                disabled={isRecalculating}
+                                className={`${actionBtn} bg-card hover:bg-muted text-foreground border-border`}
+                                title="Recalculate from live attendance, late arrivals, half-days, and holidays"
+                            >
+                                <Icon name="RefreshCw" size={14} className={isRecalculating ? "animate-spin" : ""} />
+                                {isRecalculating ? "Recalculating..." : "Recalculate"}
+                            </button>
+
+                            <span className="hidden sm:block flex-1" />
+
+                            <button
+                                onClick={() => setIsEditModalOpen(true)}
+                                className={`${actionBtn} bg-card hover:bg-muted text-foreground border-border`}
+                            >
+                                <Icon name="Pencil" size={14} />
+                                Edit
+                            </button>
+
+                            <button
+                                onClick={handleDeletePayroll}
+                                disabled={isDeleting}
+                                className={`${actionBtn} bg-card hover:bg-rose-50 text-rose-600 border-border hover:border-rose-200`}
+                                title="Delete this payroll record"
+                            >
+                                <Icon name="Trash2" size={14} />
+                                Delete
+                            </button>
                         </div>
                     </div>
 
-                    {/* Breakdown Matrix */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        {/* Monthly Earnings */}
-                        <div className="bg-card rounded-2xl border border-border shadow-sm p-6 space-y-4">
-                            <h3 className="text-xs font-bold text-foreground uppercase tracking-wide border-b border-border/40 pb-2 flex items-center gap-1.5">
-                                <Icon name="PlusCircle" size={14} className="text-emerald-500" /> Earnings
-                            </h3>
-                            <div className="space-y-3 text-sm">
-                                <div className="flex justify-between font-medium text-muted-foreground">
-                                    <span>Basic Salary</span>
-                                    <span className="text-foreground font-bold">{formatCurrency(payroll.basicSalary)}</span>
-                                </div>
-                                <div className="flex justify-between font-medium text-muted-foreground">
-                                    <span>Allowances</span>
-                                    <span className="text-emerald-600 font-bold">+{formatCurrency(payroll.allowances)}</span>
-                                </div>
-                                <div className="flex justify-between font-medium text-muted-foreground">
-                                    <span>Overtime Pay</span>
-                                    <span className="text-emerald-600 font-bold">+{formatCurrency(payroll.overtime)}</span>
-                                </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                        <section className="bg-card rounded-lg border border-border p-3.5">
+                            <h3 className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-3">Earnings</h3>
+                            <div className="space-y-2.5">
+                                <StatRow label="Basic salary" value={formatCurrency(payroll.basicSalary)} />
+                                <StatRow label="Allowances" value={`+${formatCurrency(payroll.allowances)}`} valueClass="text-emerald-600" />
+                                <StatRow label="Overtime pay" value={`+${formatCurrency(payroll.overtime)}`} valueClass="text-emerald-600" />
                             </div>
-                        </div>
+                        </section>
 
-                        {/* Deductions breakdown */}
-                        <div className="bg-card rounded-2xl border border-border shadow-sm p-6 space-y-4">
-                            <div className="flex items-center justify-between border-b border-border/40 pb-2">
-                                <h3 className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-1.5">
-                                    <Icon name="MinusCircle" size={14} className="text-rose-500" /> Deductions Breakdown
-                                </h3>
-                                <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 px-2 py-0.5 rounded-full">
-                                    Exact Math Match
-                                </span>
-                            </div>
-                            <div className="space-y-3 text-sm">
-                                {/* Normal Unpaid Leave */}
-                                <div className="flex justify-between font-medium text-muted-foreground">
-                                    <div>
-                                        <span className="text-foreground font-semibold">Unpaid Leave Deduction</span>
-                                        <p className="text-[10px] text-muted-foreground/70 mt-0.5">
-                                            ({normalUnpaidDays} unpaid day{normalUnpaidDays === 1 ? '' : 's'} × {formatCurrency(perDayRate)}/day)
-                                        </p>
-                                    </div>
-                                    <span className="text-rose-600 font-bold">-{formatCurrency(normalLeaveDeduction)}</span>
-                                </div>
-
-                                {/* Rejected Leave Penalty Highlight Card */}
+                        <section className="bg-card rounded-lg border border-border p-3.5">
+                            <h3 className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-3">Deductions</h3>
+                            <div className="space-y-2.5">
+                                <StatRow
+                                    label="Unpaid leave"
+                                    hint={`${normalUnpaidDays} day${normalUnpaidDays === 1 ? '' : 's'} × ${formatCurrency(perDayRate)}/day`}
+                                    value={`-${formatCurrency(normalLeaveDeduction)}`}
+                                    valueClass="text-rose-600"
+                                />
                                 {rejectedDays > 0 && (
-                                    <div className="flex justify-between font-medium text-rose-700 bg-rose-50/80 dark:bg-rose-950/20 p-2.5 rounded-xl border border-rose-200/80">
-                                        <div>
-                                            <span className="font-semibold flex items-center gap-1.5 text-xs text-rose-800 dark:text-rose-400">
-                                                <Icon name="AlertTriangle" size={13} className="text-rose-600" />
-                                                Rejected Leave Penalty
-                                            </span>
-                                            <p className="text-[10px] text-rose-600/90 mt-0.5">
-                                                ({rejectedDays} days unapproved absence × {formatCurrency(perDayRate)}/day)
-                                            </p>
-                                        </div>
-                                        <span className="text-rose-600 font-bold text-xs self-center">-{formatCurrency(rejectedAmount)}</span>
-                                    </div>
+                                    <StatRow
+                                        label="Rejected leave penalty"
+                                        hint={`${rejectedDays} unapproved day${rejectedDays === 1 ? '' : 's'} × ${formatCurrency(perDayRate)}/day`}
+                                        value={`-${formatCurrency(rejectedAmount)}`}
+                                        valueClass="text-rose-600"
+                                    />
                                 )}
-
-                                {/* Half-Day & Late Deductions */}
-                                <div className="flex justify-between font-medium text-muted-foreground">
-                                    <div>
-                                        <span className="text-foreground font-semibold">Half-Day & Late Deductions</span>
-                                        <p className="text-[10px] text-muted-foreground/70 mt-0.5">
-                                            ({totalPenalizedHalfDays} half-days{regularHalfDaysCount > 0 ? ` [${regularHalfDaysCount} half-day${regularHalfDaysCount === 1 ? '' : 's'} + ${lateDeductionCount} late]` : ''} × {formatCurrency(halfDayRate)}/half-day)
-                                        </p>
-                                    </div>
-                                    <span className="text-rose-600 font-bold">-{formatCurrency(totalHalfDeduction)}</span>
-                                </div>
-
-                                {/* Total Deductions & Math Formula */}
-                                <div className="border-t border-border/40 pt-2.5">
-                                    <div className="flex justify-between font-bold text-foreground">
-                                        <span>Total Deductions</span>
-                                        <span className="text-rose-600 text-base">{formatCurrency(payroll.deductions)}</span>
-                                    </div>
-                                    <p className="text-[10px] text-muted-foreground/70 text-right mt-1 font-mono">
-                                        {formatCurrency(normalLeaveDeduction)} + {rejectedDays > 0 ? `${formatCurrency(rejectedAmount)} + ` : ''}{formatCurrency(totalHalfDeduction)} = {formatCurrency(payroll.deductions)}
+                                <StatRow
+                                    label="Half-day and late"
+                                    hint={`${totalPenalizedHalfDays} × ${formatCurrency(halfDayRate)}`}
+                                    value={`-${formatCurrency(totalHalfDeduction)}`}
+                                    valueClass="text-rose-600"
+                                />
+                                <div className="border-t border-border pt-2.5">
+                                    <StatRow
+                                        label="Total deductions"
+                                        value={formatCurrency(payroll.deductions)}
+                                        valueClass="text-rose-600"
+                                    />
+                                    <p className="text-[10px] text-muted-foreground text-right mt-1 tabular-nums">
+                                        {formatCurrency(normalLeaveDeduction)}
+                                        {rejectedDays > 0 ? ` + ${formatCurrency(rejectedAmount)}` : ''}
+                                        {` + ${formatCurrency(totalHalfDeduction)} = ${formatCurrency(payroll.deductions)}`}
                                     </p>
                                 </div>
                             </div>
-                        </div>
+                        </section>
 
-                        {/* Leave Balance & Attendance Stats */}
-                        <div className="bg-card rounded-2xl border border-border shadow-sm p-6 space-y-4">
-                            <h3 className="text-xs font-bold text-foreground uppercase tracking-wide border-b border-border/40 pb-2 flex items-center gap-1.5">
-                                <Icon name="Calendar" size={14} className="text-primary" /> Cycle Attendance
-                            </h3>
-                            <div className="space-y-3 text-sm">
-                                <div className="flex justify-between font-medium text-muted-foreground">
-                                    <span className="shrink-0">Working Days in Month</span>
-                                    <span className="text-foreground font-bold">{payroll.totalWorkingDays || 22} days</span>
-                                </div>
-                                <div className="flex justify-between font-medium text-muted-foreground">
-                                    <span className="shrink-0">Worked Days</span>
-                                    <span className="text-foreground font-bold">{payroll.workDays || 0} days</span>
-                                </div>
-                                <div className="flex justify-between font-medium text-muted-foreground">
-                                    <span className="shrink-0">Company Holidays (Paid)</span>
-                                    <span className="text-indigo-600 font-bold">{payroll.holidaysCount || 0} days</span>
-                                </div>
-                                <div className="flex justify-between items-center font-medium text-muted-foreground">
-                                    <span className="shrink-0">Half Days</span>
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-amber-600 font-bold shrink-0">
-                                            {Math.max(payroll.halfDaysCount || 0, regularHalfDaysCount, halfDaysList.filter(d => d.isScheduledHalfDay || d.isLoggedHalfDay).length)} days
-                                        </span>
-                                        {halfDaysList.filter(d => d.isScheduledHalfDay || d.isLoggedHalfDay).length > 0 && (
-                                            <button
-                                                type="button"
-                                                onClick={() => document.getElementById('half-days-section')?.scrollIntoView({ behavior: 'smooth' })}
-                                                className="text-[10px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 px-2 py-0.5 rounded-md transition-all cursor-pointer flex items-center gap-1 shrink-0"
-                                                title={`Half day dates: ${halfDaysList.filter(d => d.isScheduledHalfDay || d.isLoggedHalfDay).map(d => new Date(`${d.date}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })).join(', ')}`}
-                                            >
-                                                <span>View Dates</span>
-                                                <Icon name="ArrowDown" size={10} />
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
-                                <div className="flex justify-between items-center font-medium text-muted-foreground">
-                                    <span className="shrink-0">Late Arrivals</span>
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-amber-600 font-bold shrink-0">
-                                            {payroll.lateCount || 0} days
-                                            {payroll.lateCount > 0 && (
-                                                <span className="text-[11px] font-normal text-muted-foreground ml-1.5">
-                                                    ({payroll.lateDeductionCount || 0} deducted, {(payroll.lateCount || 0) - (payroll.lateDeductionCount || 0)} waived)
-                                                </span>
-                                            )}
-                                        </span>
-                                        {payroll.lateCount > 0 && (
-                                            <button
-                                                type="button"
-                                                onClick={() => document.getElementById('half-days-section')?.scrollIntoView({ behavior: 'smooth' })}
-                                                className="text-[10px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 px-2 py-0.5 rounded-md transition-all cursor-pointer flex items-center gap-1 shrink-0"
-                                                title="Click to view late dates"
-                                            >
-                                                <span>View Dates</span>
-                                                <Icon name="ArrowDown" size={10} />
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
-                                <div className="flex justify-between font-medium text-muted-foreground">
-                                    <span className="shrink-0">Paid Leaves Used (CL)</span>
-                                    <span className="text-emerald-600 font-bold">{payroll.paidLeaves || 0} days</span>
-                                </div>
-                                <div className="flex justify-between font-medium text-muted-foreground">
-                                    <span className="shrink-0">Unpaid Leaves (Deducted)</span>
-                                    <span className="text-rose-600 font-bold">{payroll.unpaidLeaves || 0} days</span>
-                                </div>
-                                <div className="flex justify-between items-center font-medium text-muted-foreground pt-2 border-t border-border/20">
-                                    <div>
-                                        <span className="text-foreground font-semibold">Daily Salary Rate</span>
-                                        <p className="text-[10px] text-muted-foreground/70">
-                                            {formatCurrency(payroll.basicSalary)} ÷ {payroll.totalWorkingDays} working days
-                                        </p>
-                                    </div>
-                                    <span className="text-foreground font-bold text-sm">{formatCurrency(perDayRate)}/day</span>
+                        <section className="bg-card rounded-lg border border-border p-3.5">
+                            <h3 className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-3">This cycle</h3>
+                            <div className="space-y-2.5">
+                                <StatRow label="Working days" value={`${payroll.totalWorkingDays || 22} days`} />
+                                <StatRow label="Worked days" value={`${payroll.workDays || 0} days`} />
+                                <StatRow label="Paid holidays" value={`${payroll.holidaysCount || 0} days`} valueClass="text-indigo-600" />
+                                <StatRow
+                                    label="Half days"
+                                    value={`${Math.max(payroll.halfDaysCount || 0, regularHalfDaysCount, halfDaysList.filter(d => d.isScheduledHalfDay || d.isLoggedHalfDay).length)} days`}
+                                    valueClass="text-amber-700"
+                                    extra={halfDaysList.some(d => d.isScheduledHalfDay || d.isLoggedHalfDay) ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => document.getElementById('half-days-section')?.scrollIntoView({ behavior: 'smooth' })}
+                                            className="text-[10px] font-medium text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded"
+                                        >
+                                            Dates
+                                        </button>
+                                    ) : null}
+                                />
+                                <StatRow
+                                    label="Late arrivals"
+                                    hint={payroll.lateCount > 0 ? `${payroll.lateDeductionCount || 0} deducted, ${(payroll.lateCount || 0) - (payroll.lateDeductionCount || 0)} waived` : null}
+                                    value={`${payroll.lateCount || 0} days`}
+                                    valueClass="text-amber-700"
+                                    extra={payroll.lateCount > 0 ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => document.getElementById('half-days-section')?.scrollIntoView({ behavior: 'smooth' })}
+                                            className="text-[10px] font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-1.5 py-0.5 rounded"
+                                        >
+                                            Dates
+                                        </button>
+                                    ) : null}
+                                />
+                                <StatRow label="Paid leave used" value={`${payroll.paidLeaves || 0} ${Number(payroll.paidLeaves) === 1 ? 'day' : 'days'}`} valueClass="text-emerald-600" />
+                                <StatRow label="Unpaid leave" value={`${payroll.unpaidLeaves || 0} ${Number(payroll.unpaidLeaves) === 1 ? 'day' : 'days'}`} valueClass="text-rose-600" />
+                                <div className="border-t border-border pt-2.5">
+                                    <StatRow
+                                        label="Daily rate"
+                                        hint={`${formatCurrency(payroll.basicSalary)} ÷ ${payroll.totalWorkingDays} days`}
+                                        value={`${formatCurrency(perDayRate)}/day`}
+                                    />
                                 </div>
                             </div>
-                        </div>
+                        </section>
                     </div>
 
-                    {/* Detailed Half-Days & Late Penalties Breakdown */}
-                    <div id="half-days-section" className="bg-card rounded-2xl border border-border shadow-sm p-6 scroll-mt-20">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border/40 pb-3 mb-4 gap-2">
-                            <h3 className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-1.5">
-                                <Icon name="Clock" size={14} className="text-amber-500" /> Half-Days & Late Penalties in {monthLabel} {payroll.year} ({halfDaysList.length})
+                    {payroll.employeeId && (
+                        <section className="bg-card rounded-lg border border-border p-3 w-full max-w-[460px]">
+                            <h3 className="text-xs font-semibold text-foreground mb-2 flex items-center gap-1.5">
+                                <Icon name="Calendar" size={14} className="text-primary" /> Attendance
                             </h3>
-                            <span className="text-[11px] text-muted-foreground font-medium">
-                                Breakdown of official company half-days and penalized late check-ins
-                            </span>
+                            <AttendanceCalendar
+                                employeeId={payroll.employeeId}
+                                initialYear={Number(payroll.year)}
+                                initialMonth={Number(payroll.month) - 1}
+                                compact
+                            />
+                        </section>
+                    )}
+
+                    <div className="space-y-3">
+                    {/* Detailed Half-Days & Late Penalties Breakdown */}
+                    <div id="half-days-section" className="bg-card rounded-lg border border-border overflow-hidden scroll-mt-20">
+                        <div className="px-3 py-2 border-b border-border">
+                            <h3 className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                                <Icon name="Clock" size={14} className="text-amber-600" /> Half days and late arrivals · {monthLabel} {payroll.year}
+                                <span className="text-[10px] font-medium text-muted-foreground">{halfDaysList.length}</span>
+                            </h3>
                         </div>
 
                         {loadingTimeline ? (
-                            <div className="text-center py-8 text-muted-foreground/60 text-xs">
+                            <div className="text-center py-6 text-muted-foreground/60 text-xs">
                                 Loading attendance exceptions...
                             </div>
                         ) : halfDaysList.length === 0 ? (
-                            <div className="text-center py-8 text-muted-foreground/60 text-sm">
+                            <div className="text-center py-6 text-muted-foreground/60 text-xs">
                                 <Icon name="CheckCircle" size={24} className="mx-auto mb-2 text-emerald-500/50" />
                                 No half-day shifts or late check-in penalties registered for this calendar month.
                             </div>
@@ -846,25 +849,27 @@ const PayrollDetailsPage = () => {
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-xs border-collapse">
                                     <thead>
-                                        <tr className="text-muted-foreground uppercase tracking-wider font-bold border-b border-border/40">
-                                            <th className="py-2.5 px-3">Date</th>
-                                            <th className="py-2.5 px-3">Classification & Policy</th>
-                                            <th className="py-2.5 px-3">Punch Timings</th>
-                                            <th className="py-2.5 px-3">Work Hours</th>
-                                            <th className="py-2.5 px-3">Salary Impact</th>
-                                            <th className="py-2.5 px-3 text-right">Admin Action</th>
+                                        <tr className="text-[10px] text-muted-foreground uppercase tracking-wide font-medium border-b border-border bg-muted/30">
+                                            <th className="py-1.5 px-2.5 font-medium">Date</th>
+                                            <th className="py-1.5 px-2.5 font-medium">Policy</th>
+                                            <th className="py-1.5 px-2.5 font-medium">Punches</th>
+                                            <th className="py-1.5 px-2.5 font-medium">Hours</th>
+                                            <th className="py-1.5 px-2.5 font-medium">Impact</th>
+                                            <th className="py-1.5 px-2.5 font-medium text-right">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-border/20">
                                         {halfDaysList.map((day) => {
                                             const isLate = day.isLateArrival;
+                                            const isMissingOut = day.category === 'Missing Check-Out';
+                                            const canWaive = isLate || isMissingOut;
                                             const isWaived = day.lateDeductionWaived;
                                             const key = day.attendanceId || day.date;
                                             const isWaiving = Boolean(waivingMap[key]);
 
                                             return (
-                                                <tr key={key} className="hover:bg-muted/30 transition-all">
-                                                    <td className="py-3 px-3 font-bold text-foreground whitespace-nowrap">
+                                                <tr key={key} className="hover:bg-muted/30">
+                                                    <td className="py-2 px-2.5 font-medium text-foreground whitespace-nowrap">
                                                         <div className="flex items-center gap-2">
                                                             <div className={`w-2 h-2 rounded-full ${
                                                                 day.deductionType === 'deducted' ? 'bg-rose-500' :
@@ -880,7 +885,7 @@ const PayrollDetailsPage = () => {
                                                             </span>
                                                         </div>
                                                     </td>
-                                                    <td className="py-3 px-3">
+                                                    <td className="py-2 px-2.5">
                                                         <div className="space-y-0.5">
                                                             <span className={`inline-block px-2 py-0.5 text-[9.5px] font-bold rounded-md uppercase border ${
                                                                 day.deductionType === 'scheduled' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
@@ -895,7 +900,7 @@ const PayrollDetailsPage = () => {
                                                             </p>
                                                         </div>
                                                     </td>
-                                                    <td className="py-3 px-3 text-muted-foreground whitespace-nowrap">
+                                                    <td className="py-2 px-2.5 text-muted-foreground whitespace-nowrap">
                                                         {day.checkInTime ? (
                                                             <span className="font-semibold text-foreground">
                                                                 {formatTime(day.checkInTime)}
@@ -909,10 +914,10 @@ const PayrollDetailsPage = () => {
                                                             <span className="text-muted-foreground/60 italic">Official Schedule</span>
                                                         )}
                                                     </td>
-                                                    <td className="py-3 px-3 font-semibold text-foreground whitespace-nowrap">
+                                                    <td className="py-2 px-2.5 font-medium text-foreground whitespace-nowrap">
                                                         {day.workHours != null ? `${day.workHours} hrs` : day.isScheduledHalfDay ? 'Half-Day Shift' : '---'}
                                                     </td>
-                                                    <td className="py-3 px-3 whitespace-nowrap">
+                                                    <td className="py-2 px-2.5 whitespace-nowrap">
                                                         <span className={`font-bold ${
                                                             day.deductionType === 'deducted' ? 'text-rose-600' :
                                                             day.deductionType === 'waived' ? 'text-emerald-600' :
@@ -921,8 +926,8 @@ const PayrollDetailsPage = () => {
                                                             {day.deductionText}
                                                         </span>
                                                     </td>
-                                                    <td className="py-3 px-3 text-right whitespace-nowrap">
-                                                        {isLate ? (
+                                                    <td className="py-2 px-2.5 text-right whitespace-nowrap">
+                                                        {canWaive ? (
                                                             <button
                                                                 type="button"
                                                                 disabled={isWaiving}
@@ -938,7 +943,7 @@ const PayrollDetailsPage = () => {
                                                                 ) : (
                                                                     <Icon name={isWaived ? 'RotateCcw' : 'Check'} size={11} />
                                                                 )}
-                                                                <span>{isWaived ? 'Restore Deduction' : 'Cancel Late Deduction'}</span>
+                                                                <span>{isWaived ? 'Restore Deduction' : 'Waive Deduction'}</span>
                                                             </button>
                                                         ) : (
                                                             <span className="text-[10px] font-medium text-muted-foreground/60">
@@ -955,39 +960,43 @@ const PayrollDetailsPage = () => {
                         )}
                     </div>
 
-                    {/* Detailed Leaves list taken in this month */}
-                    <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-                        <h3 className="text-xs font-bold text-foreground uppercase tracking-wide border-b border-border/40 pb-3 flex items-center gap-1.5 mb-4">
-                            <Icon name="Palmtree" size={14} className="text-primary" /> Leaves Taken in {monthLabel} {payroll.year} ({leaves.length})
+                    <div className="bg-card rounded-lg border border-border overflow-hidden">
+                        <h3 className="text-xs font-semibold text-foreground px-3 py-2 border-b border-border flex items-center gap-1.5">
+                            <Icon name="Palmtree" size={14} className="text-primary" /> Leave in {monthLabel} {payroll.year}
+                            <span className="text-[10px] font-medium text-muted-foreground">{leaves.length}</span>
                         </h3>
 
                         {leaves.length === 0 ? (
-                            <div className="text-center py-8 text-muted-foreground/60 text-sm">
-                                <Icon name="Info" size={24} className="mx-auto mb-2 text-slate-200" />
+                            <div className="text-center py-6 text-muted-foreground/60 text-xs">
+                                <Icon name="Info" size={18} className="mx-auto mb-1.5 text-slate-200" />
                                 No leave applications registered for this calendar month.
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-xs border-collapse">
                                     <thead>
-                                        <tr className="text-muted-foreground uppercase tracking-wider font-bold border-b border-border/40">
-                                            <th className="py-2.5 px-3">Category</th>
-                                            <th className="py-2.5 px-3">Start Date</th>
-                                            <th className="py-2.5 px-3">End Date</th>
-                                            <th className="py-2.5 px-3">Duration</th>
-                                            <th className="py-2.5 px-3">Reason</th>
-                                            <th className="py-2.5 px-3 text-right">Status</th>
+                                        <tr className="text-[10px] text-muted-foreground uppercase tracking-wide font-medium border-b border-border bg-muted/30">
+                                            <th className="py-1.5 px-2.5 font-medium">Type</th>
+                                            <th className="py-1.5 px-2.5 font-medium">From</th>
+                                            <th className="py-1.5 px-2.5 font-medium">To</th>
+                                            <th className="py-1.5 px-2.5 font-medium">Days</th>
+                                            <th className="py-1.5 px-2.5 font-medium">Reason</th>
+                                            <th className="py-1.5 px-2.5 font-medium text-right">Status</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-50">
-                                        {leaves.map((lv) => (
-                                            <tr key={lv.id} className="hover:bg-muted/30 transition-all">
-                                                <td className="py-3 px-3 capitalize font-bold text-foreground">{lv.type} Leave</td>
-                                                <td className="py-3 px-3 text-muted-foreground/90">{fmtDate(lv.startDate)}</td>
-                                                <td className="py-3 px-3 text-muted-foreground/90">{fmtDate(lv.endDate)}</td>
-                                                <td className="py-3 px-3 font-semibold text-foreground">{inclusiveDays(lv.startDate, lv.endDate)} day(s)</td>
-                                                <td className="py-3 px-3 text-muted-foreground/80 max-w-xs truncate" title={lv.reason}>{lv.reason || '---'}</td>
-                                                <td className="py-3 px-3 text-right">
+                                    <tbody className="divide-y divide-border/40">
+                                        {leaves.map((lv) => {
+                                            const days = inclusiveDays(lv.startDate, lv.endDate);
+                                            return (
+                                            <tr key={lv.id} className="hover:bg-muted/30">
+                                                <td className="py-2 px-2.5 capitalize font-medium text-foreground whitespace-nowrap">{lv.type}</td>
+                                                <td className="py-2 px-2.5 text-muted-foreground whitespace-nowrap">{fmtDate(lv.startDate)}</td>
+                                                <td className="py-2 px-2.5 text-muted-foreground whitespace-nowrap">{fmtDate(lv.endDate)}</td>
+                                                <td className="py-2 px-2.5 font-medium text-foreground whitespace-nowrap">{days} {days === 1 ? 'day' : 'days'}</td>
+                                                <td className="py-2 px-2.5 text-muted-foreground max-w-[220px]" title={lv.reason}>
+                                                    <span className="line-clamp-2">{lv.reason || '—'}</span>
+                                                </td>
+                                                <td className="py-2 px-2.5 text-right">
                                                     <div className="flex flex-col items-end gap-0.5">
                                                         <span className={`px-2 py-0.5 text-[9px] font-bold rounded-full uppercase border ${
                                                             lv.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
@@ -1003,17 +1012,19 @@ const PayrollDetailsPage = () => {
                                                     </div>
                                                 </td>
                                             </tr>
-                                        ))}
+                                            );
+                                        })}
                                     </tbody>
                                 </table>
                             </div>
                         )}
                     </div>
+                    </div>
 
 
                     {/* Manager Notes / Remarks */}
                     {payroll.notes && (
-                        <div className="bg-amber-50 border border-amber-200/60 rounded-2xl p-6 space-y-2">
+                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3.5 space-y-1.5">
                             <h4 className="text-xs font-bold text-amber-800 uppercase tracking-wide flex items-center gap-1.5">
                                 <Icon name="FileText" size={14} /> Manager Remarks
                             </h4>
@@ -1160,6 +1171,16 @@ const PayrollDetailsPage = () => {
                     </div>
                 </div>
             )}
+            {/* Salary Hold / Release Modal */}
+            <SalaryHoldModal
+                isOpen={isHoldModalOpen}
+                onClose={() => setIsHoldModalOpen(false)}
+                payroll={payroll}
+                onUpdated={(updated) => {
+                    setPayroll(prev => ({ ...prev, status: updated.status, notes: updated.notes }));
+                    setCyclePayrolls(prev => prev.map(p => p.id === updated.id ? { ...p, status: updated.status } : p));
+                }}
+            />
         </div>
     );
 };

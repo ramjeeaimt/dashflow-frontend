@@ -30,33 +30,24 @@ export default function JobPostPage() {
         onMobileClose={() => setIsMobileSidebarOpen(false)}
       />
 
-      <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-16 flex-1 flex flex-col pb-8`}>
-        <div className="px-4 sm:px-6 md:px-8 w-full flex-1 flex flex-col">
+      <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-14 flex-1 flex flex-col pb-6`}>
+        <div className="px-3 sm:px-4 md:px-5 w-full flex-1 flex flex-col">
             
-          {/* Header & Tabs */}
-          <div className="mb-6 animate-in fade-in duration-500">
-            <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-              <Icon name="LayoutDashboard" size={14} />
-              <span>Dashboard</span>
-              <Icon name="ChevronRight" size={12} />
-              <span className="text-gray-700 font-medium">Difmo Jobs Hub</span>
-            </div>
-            
-            <h1 className="text-3xl font-bold text-gray-900 tracking-tight mb-6">Jobs Hub</h1>
+          <div className="mb-3">
+            <p className="text-xs text-muted-foreground mb-2.5">Postings and applications</p>
 
-            {/* Tab Navigation */}
-            <div className="flex bg-white/50 p-1 rounded-xl w-fit border border-gray-200 backdrop-blur-sm shadow-sm">
+            <div className="flex bg-muted/50 p-0.5 rounded-md w-fit border border-border">
               {tabs.map(t => (
                 <button
                   key={t.id}
                   onClick={() => setActiveTab(t.id)}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium transition-colors ${
  activeTab === t.id
- ? 'bg-card text-primary shadow-sm border border-gray-100 ring-1 ring-black/5'
- : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100/50'
+ ? 'bg-card text-foreground shadow-sm'
+ : 'text-muted-foreground hover:text-foreground'
  }`}
                 >
-                  <Icon name={t.icon} size={16} className={activeTab === t.id ? 'text-primary' : 'text-gray-400'} />
+                  <Icon name={t.icon} size={13} className={activeTab === t.id ? 'text-primary' : 'text-muted-foreground'} />
                   {t.label}
                 </button>
               ))}

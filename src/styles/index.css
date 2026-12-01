@@ -146,16 +146,29 @@ input[type="number"] {
   -moz-appearance: textfield;
 }
 
-/* Sidebar width adjustments: override Tailwind w-60, ml-60 and left-60 classes to 270px */
+/* Sidebar width: 270px expanded, 72px when contracted. Content and the app bar follow. */
 @media (min-width: 1024px) {
   .lg\:w-60 {
     width: 270px !important;
+    transition: width 200ms ease;
   }
   .lg\:ml-60 {
     margin-left: 270px !important;
+    transition: margin-left 200ms ease;
   }
   .lg\:left-60 {
     left: 270px !important;
+    transition: left 200ms ease;
+  }
+  html.sidebar-collapsed .lg\:w-60 {
+    width: 72px !important;
+  }
+  html.sidebar-collapsed .lg\:ml-60 {
+    margin-left: 72px !important;
+  }
+  html.sidebar-collapsed .lg\:left-60,
+  html.sidebar-collapsed .left-60 {
+    left: 72px !important;
   }
 }
 

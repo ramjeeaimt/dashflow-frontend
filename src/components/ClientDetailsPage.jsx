@@ -153,8 +153,26 @@ const ClientDetailsPage = () => {
     }
   };
 
+  const metaBits = [client.email, client.company].filter((v) => v && String(v).trim() && v !== 'Contractual');
+  const addressParts = [
+    client.address,
+    [client.city, client.state].filter((v) => v && String(v).trim()).join(', '),
+    client.pincode,
+  ].filter((v) => v && String(v).trim());
+  const addressLine = addressParts.join(', ');
+
+  const phaseClass = (phase) => {
+    const value = (phase || '').toLowerCase();
+    if (value.includes('complete')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    if (value.includes('plan')) return 'bg-amber-50 text-amber-700 border-amber-200';
+    if (value.includes('progress') || value.includes('active')) return 'bg-primary/10 text-primary border-primary/20';
+    return 'bg-muted text-muted-foreground border-border';
+  };
+
+  const projectCount = client.clientProjects?.length || 0;
+
   return (
-    <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900 overflow-hidden">
+    <div className="flex min-h-screen bg-background font-sans text-foreground">
       <Sidebar
         isCollapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
@@ -164,69 +182,74 @@ const ClientDetailsPage = () => {
       <div className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'}`}>
         <Header onToggleSidebar={() => setIsMobileSidebarOpen(true)} />
 
-        <main className="flex-1 pt-24 overflow-y-auto px-4 sm:px-6 md:px-8 py-8">
-          <button
-            onClick={() => navigate('/client-management')}
-            className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6 group"
-          >
-            <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
-            <span className="text-sm font-medium">Back to Network</span>
-          </button>
-
-          <div className="bg-card border border-gray-200 p-6 mb-8">
-            <div className="flex items-center gap-6">
-              <div className="w-16 h-16 rounded-xl flex items-center justify-center font-bold text-xl shadow-sm overflow-hidden bg-gray-100 border border-gray-200">
-                {client.logo ? (
-                  <img src={client.logo} alt="Logo" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-border text-muted-foreground">
-                    {client.name?.charAt(0).toUpperCase()}
-                  </div>
-                )}
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">{client.name}</h1>
-                <div className="flex items-center gap-3 mt-1 text-muted-foreground">
-                  <span className="text-sm">{client.email}</span>
-                  <span className="text-muted-foreground/70">•</span>
-                  <span className="text-sm">{client.company}</span>
+        <main className="flex-1 pt-14 overflow-y-auto px-3 sm:px-4 md:px-5 py-4">
+          <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="bg-card border border-border rounded-lg px-3.5 py-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-lg flex items-center justify-center font-semibold text-sm overflow-hidden bg-primary/10 text-primary border border-primary/15 shrink-0">
+                  {client.logo ? (
+                    <img src={client.logo} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    client.name?.charAt(0).toUpperCase()
+                  )}
                 </div>
+                <div className="min-w-0">
+                  <h1 className="text-base font-semibold text-foreground leading-tight truncate">{client.name}</h1>
+                  {metaBits.length > 0 && (
+                    <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                      {metaBits.join(' · ')}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="hidden sm:inline text-[11px] text-muted-foreground">
+                  {projectCount} {projectCount === 1 ? 'project' : 'projects'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsProjectFormOpen(true)}
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-primary text-white text-xs font-medium hover:bg-primary/90 transition-colors"
+                >
+                  <Plus size={14} />
+                  New project
+                </button>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-col lg:flex-row gap-6">
-            {/* Left Column */}
-            <div className="lg:w-1/3 space-y-4">
-              <div className="bg-card p-5 rounded-lg border border-border/60 shadow-sm">
-                <h4 className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide mb-4">Contact Details</h4>
-                <div className="space-y-4">
-                  {client.phone && (
-                    <div className="flex items-center gap-3 text-sm">
-                      <Phone size={16} className="text-muted-foreground/70" />
-                      <span className="text-muted-foreground">{client.phone}</span>
+          <div className="flex flex-col lg:flex-row gap-3 items-start">
+            <div className="w-full lg:w-[280px] shrink-0 space-y-3">
+              <div className="bg-card px-3 py-2.5 rounded-lg border border-border">
+                <h4 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-2">Contact</h4>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-xs">
+                    <Phone size={13} className="text-muted-foreground shrink-0" />
+                    <span className={client.phone ? 'text-foreground' : 'text-muted-foreground'}>
+                      {client.phone || 'No phone'}
+                    </span>
+                  </div>
+                  {client.company && client.company !== 'Contractual' && (
+                    <div className="flex items-center gap-2 text-xs">
+                      <Building2 size={13} className="text-muted-foreground shrink-0" />
+                      <span className="text-foreground truncate">{client.company}</span>
                     </div>
                   )}
-                  <div className="flex items-center gap-3 text-sm">
-                    <Building2 size={16} className="text-muted-foreground/70" />
-                    <span className="text-muted-foreground">{client.company}</span>
-                  </div>
-                  <div className="flex items-start gap-3 text-sm">
-                    <MapPin size={16} className="text-muted-foreground/70 mt-0.5" />
-                    <span className="text-muted-foreground leading-tight">
-                      {client.address || 'Address not set'}<br />
-                      {client.city}, {client.state} {client.pincode}
+                  <div className="flex items-start gap-2 text-xs">
+                    <MapPin size={13} className="text-muted-foreground shrink-0 mt-0.5" />
+                    <span className={addressLine ? 'text-foreground leading-snug' : 'text-muted-foreground'}>
+                      {addressLine || 'No address'}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Documents Card */}
-              <div className="bg-card p-5 rounded-lg border border-border/60 shadow-sm">
-                <div className="flex justify-between items-center mb-4">
-                  <h4 className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">Documents</h4>
-                  <label className="cursor-pointer p-1.5 bg-primary/10 text-primary rounded-lg hover:bg-primary/90 hover:text-white transition-all shadow-sm">
-                    <Plus size={14} />
+              <div className="bg-card px-3 py-2.5 rounded-lg border border-border">
+                <div className="flex justify-between items-center mb-2">
+                  <h4 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">Documents</h4>
+                  <label className="cursor-pointer h-6 w-6 inline-flex items-center justify-center rounded-md bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors">
+                    <Plus size={13} />
                     <input
                       type="file"
                       className="hidden"
@@ -245,31 +268,30 @@ const ClientDetailsPage = () => {
                     />
                   </label>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {client.documents && client.documents.length > 0 ? client.documents.map((doc, idx) => (
-                    <a key={idx} href={doc} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 bg-muted/60 border border-border rounded-xl hover:bg-primary/10 transition-all text-xs text-primary font-semibold group">
-                      <FileText size={16} />
-                      <span className="truncate flex-1">Supporting Document {idx + 1}</span>
-                      <ExternalLink size={14} className="text-muted-foreground/70 group-hover:text-blue-400" />
+                    <a key={idx} href={doc} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-2 py-1.5 bg-muted/50 border border-border rounded-md hover:bg-primary/5 transition-colors text-xs text-foreground group">
+                      <FileText size={13} className="text-primary shrink-0" />
+                      <span className="truncate flex-1">Document {idx + 1}</span>
+                      <ExternalLink size={12} className="text-muted-foreground group-hover:text-primary" />
                     </a>
                   )) : (
-                    <p className="text-xs text-muted-foreground/70 italic text-center py-4">No documents attached.</p>
+                    <p className="text-[11px] text-muted-foreground text-center py-2">No documents yet</p>
                   )}
                 </div>
               </div>
 
-              {/* Invoice Message Card */}
-              <div className="bg-primary/10 border border-border p-5 rounded-lg">
-                <div className="flex justify-between items-center mb-3">
-                  <h5 className="text-[10px] font-bold text-primary uppercase tracking-wide flex items-center gap-2">
-                    <MessageSquare size={14} /> Invoice Message
+              <div className="bg-card border border-border px-3 py-2.5 rounded-lg">
+                <div className="flex justify-between items-center mb-1.5">
+                  <h5 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+                    <MessageSquare size={12} className="text-primary" /> Invoice note
                   </h5>
                   {!editingInvoiceMessage ? (
-                    <button onClick={() => { setEditingInvoiceMessage(true); setTempInvoiceMessage(client.invoiceMessage || ''); }} className="text-[10px] font-bold text-primary hover:underline">EDIT</button>
+                    <button onClick={() => { setEditingInvoiceMessage(true); setTempInvoiceMessage(client.invoiceMessage || ''); }} className="text-[10px] font-semibold text-primary hover:underline">Edit</button>
                   ) : (
                     <div className="flex gap-2">
-                      <button onClick={handleUpdateInvoiceMessage} className="text-[10px] font-bold text-emerald-600">SAVE</button>
-                      <button onClick={() => setEditingInvoiceMessage(false)} className="text-[10px] font-bold text-muted-foreground/70">ESC</button>
+                      <button onClick={handleUpdateInvoiceMessage} disabled={isSubmitting} className="text-[10px] font-semibold text-emerald-600">Save</button>
+                      <button onClick={() => setEditingInvoiceMessage(false)} className="text-[10px] font-semibold text-muted-foreground">Cancel</button>
                     </div>
                   )}
                 </div>
@@ -277,88 +299,97 @@ const ClientDetailsPage = () => {
                   <textarea
                     value={tempInvoiceMessage}
                     onChange={(e) => setTempInvoiceMessage(e.target.value)}
-                    className="w-full text-xs p-2 bg-card border border-border rounded-lg h-24 outline-none focus:ring-2 focus:ring-ring"
+                    placeholder="Shown on invoices for this client"
+                    className="w-full text-xs p-2 bg-background border border-border rounded-md h-20 outline-none focus:ring-2 focus:ring-ring resize-none animate-in fade-in duration-200"
                   />
                 ) : (
-                  <p className="text-xs text-primary italic leading-relaxed">
-                    "{client.invoiceMessage || 'No default message set.'}"
+                  <p className={`text-xs leading-relaxed ${client.invoiceMessage ? 'text-foreground' : 'text-muted-foreground'}`}>
+                    {client.invoiceMessage || 'No note yet'}
                   </p>
                 )}
               </div>
             </div>
 
-            {/* Right Column - Projects */}
-            <div className="lg:w-2/3">
-              <div className="bg-card rounded-lg border border-border/60 shadow-sm overflow-hidden">
-                <div className="px-5 py-4 bg-muted/50 border-b border-border flex justify-between items-center">
-                  <h5 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">Project Inventory</h5>
-                  <button className="text-[10px] font-bold text-primary hover:text-blue-800 flex items-center gap-1">
-                    <FileText size={12} /> BATCH INVOICE
+            <div className="w-full min-w-0 flex-1">
+              <div className="bg-card rounded-lg border border-border overflow-hidden">
+                <div className="px-3.5 py-2 border-b border-border flex items-center justify-between gap-2">
+                  <h5 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">Projects</h5>
+                  <button type="button" className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:text-primary/80">
+                    <FileText size={12} />
+                    Batch invoice
                   </button>
                 </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left">
-                    <tbody className="divide-y divide-border">
-                      {client.clientProjects?.length > 0 ? client.clientProjects.map(proj => (
-                        <tr key={proj.id} className="group hover:bg-muted/50 transition-colors">
-                          <td className="py-4 px-6">
-                            <p className="text-sm font-bold text-foreground leading-tight">{proj.projectName}</p>
-                            <p className="text-[11px] text-muted-foreground/70 mt-1">{proj.description}</p>
+                    <tbody className="divide-y divide-border/70">
+                      {projectCount > 0 ? client.clientProjects.map(proj => (
+                        <tr key={proj.id} className="group hover:bg-muted/40 transition-colors">
+                          <td className="py-2 px-3.5 min-w-[160px]">
+                            <p className="text-[13px] font-medium text-foreground leading-tight">{proj.projectName}</p>
+                            {proj.description ? (
+                              <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">{proj.description}</p>
+                            ) : null}
                           </td>
-                          <td className="py-4 px-2">
-                            <span className="px-2 py-1 bg-primary/10 text-primary rounded text-[9px] font-bold uppercase">{proj.phase}</span>
+                          <td className="py-2 px-2 whitespace-nowrap">
+                            <span className={`inline-flex px-1.5 py-0.5 rounded border text-[10px] font-semibold uppercase tracking-wide ${phaseClass(proj.phase)}`}>
+                              {proj.phase || '—'}
+                            </span>
                           </td>
-                          <td className="py-4 px-2 text-right">
-                            <p className="text-sm font-bold text-foreground">₹{proj.budget?.toLocaleString()}</p>
+                          <td className="py-2 px-2 text-right whitespace-nowrap">
+                            <p className="text-[13px] font-medium text-foreground tabular-nums">
+                              ₹{Number(proj.budget || 0).toLocaleString('en-IN')}
+                            </p>
                           </td>
-                          <td className="py-4 px-6 text-right">
-                            <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <td className="py-2 pl-2 pr-2.5 text-right whitespace-nowrap w-[92px]">
+                            <div className="flex justify-end gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                               <button
+                                type="button"
                                 onClick={() => { setViewProjectId(proj.id); setIsViewModalOpen(true); }}
-                                className="p-1.5 text-muted-foreground/70 hover:text-primary transition-colors"
+                                className="p-1.5 text-muted-foreground hover:text-primary rounded-md hover:bg-background transition-colors"
+                                title="View"
                               >
-                                <Eye size={16} />
+                                <Eye size={14} />
                               </button>
                               <button
+                                type="button"
                                 onClick={() => { setEditProjectId(proj.id); setIsEditModalOpen(true); }}
-                                className="p-1.5 text-muted-foreground/70 hover:text-primary transition-colors"
+                                className="p-1.5 text-muted-foreground hover:text-primary rounded-md hover:bg-background transition-colors"
+                                title="Edit"
                               >
-                                <Edit2 size={16} />
+                                <Edit2 size={14} />
                               </button>
                               <button
+                                type="button"
                                 onClick={() => handleDeleteProject(proj.id)}
-                                className="p-1.5 text-muted-foreground/70 hover:text-rose-600 transition-colors"
+                                className="p-1.5 text-muted-foreground hover:text-rose-600 rounded-md hover:bg-background transition-colors"
+                                title="Delete"
                               >
-                                <Trash2 size={16} />
+                                <Trash2 size={14} />
                               </button>
                             </div>
                           </td>
                         </tr>
                       )) : (
-                        <tr><td className="py-12 text-center text-sm text-muted-foreground/70 italic">No active projects found.</td></tr>
+                        <tr>
+                          <td className="py-10 text-center text-xs text-muted-foreground">No projects yet</td>
+                        </tr>
                       )}
                     </tbody>
                   </table>
                 </div>
 
-                <div className="p-6 bg-muted/50 border-t border-border">
-                  <div
-                    onClick={() => setIsProjectFormOpen(true)}
-                    className="bg-card border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-blue-400 hover:bg-primary/10 transition-all cursor-pointer group"
-                  >
-                    <div className="w-14 h-14 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-4 transition-transform shadow-sm">
-                      <Plus size={28} />
-                    </div>
-                    <h6 className="text-base font-bold text-foreground mb-1">Add New Project</h6>
-                    <p className="text-xs text-muted-foreground mb-6">Initiate a new workflow for {client.name}</p>
-                    <div className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-md">
-                      <PlusCircle size={16} /> Create Project
-                    </div>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsProjectFormOpen(true)}
+                  className="w-full px-3.5 py-2 border-t border-border text-xs font-medium text-muted-foreground hover:text-primary hover:bg-muted/40 transition-colors inline-flex items-center justify-center gap-1.5"
+                >
+                  <PlusCircle size={14} />
+                  Add a project for {client.name}
+                </button>
               </div>
             </div>
+          </div>
           </div>
         </main>
       </div>

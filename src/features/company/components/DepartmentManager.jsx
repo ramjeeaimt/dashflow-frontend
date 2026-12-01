@@ -122,9 +122,8 @@ const DepartmentManager = () => {
 
     return (
         <div>
-            <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-semibold">Departments</h2>
-                <Button onClick={() => handleOpenModal()} iconName="Plus">
+            <div className="flex justify-end items-center mb-2">
+                <Button size="xs" onClick={() => handleOpenModal()} iconName="Plus">
                     Add Department
                 </Button>
             </div>
@@ -132,22 +131,22 @@ const DepartmentManager = () => {
             {loading ? (
                 <FormSkeleton />
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                     {departments.map((dept) => (
-                        <div key={dept.id} className="p-4 border border-border rounded-lg bg-card">
-                            <div className="flex justify-between items-start mb-2">
-                                <h3 className="font-medium text-lg">{dept.name}</h3>
-                                <div className="flex space-x-2">
+                        <div key={dept.id} className="px-3 py-2 border border-border rounded-md bg-card">
+                            <div className="flex justify-between items-start gap-2">
+                                <h3 className="font-medium text-xs text-foreground">{dept.name}</h3>
+                                <div className="flex space-x-1 shrink-0">
                                     <button onClick={() => handleOpenModal(dept)} className="text-muted-foreground hover:text-primary">
-                                        <Icon name="Edit" size={16} />
+                                        <Icon name="Edit" size={13} />
                                     </button>
                                     <button onClick={() => handleDelete(dept.id)} className="text-muted-foreground hover:text-destructive">
-                                        <Icon name="Trash" size={16} />
+                                        <Icon name="Trash" size={13} />
                                     </button>
                                 </div>
                             </div>
-                            <p className="text-sm text-muted-foreground mb-4">{dept.description || 'No description'}</p>
-                            <div className="text-sm">
+                            <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">{dept.description || 'No description'}</p>
+                            <div className="text-[11px] mt-1.5">
                                 <span className="text-muted-foreground">Manager: </span>
                                 <span className="font-medium">{dept.manager ? `${dept.manager.firstName} ${dept.manager.lastName}` : 'Unassigned'}</span>
                             </div>
@@ -157,23 +156,26 @@ const DepartmentManager = () => {
             )}
 
             {isModalOpen && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                    <div className="bg-background p-6 rounded-lg w-full max-w-md">
-                        <h3 className="text-lg font-semibold mb-4">{editingDept ? 'Edit Department' : 'Add Department'}</h3>
-                        <form onSubmit={handleSave} className="space-y-4">
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-background p-4 rounded-lg w-full max-w-sm">
+                        <h3 className="text-sm font-semibold mb-3">{editingDept ? 'Edit Department' : 'Add Department'}</h3>
+                        <form onSubmit={handleSave} className="space-y-2.5">
                             <Input
+                                size="sm"
                                 label="Name"
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                 required
                             />
                             <Input
+                                size="sm"
                                 label="Description"
                                 value={formData.description}
                                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                             />
 
                             <Select
+                                size="sm"
                                 label="Department Manager"
                                 options={managers}
                                 value={formData.managerId}
@@ -183,9 +185,9 @@ const DepartmentManager = () => {
                                 clearable
                             />
 
-                            <div className="flex justify-end space-x-2 mt-6">
-                                <Button variant="ghost" onClick={handleCloseModal} type="button">Cancel</Button>
-                                <Button type="submit">Save</Button>
+                            <div className="flex justify-end space-x-2 pt-1">
+                                <Button variant="ghost" size="xs" onClick={handleCloseModal} type="button">Cancel</Button>
+                                <Button size="xs" type="submit">Save</Button>
                             </div>
                         </form>
                     </div>

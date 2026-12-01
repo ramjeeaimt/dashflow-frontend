@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
-import BreadcrumbNavigation from '../../../components/ui/BreadcrumbNavigation';
 import Icon from '../../../components/AppIcon';
 import { PageSkeleton } from '../../../components/ui/Skeleton';
 import MetricsCard from '../components/MetricsCard';
@@ -51,11 +50,6 @@ const AttendanceAnalytics = () => {
   useEffect(() => {
     fetchAnalyticsData();
   }, [fetchAnalyticsData]);
-
-  const breadcrumbItems = [
-    { label: 'Dashboard', path: '/dashboard' },
-    { label: 'Attendance Analytics', path: '/attendance-analytics' }
-  ];
 
   const metricsData = [
     {

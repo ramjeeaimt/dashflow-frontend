@@ -700,81 +700,67 @@ const ClientAdmin = () => {
       <div className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'}`}>
         <Header onToggleSidebar={toggleMobileSidebar} />
 
-        <main className="flex-1 pt-24 overflow-y-auto px-4 sm:px-6 md:px-8 py-8">
-          {/* Stats Cards with Enhanced Design */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            {/* Network Entities Card */}
-            <div className="bg-primary/10 border border-border p-3 shadow-none transition-all duration-300">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-[10px] font-semibold text-primary mb-1 uppercase tracking-wide">Network Entities</p>
-                  <p className="text-xl font-bold text-blue-900">{totalEntities}</p>
-                  <p className="text-[10px] text-primary mt-0.5">Clients & Projects</p>
-                </div>
-                <div className="w-10 h-10 bg-primary flex items-center justify-center shadow-md">
-                  <Users size={18} className="text-white" />
-                </div>
-              </div>
-            </div>
-
-            {/* Estimated Revenue Card */}
-            <div className="bg-emerald-50 border border-emerald-200 p-3 shadow-none transition-all duration-300">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-[10px] font-semibold text-emerald-600 mb-1 uppercase tracking-wide">Revenue (MTD)</p>
-                  <p className="text-xl font-bold text-emerald-900">₹{estimatedRevenue.toLocaleString()}</p>
-                  <p className="text-[10px] text-emerald-600 mt-0.5">From Invoices</p>
-                </div>
-                <div className="w-10 h-10 bg-emerald-500 flex items-center justify-center shadow-md">
-                  <FaRupeeSign size={18} className="text-white" />
-                </div>
-              </div>
-            </div>
-
-            {/* Active Workflows Card */}
-            <div className="bg-primary/10 border border-border p-3 shadow-none transition-all duration-300">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-[10px] font-semibold text-primary mb-1 uppercase tracking-wide">Active Workflows</p>
-                  <p className="text-xl font-bold text-purple-900">{activeWorkflows}</p>
-                  <p className="text-[10px] text-primary mt-0.5">Running Projects</p>
-                </div>
-                <div className="w-10 h-10 bg-primary flex items-center justify-center shadow-md">
-                  <TrendingUp size={18} className="text-white" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Header Section with Enhanced Styling */}
-          <div className="flex flex-col md:flex-row md:items-start justify-between mb-8 gap-6">
-            <div className="flex-1">
-              <h1 className="text-3xl font-bold text-gray-900">CRM Dashboard</h1>
-              <p className="text-base text-gray-500 mt-2">Manage and track all your clients, projects, and business relationships in one place</p>
-            </div>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full md:w-auto">
-              <div className="relative flex-1 sm:flex-none sm:w-80">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+        <main className="flex-1 pt-14 overflow-y-auto px-3 sm:px-4 md:px-5 py-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <p className="text-xs text-muted-foreground">Clients, projects, and relationships</p>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <div className="relative sm:w-64">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={14} />
                 <input
                   type="text"
-                  placeholder="Search clients, projects, emails..."
-                  className="w-full pl-12 pr-4 py-3 bg-card border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent shadow-sm transition-all"
+                  placeholder="Search clients, projects..."
+                  className="w-full h-8 pl-8 pr-3 bg-card border border-border rounded-md text-xs focus:outline-none focus:ring-1 focus:ring-ring"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
               <button
                 onClick={() => { setStep(1); setIsClientModalOpen(true); }}
-                className="w-full sm:w-auto bg-primary hover:from-blue-700 hover:to-blue-800 text-white px-6 py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm hover:shadow-sm transition-all duration-200"
+                className="inline-flex items-center justify-center gap-1.5 h-8 px-3 bg-primary text-white rounded-md text-xs font-medium hover:bg-primary/90 transition-colors"
               >
-                <Plus size={18} /> Add Client / Project
+                <Plus size={14} /> Add Client
               </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 mb-3">
+            <div className="bg-card border border-border rounded-lg px-3.5 py-3 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Network</p>
+                <p className="text-lg font-semibold text-foreground leading-tight mt-0.5">{totalEntities}</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">Clients & projects</p>
+              </div>
+              <div className="w-8 h-8 bg-primary/10 text-primary rounded-md flex items-center justify-center shrink-0">
+                <Users size={16} />
+              </div>
+            </div>
+
+            <div className="bg-card border border-border rounded-lg px-3.5 py-3 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Revenue (MTD)</p>
+                <p className="text-lg font-semibold text-foreground leading-tight mt-0.5 truncate">₹{estimatedRevenue.toLocaleString()}</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">From invoices</p>
+              </div>
+              <div className="w-8 h-8 bg-emerald-50 text-emerald-600 rounded-md flex items-center justify-center shrink-0">
+                <FaRupeeSign size={14} />
+              </div>
+            </div>
+
+            <div className="bg-card border border-border rounded-lg px-3.5 py-3 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Workflows</p>
+                <p className="text-lg font-semibold text-foreground leading-tight mt-0.5">{activeWorkflows}</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">Running projects</p>
+              </div>
+              <div className="w-8 h-8 bg-primary/10 text-primary rounded-md flex items-center justify-center shrink-0">
+                <TrendingUp size={16} />
+              </div>
             </div>
           </div>
 
           {/* List Section with Enhanced Cards */}
           {combinedData.length === 0 ? (
-            <div className="bg-card border border-gray-200 p-12 text-center">
+            <div className="bg-card border border-border rounded-lg p-8 text-center">
               <div className="w-16 h-16 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-4">
                 <Users size={32} className="text-gray-400" />
               </div>
@@ -788,15 +774,15 @@ const ClientAdmin = () => {
               </button>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="bg-card border border-border rounded-lg overflow-hidden divide-y divide-border">
               {combinedData.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-card border-b border-gray-100 transition-all duration-300 cursor-pointer hover:bg-muted/60"
+                  className="bg-card transition-colors cursor-pointer hover:bg-muted/50"
                 >
-                  <div className="p-3 flex items-center justify-between" onClick={() => navigate(`/client-details/${item.id}`)}>
-                    <div className="flex items-center gap-3 flex-1">
-                      <div className="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm shadow-none overflow-hidden bg-gray-100 border border-gray-200">
+                  <div className="px-3 py-2 flex items-center justify-between" onClick={() => navigate(`/client-details/${item.id}`)}>
+                    <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                      <div className="w-8 h-8 rounded-md flex items-center justify-center font-semibold text-xs overflow-hidden bg-muted border border-border shrink-0">
                         {item.logo ? (
                           <img src={item.logo} alt="Logo" className="w-full h-full object-cover" />
                         ) : (
@@ -806,13 +792,13 @@ const ClientAdmin = () => {
                         )}
                       </div>
                       <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <h3 className="font-semibold text-gray-900 text-sm">{item.name}</h3>
-                          <span className={`px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider bg-muted text-muted-foreground border border-border`}>
+                        <div className="flex items-center gap-1.5 mb-0.5">
+                          <p className="text-xs font-medium text-foreground truncate">{item.name}</p>
+                          <span className="px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider bg-muted text-muted-foreground border border-border shrink-0">
                             {item.clientId ? 'Client' : 'Project'}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 text-[10px] text-muted-foreground/70">
+                        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
                           <span className="flex items-center gap-1">{item.email}</span>
                           <span className="text-slate-200">•</span>
                           <span>{item.company}</span>
@@ -861,7 +847,7 @@ const ClientAdmin = () => {
                         </div>
                       <div className="hidden md:block text-right min-w-[60px]">
                         <p className="text-[9px] font-bold text-muted-foreground/70 uppercase tracking-wide leading-none mb-1">Projects</p>
-                        <p className="text-base font-bold text-foreground leading-none">{item.clientProjects?.length || 0}</p>
+                        <p className="text-xs font-semibold text-foreground leading-none tabular-nums">{item.clientProjects?.length || 0}</p>
                       </div>
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center text-gray-400 group-hover:text-primary`}>
                         <ChevronRight size={16} />

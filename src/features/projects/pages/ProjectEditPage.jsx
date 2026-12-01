@@ -4,7 +4,6 @@ import apiClient from "../../../api/client";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import Header from "../../../components/ui/Header";
 import Sidebar from "../../../components/ui/Sidebar";
-import BreadcrumbNavigation from "../../../components/ui/BreadcrumbNavigation";
 import { X } from "lucide-react";
 import { FormSkeleton } from "../../../components/ui/Skeleton";
 import { toast } from "react-hot-toast";
@@ -115,12 +114,6 @@ const ProjectEdit = () => {
         }
     };
 
-    const breadcrumbItems = [
-        { label: "Dashboard", path: "/dashboard" },
-        { label: "Projects", path: "/projects" },
-        { label: "Edit Project", path: `/edit-project/${id}` }
-    ];
-
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
     const toggleMobileSidebar = () => {
@@ -155,16 +148,12 @@ const ProjectEdit = () => {
                 isMobileOpen={isMobileSidebarOpen}
                 onMobileClose={() => setIsMobileSidebarOpen(false)}
             />
-            <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-16 pb-8 px-4 sm:px-6 md:px-8`}>
+            <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-14 pb-6 px-3 sm:px-4 md:px-5`}>
                 <div>
-                    <BreadcrumbNavigation items={breadcrumbItems} />
-
-                    <div className="max-w-4xl mx-auto mt-6">
-                        <div className="bg-card rounded-lg shadow-sm p-8 border border-border">
-                            <h1 className="text-3xl font-bold mb-6 text-center text-foreground">Edit Project</h1>
-
-                            <form className="space-y-6" onSubmit={handleSubmit}>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="max-w-4xl mx-auto">
+                        <div className="bg-card rounded-lg shadow-sm p-4 sm:p-5 border border-border">
+                            <form className="space-y-4" onSubmit={handleSubmit}>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                     <InputField
                                         label="Project Name"
                                         name="projectName"

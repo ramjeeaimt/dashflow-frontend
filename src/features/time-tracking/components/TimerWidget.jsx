@@ -144,23 +144,23 @@ const TimerWidget = ({ onTimeUpdate, currentTask, onTaskChange, tasks = [], acti
 
   return (
     <>
-      <div className="bg-card border border-border rounded-lg p-8 card-shadow">
+      <div className="bg-card border border-border rounded-lg p-4 sm:p-5 card-shadow">
         <div className="text-center">
           {/* Timer Display */}
-          <div className="mb-8">
-            <div className="text-6xl font-mono font-bold text-foreground mb-4">
+          <div className="mb-4">
+            <div className="text-5xl font-mono font-bold text-foreground mb-2 tabular-nums">
               {formatTime(elapsedTime)}
             </div>
-            <div className={`inline-flex items-center space-x-2 px-4 py-2 rounded-full ${productivityStatus?.bg}`}>
-              <div className={`w-2 h-2 rounded-full ${isRunning ? 'bg-success animate-pulse' : 'bg-muted-foreground'}`}></div>
-              <span className={`text-sm font-medium ${productivityStatus?.color}`}>
+            <div className={`inline-flex items-center space-x-2 px-3 py-1 rounded-full ${productivityStatus?.bg}`}>
+              <div className={`w-1.5 h-1.5 rounded-full ${isRunning ? 'bg-success animate-pulse' : 'bg-muted-foreground'}`}></div>
+              <span className={`text-xs font-medium ${productivityStatus?.color}`}>
                 {productivityStatus?.status}
               </span>
             </div>
           </div>
 
           {/* Task Selection */}
-          <div className="mb-8">
+          <div className="mb-4">
             <Select
               label="Current Task"
               options={taskOptions}

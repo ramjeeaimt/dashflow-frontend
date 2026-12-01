@@ -222,8 +222,8 @@ const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto">
-      <div className="bg-card w-full max-w-3xl rounded-lg shadow-sm overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto animate-in fade-in duration-200">
+      <div className="bg-card w-full max-w-3xl rounded-lg shadow-sm overflow-hidden animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-300">
         <div className="px-5 py-4 bg-primary text-white flex justify-between items-center">
           <div>
             <h3 className="text-lg font-bold">Add New Project</h3>

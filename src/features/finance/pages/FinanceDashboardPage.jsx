@@ -41,7 +41,6 @@ import Sidebar from '../../../components/ui/Sidebar';
 import Icon from '../../../components/AppIcon';
 import useAuthStore from '../../../store/useAuthStore';
 import financeService from '../../../services/finance.service';
-import BreadcrumbNavigation from '../../../components/ui/BreadcrumbNavigation';
 import ExpenseModal from '../components/ExpenseModal';
 import ExpenseViewModal from '../components/ExpenseViewModal';
 import PayrollEditModal from '../components/PayrollEditModal';
@@ -482,11 +481,6 @@ const FinanceDashboardPage = () => {
         setSidebarCollapsed(!sidebarCollapsed);
     };
 
-    const breadcrumbItems = [
-        { label: 'Dashboard', path: '/dashboard' },
-        { label: 'Finance', path: '/finance' },
-    ];
-
     const netProfit = (activeSummary?.turnover || 0) - (activeSummary?.totalExpenses || 0) - (activeSummary?.totalPayroll || 0);
 
     // Custom tooltip for area chart
@@ -516,267 +510,213 @@ const FinanceDashboardPage = () => {
                 onMobileClose={() => setIsMobileSidebarOpen(false)}
             />
 
-            <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-16 pb-12 flex flex-col min-h-screen`}>
-                <div className="p-4 sm:p-6 md:p-8 max-w-[1600px] mx-auto w-full space-y-8">
-                    <BreadcrumbNavigation items={breadcrumbItems} />
-
-                    {/* Page Header */}
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2">
-                        <div>
-                            <h1 className="text-3xl font-bold text-foreground tracking-tight">Finance</h1>
-                            <p className="text-muted-foreground text-sm mt-1">Monitoring and managing your company's financial activities</p>
-                        </div>
-                        <div className="flex items-center gap-3">
+            <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-14 pb-6 flex flex-col min-h-screen`}>
+                <div className="p-3 sm:p-4 md:p-5 max-w-[1600px] mx-auto w-full space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p className="text-muted-foreground text-xs">Company financial overview</p>
+                        <div className="flex items-center gap-2">
                             <button
                                 onClick={() => setIsExportModalOpen(true)}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 border border-primary/30 bg-primary/10 text-primary font-bold rounded-xl text-sm hover:bg-primary/20 transition-all shadow-xs cursor-pointer"
-                                title="Export financial reports (single month, multi-month, yearly, or custom ledger in Excel/CSV)"
+                                className="inline-flex items-center gap-1.5 h-8 px-3 border border-border bg-card text-foreground font-medium rounded-md text-xs hover:bg-muted/60 transition-colors cursor-pointer"
+                                title="Export financial reports"
                             >
-                                <Download size={16} />
-                                Export Report
+                                <Download size={14} />
+                                Export
                             </button>
                             <button
                                 onClick={fetchFinanceData}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 border border-border bg-card text-muted-foreground font-semibold rounded-xl text-sm hover:bg-muted/60 transition-all"
+                                className="inline-flex items-center justify-center h-8 w-8 border border-border bg-card text-muted-foreground rounded-md hover:bg-muted/60 transition-colors"
+                                title="Refresh"
                             >
-                                <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
-                                Refresh
+                                <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
                             </button>
                             <button
                                 onClick={() => { setEditingExpense(null); setIsExpenseModalOpen(true); }}
-                                className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary text-white font-bold rounded-xl text-sm shadow-sm hover:bg-primary/90 transition-all "
+                                className="inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-white font-medium rounded-md text-xs hover:bg-primary/90 transition-colors"
                             >
-                                <Plus size={18} strokeWidth={3} />
+                                <Plus size={14} strokeWidth={2.5} />
                                 New Entry
                             </button>
                         </div>
                     </div>
 
-                    {/* Period Filter Bar: All Time | Yearly | Monthly */}
-                    <div className="bg-card border border-border rounded-xl p-3 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    {/* Period Filter + Tabs (compact toolbar) */}
+                    <div className="bg-card border border-border rounded-lg px-3 py-2 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground/80 flex items-center gap-1.5 mr-1">
-                                <Calendar size={14} className="text-primary" /> Period:
-                            </span>
-                            <div className="flex items-center bg-muted/60 p-0.5 rounded-lg border border-border text-xs font-semibold">
-                                <button
-                                    type="button"
-                                    onClick={() => setPeriodFilter('all')}
-                                    className={`px-3 py-1.5 rounded-md transition-all ${periodFilter === 'all' ? 'bg-primary text-white shadow-xs font-bold' : 'text-muted-foreground hover:text-foreground'}`}
-                                >
-                                    All Time
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setPeriodFilter('year');
-                                        if (chartViewMode === 'monthly') setChartRange('year');
-                                    }}
-                                    className={`px-3 py-1.5 rounded-md transition-all ${periodFilter === 'year' ? 'bg-primary text-white shadow-xs font-bold' : 'text-muted-foreground hover:text-foreground'}`}
-                                >
-                                    Yearly
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setPeriodFilter('month')}
-                                    className={`px-3 py-1.5 rounded-md transition-all ${periodFilter === 'month' ? 'bg-primary text-white shadow-xs font-bold' : 'text-muted-foreground hover:text-foreground'}`}
-                                >
-                                    Monthly
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* Interactive Year & Month Dropdowns & Quick Export Action */}
-                        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                            {(periodFilter === 'year' || periodFilter === 'month') && (
-                                <div className="flex items-center gap-1.5">
-                                    <span className="text-xs font-semibold text-muted-foreground">Year:</span>
-                                    <select
-                                        value={selectedYear}
-                                        onChange={(e) => {
-                                            const yr = parseInt(e.target.value);
-                                            setSelectedYear(yr);
+                            <div className="flex items-center bg-muted/50 p-0.5 rounded-md text-[11px] font-medium">
+                                {[
+                                    { key: 'all', label: 'All Time' },
+                                    { key: 'year', label: 'Yearly' },
+                                    { key: 'month', label: 'Monthly' },
+                                ].map((opt) => (
+                                    <button
+                                        key={opt.key}
+                                        type="button"
+                                        onClick={() => {
+                                            setPeriodFilter(opt.key);
+                                            if (opt.key === 'year' && chartViewMode === 'monthly') setChartRange('year');
                                         }}
-                                        className="bg-card border border-border rounded-lg px-2.5 py-1.5 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary outline-none cursor-pointer"
+                                        className={`px-2.5 py-1 rounded transition-colors ${periodFilter === opt.key ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
                                     >
-                                        {availableYears.map(yr => (
-                                            <option key={yr} value={yr}>{yr}</option>
-                                        ))}
-                                    </select>
-                                </div>
+                                        {opt.label}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {(periodFilter === 'year' || periodFilter === 'month') && (
+                                <select
+                                    value={selectedYear}
+                                    onChange={(e) => setSelectedYear(parseInt(e.target.value))}
+                                    className="h-7 bg-background border border-border rounded-md px-2 text-[11px] font-medium text-foreground focus:ring-1 focus:ring-primary outline-none cursor-pointer"
+                                >
+                                    {availableYears.map(yr => (
+                                        <option key={yr} value={yr}>{yr}</option>
+                                    ))}
+                                </select>
                             )}
 
                             {periodFilter === 'month' && (
-                                <div className="flex items-center gap-1.5">
-                                    <span className="text-xs font-semibold text-muted-foreground">Month:</span>
-                                    <select
-                                        value={selectedMonth}
-                                        onChange={(e) => setSelectedMonth(parseInt(e.target.value))}
-                                        className="bg-card border border-border rounded-lg px-2.5 py-1.5 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary outline-none cursor-pointer"
-                                    >
-                                        {FULL_MONTHS.map((m, idx) => (
-                                            <option key={idx} value={idx}>{m}</option>
-                                        ))}
-                                    </select>
-                                </div>
+                                <select
+                                    value={selectedMonth}
+                                    onChange={(e) => setSelectedMonth(parseInt(e.target.value))}
+                                    className="h-7 bg-background border border-border rounded-md px-2 text-[11px] font-medium text-foreground focus:ring-1 focus:ring-primary outline-none cursor-pointer"
+                                >
+                                    {FULL_MONTHS.map((m, idx) => (
+                                        <option key={idx} value={idx}>{m}</option>
+                                    ))}
+                                </select>
                             )}
 
-                            <div className="text-[11px] font-bold text-primary bg-primary/10 px-3 py-1 rounded-md border border-primary/20">
-                                {periodFilter === 'all' && 'All-Time Financials'}
-                                {periodFilter === 'year' && `Full Year ${selectedYear}`}
-                                {periodFilter === 'month' && `${FULL_MONTHS[selectedMonth]} ${selectedYear}`}
-                            </div>
+                            <span className="text-[10px] font-medium text-muted-foreground tabular-nums">
+                                {periodFilter === 'all' && 'All-time'}
+                                {periodFilter === 'year' && selectedYear}
+                                {periodFilter === 'month' && `${SHORT_MONTHS[selectedMonth]} ${selectedYear}`}
+                            </span>
+                        </div>
 
+                        <div className="flex items-center gap-0.5 bg-muted/40 p-0.5 rounded-md self-start lg:self-auto">
                             <button
-                                type="button"
-                                onClick={() => setIsExportModalOpen(true)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1 bg-card hover:bg-muted/80 border border-border rounded-lg text-xs font-bold text-foreground transition-all cursor-pointer shadow-2xs"
-                                title="Export data for this period or configure custom multi-month range"
+                                onClick={() => setActiveTab('overview')}
+                                className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium transition-colors ${activeTab === 'overview' ? 'bg-card text-foreground shadow-sm border border-border/60' : 'text-muted-foreground hover:text-foreground'}`}
                             >
-                                <Download size={13} className="text-primary" />
-                                Export
+                                <BarChart2 size={13} /> Overview
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('history')}
+                                className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium transition-colors ${activeTab === 'history' ? 'bg-card text-foreground shadow-sm border border-border/60' : 'text-muted-foreground hover:text-foreground'}`}
+                            >
+                                <Activity size={13} /> Activity
+                                <span className="text-[10px] text-muted-foreground tabular-nums">{allTransactions.length}</span>
                             </button>
                         </div>
                     </div>
 
                     {/* Summary Cards */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-                        {/* Turnover / Income */}
-                        <div className="bg-card p-5 border border-border shadow-sm hover:shadow-md transition-all flex items-center justify-between group">
-                            <div>
-                                <p className="text-[10px] font-bold text-primary uppercase tracking-wider mb-1">Total Income</p>
-                                <h3 className="text-2xl font-bold text-foreground tracking-tight leading-none mb-1.5">
-                                    {isLoading ? <span className="h-7 w-28 bg-muted rounded animate-pulse block" /> : formatCurrency(activeSummary?.turnover)}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-3">
+                        <div className="bg-card px-3.5 py-3 border border-border rounded-lg flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                                <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Income</p>
+                                <h3 className="text-lg font-semibold text-foreground tracking-tight tabular-nums leading-tight mt-0.5 truncate">
+                                    {isLoading ? <span className="h-5 w-20 bg-muted rounded animate-pulse block" /> : formatCurrency(activeSummary?.turnover)}
                                 </h3>
-                                <div className="flex items-center text-[10px] font-bold text-emerald-600 uppercase tracking-tight">
-                                    <ArrowUpRight size={12} className="mr-1" /> {periodFilter === 'all' ? 'Credits Received' : `${periodBadgeText} Income`}
-                                </div>
-                            </div>
-                            <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center text-primary transition-transform">
-                                <TrendingUp size={22} />
-                            </div>
-                        </div>
-
-                        {/* Expenses */}
-                        <div className="bg-card p-5 border border-border shadow-sm hover:shadow-md transition-all flex items-center justify-between group">
-                            <div>
-                                <p className="text-[10px] font-bold text-rose-600 uppercase tracking-wider mb-1">Total Expenses</p>
-                                <h3 className="text-2xl font-bold text-foreground tracking-tight leading-none mb-1.5">
-                                    {isLoading ? <span className="h-7 w-28 bg-muted rounded animate-pulse block" /> : formatCurrency(activeSummary?.totalExpenses)}
-                                </h3>
-                                <div className="flex items-center text-[10px] font-bold text-rose-500 uppercase tracking-tight">
-                                    <TrendingDown size={12} className="mr-1" /> {periodFilter === 'all' ? 'Operational Spend' : `${periodBadgeText} Spend`}
-                                </div>
-                            </div>
-                            <div className="w-11 h-11 bg-rose-50 rounded-xl flex items-center justify-center text-rose-600 transition-transform">
-                                <Receipt size={22} />
-                            </div>
-                        </div>
-
-                        {/* Payroll */}
-                        <div className="bg-card p-5 border border-border shadow-sm hover:shadow-md transition-all flex items-center justify-between group">
-                            <div>
-                                <p className="text-[10px] font-bold text-amber-600 uppercase tracking-wider mb-1">Total Payroll</p>
-                                <h3 className="text-2xl font-bold text-foreground tracking-tight leading-none mb-1.5">
-                                    {isLoading ? <span className="h-7 w-28 bg-muted rounded animate-pulse block" /> : formatCurrency(activeSummary?.totalPayroll)}
-                                </h3>
-                                <p className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-tight">
-                                    {periodFilter === 'all'
-                                        ? `${payrolls.filter(p => p.financeStatus === 'approved').length} disbursements`
-                                        : `${activeSummary?.disbursementsCount || 0} disbursements (${periodBadgeText})`}
+                                <p className="text-[10px] text-emerald-600 font-medium mt-0.5 flex items-center gap-0.5">
+                                    <ArrowUpRight size={11} /> {periodFilter === 'all' ? 'Credits' : periodBadgeText}
                                 </p>
                             </div>
-                            <div className="w-11 h-11 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 transition-transform">
-                                <Wallet size={22} />
+                            <div className="w-8 h-8 shrink-0 bg-primary/10 rounded-md flex items-center justify-center text-primary">
+                                <TrendingUp size={16} />
                             </div>
                         </div>
 
-                        {/* Net Profit */}
-                        <div className={`p-5 shadow-sm flex items-center justify-between group ${netProfit >= 0 ? 'bg-emerald-600 ' : 'bg-rose-600 '}`}>
-                            <div>
-                                <p className="text-[10px] font-bold text-white/70 uppercase tracking-wider mb-1">Net Profit</p>
-                                <h3 className="text-2xl font-bold text-white tracking-tight leading-none mb-1.5">
-                                    {isLoading ? <span className="h-7 w-28 bg-white/20 rounded animate-pulse block" /> : formatCurrency(netProfit)}
+                        <div className="bg-card px-3.5 py-3 border border-border rounded-lg flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                                <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Expenses</p>
+                                <h3 className="text-lg font-semibold text-foreground tracking-tight tabular-nums leading-tight mt-0.5 truncate">
+                                    {isLoading ? <span className="h-5 w-20 bg-muted rounded animate-pulse block" /> : formatCurrency(activeSummary?.totalExpenses)}
                                 </h3>
-                                <div className="flex items-center text-[10px] font-bold text-white/80 uppercase tracking-tight">
-                                    <span className="w-2 h-2 bg-white/60 mr-2 rounded-full animate-pulse" />
-                                    {netProfit >= 0 ? 'Healthy' : 'Deficit'} {periodFilter !== 'all' ? `• ${periodBadgeText}` : ''}
-                                </div>
+                                <p className="text-[10px] text-rose-500 font-medium mt-0.5 flex items-center gap-0.5">
+                                    <TrendingDown size={11} /> {periodFilter === 'all' ? 'Spend' : periodBadgeText}
+                                </p>
                             </div>
-                            <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center text-white transition-transform">
-                                <DollarSign size={22} />
+                            <div className="w-8 h-8 shrink-0 bg-rose-50 rounded-md flex items-center justify-center text-rose-600">
+                                <Receipt size={16} />
                             </div>
                         </div>
-                    </div>
 
-                    {/* Tab Navigation */}
-                    <div className="flex items-center gap-1 bg-card border border-border rounded-xl p-1 w-fit shadow-sm">
-                        <button
-                            onClick={() => setActiveTab('overview')}
-                            className={`flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-all ${activeTab === 'overview' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-                        >
-                            <BarChart2 size={16} /> Overview
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('history')}
-                            className={`flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-all ${activeTab === 'history' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-                        >
-                            <Activity size={16} /> Full Activity Log
-                            <span className="ml-1 bg-primary/10 text-primary text-[10px] font-bold px-2 py-0.5 rounded-full">
-                                {allTransactions.length}
-                            </span>
-                        </button>
+                        <div className="bg-card px-3.5 py-3 border border-border rounded-lg flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                                <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Payroll</p>
+                                <h3 className="text-lg font-semibold text-foreground tracking-tight tabular-nums leading-tight mt-0.5 truncate">
+                                    {isLoading ? <span className="h-5 w-20 bg-muted rounded animate-pulse block" /> : formatCurrency(activeSummary?.totalPayroll)}
+                                </h3>
+                                <p className="text-[10px] text-muted-foreground font-medium mt-0.5">
+                                    {periodFilter === 'all'
+                                        ? `${payrolls.filter(p => p.financeStatus === 'approved').length} paid`
+                                        : `${activeSummary?.disbursementsCount || 0} paid`}
+                                </p>
+                            </div>
+                            <div className="w-8 h-8 shrink-0 bg-amber-50 rounded-md flex items-center justify-center text-amber-600">
+                                <Wallet size={16} />
+                            </div>
+                        </div>
+
+                        <div className={`px-3.5 py-3 rounded-lg flex items-center justify-between gap-2 border ${netProfit >= 0 ? 'bg-emerald-600 border-emerald-600' : 'bg-rose-600 border-rose-600'}`}>
+                            <div className="min-w-0">
+                                <p className="text-[10px] font-medium text-white/70 uppercase tracking-wide">Net Profit</p>
+                                <h3 className="text-lg font-semibold text-white tracking-tight tabular-nums leading-tight mt-0.5 truncate">
+                                    {isLoading ? <span className="h-5 w-20 bg-white/20 rounded animate-pulse block" /> : formatCurrency(netProfit)}
+                                </h3>
+                                <p className="text-[10px] text-white/80 font-medium mt-0.5">
+                                    {netProfit >= 0 ? 'Healthy' : 'Deficit'}
+                                    {periodFilter !== 'all' ? ` · ${periodBadgeText}` : ''}
+                                </p>
+                            </div>
+                            <div className="w-8 h-8 shrink-0 bg-white/15 rounded-md flex items-center justify-center text-white">
+                                <DollarSign size={16} />
+                            </div>
+                        </div>
                     </div>
 
                     {/* OVERVIEW TAB */}
                     {activeTab === 'overview' && (
                         <>
-                            {/* Charts */}
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                                {/* Revenue vs Expenses Area Chart */}
-                                <div className="lg:col-span-2 bg-card p-6 border border-border shadow-sm">
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                                <div className="lg:col-span-2 bg-card p-4 border border-border rounded-lg">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
                                         <div>
                                             <div className="flex items-center gap-2">
-                                                <h3 className="text-lg font-bold text-foreground tracking-tight">
+                                                <h3 className="text-sm font-semibold text-foreground">
                                                     {chartViewMode === 'yearly' ? 'Yearly Cash Flow' : 'Monthly Cash Flow'}
                                                 </h3>
-                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary uppercase">
-                                                    {chartViewMode === 'yearly' ? 'Annual View' : (chartRange === 'year' ? `Full Year ${selectedYear}` : chartRange === 'last12' ? 'Trailing 12 Mo' : 'Trailing 6 Mo')}
+                                                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                                                    {chartViewMode === 'yearly' ? 'Annual' : (chartRange === 'year' ? selectedYear : chartRange === 'last12' ? '12 mo' : '6 mo')}
                                                 </span>
                                             </div>
-                                            <p className="text-muted-foreground text-xs mt-0.5">
-                                                {chartViewMode === 'yearly'
-                                                    ? 'Annual Income vs Expenses vs Payroll across years'
-                                                    : `Income vs Expenses vs Payroll — ${chartRange === 'year' ? `All 12 months of ${selectedYear}` : chartRange === 'last12' ? 'Last 12 months' : 'Last 6 months'}`}
-                                            </p>
                                         </div>
 
-                                        <div className="flex flex-wrap items-center gap-3">
-                                            {/* View Mode Toggle: Monthly | Yearly */}
-                                            <div className="flex items-center bg-muted/60 p-0.5 rounded-lg border border-border text-xs font-semibold">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <div className="flex items-center bg-muted/50 p-0.5 rounded-md text-[11px] font-medium">
                                                 <button
                                                     type="button"
                                                     onClick={() => setChartViewMode('monthly')}
-                                                    className={`px-3 py-1.5 rounded-md transition-all ${chartViewMode === 'monthly' ? 'bg-card text-foreground shadow-xs font-bold' : 'text-muted-foreground hover:text-foreground'}`}
+                                                    className={`px-2 py-1 rounded transition-colors ${chartViewMode === 'monthly' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
                                                 >
                                                     Monthly
                                                 </button>
                                                 <button
                                                     type="button"
                                                     onClick={() => setChartViewMode('yearly')}
-                                                    className={`px-3 py-1.5 rounded-md transition-all ${chartViewMode === 'yearly' ? 'bg-card text-foreground shadow-xs font-bold' : 'text-muted-foreground hover:text-foreground'}`}
+                                                    className={`px-2 py-1 rounded transition-colors ${chartViewMode === 'yearly' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
                                                 >
                                                     Yearly
                                                 </button>
                                             </div>
 
-                                            {/* Monthly Range Selector */}
                                             {chartViewMode === 'monthly' && (
                                                 <select
                                                     value={chartRange}
                                                     onChange={(e) => setChartRange(e.target.value)}
-                                                    className="bg-card border border-border rounded-lg px-2.5 py-1.5 text-xs font-semibold text-foreground focus:ring-1 focus:ring-primary outline-none cursor-pointer"
+                                                    className="h-7 bg-background border border-border rounded-md px-2 text-[11px] font-medium text-foreground focus:ring-1 focus:ring-primary outline-none cursor-pointer"
                                                 >
                                                     <option value="last6">Last 6 Months</option>
                                                     <option value="last12">Last 12 Months</option>
@@ -784,57 +724,55 @@ const FinanceDashboardPage = () => {
                                                 </select>
                                             )}
 
-                                            {/* Legend */}
-                                            <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-wider">
-                                                <div className="flex items-center gap-1.5 text-primary"><div className="w-2.5 h-1 bg-primary rounded" /> Income</div>
-                                                <div className="flex items-center gap-1.5 text-rose-500"><div className="w-2.5 h-1 bg-rose-400 rounded" /> Expenses</div>
-                                                <div className="flex items-center gap-1.5 text-amber-500"><div className="w-2.5 h-1 bg-amber-400 rounded" /> Payroll</div>
+                                            <div className="flex items-center gap-2.5 text-[10px] font-medium text-muted-foreground">
+                                                <span className="flex items-center gap-1"><span className="w-2 h-0.5 bg-primary rounded" /> Income</span>
+                                                <span className="flex items-center gap-1"><span className="w-2 h-0.5 bg-rose-400 rounded" /> Expenses</span>
+                                                <span className="flex items-center gap-1"><span className="w-2 h-0.5 bg-amber-400 rounded" /> Payroll</span>
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="h-[300px]">
+                                    <div className="h-[220px]">
                                         <ResponsiveContainer width="100%" height="100%">
-                                            <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                                            <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
                                                 <defs>
                                                     <linearGradient id="colRev" x1="0" y1="0" x2="0" y2="1">
-                                                        <stop offset="5%" stopColor="#2563eb" stopOpacity={0.15} />
+                                                        <stop offset="5%" stopColor="#2563eb" stopOpacity={0.12} />
                                                         <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
                                                     </linearGradient>
                                                     <linearGradient id="colExp" x1="0" y1="0" x2="0" y2="1">
-                                                        <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.12} />
+                                                        <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.1} />
                                                         <stop offset="95%" stopColor="#f43f5e" stopOpacity={0} />
                                                     </linearGradient>
                                                     <linearGradient id="colPay" x1="0" y1="0" x2="0" y2="1">
-                                                        <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.12} />
+                                                        <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.1} />
                                                         <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
                                                     </linearGradient>
                                                 </defs>
                                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 600 }} dy={8} />
-                                                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 600 }} tickFormatter={(v) => `₹${v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v}`} />
+                                                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} dy={6} />
+                                                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} width={42} tickFormatter={(v) => `₹${v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v}`} />
                                                 <Tooltip content={<AreaTooltip />} />
-                                                <Area type="monotone" dataKey="revenue" name="Income" stroke="#2563eb" strokeWidth={2.5} fill="url(#colRev)" activeDot={{ r: 5, strokeWidth: 3, stroke: '#fff', fill: '#2563eb' }} />
-                                                <Area type="monotone" dataKey="expenses" name="Expenses" stroke="#f43f5e" strokeWidth={2} fill="url(#colExp)" activeDot={{ r: 5, strokeWidth: 3, stroke: '#fff', fill: '#f43f5e' }} />
-                                                <Area type="monotone" dataKey="payroll" name="Payroll" stroke="#f59e0b" strokeWidth={2} fill="url(#colPay)" activeDot={{ r: 5, strokeWidth: 3, stroke: '#fff', fill: '#f59e0b' }} />
+                                                <Area type="monotone" dataKey="revenue" name="Income" stroke="#2563eb" strokeWidth={2} fill="url(#colRev)" activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff', fill: '#2563eb' }} />
+                                                <Area type="monotone" dataKey="expenses" name="Expenses" stroke="#f43f5e" strokeWidth={1.75} fill="url(#colExp)" activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff', fill: '#f43f5e' }} />
+                                                <Area type="monotone" dataKey="payroll" name="Payroll" stroke="#f59e0b" strokeWidth={1.75} fill="url(#colPay)" activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff', fill: '#f59e0b' }} />
                                             </AreaChart>
                                         </ResponsiveContainer>
                                     </div>
                                 </div>
 
-                                {/* Category Breakdown */}
-                                <div className="bg-card p-6 border border-border shadow-sm flex flex-col">
-                                    <div className="mb-4">
-                                        <h3 className="text-lg font-bold text-foreground">Expense Breakdown</h3>
-                                        <p className="text-muted-foreground text-xs mt-0.5">
-                                            {periodFilter === 'all' ? 'Spending by category — All time' : `Spending by category — ${periodBadgeText}`}
+                                <div className="bg-card p-4 border border-border rounded-lg flex flex-col">
+                                    <div className="mb-2">
+                                        <h3 className="text-sm font-semibold text-foreground">Expense Breakdown</h3>
+                                        <p className="text-muted-foreground text-[11px] mt-0.5">
+                                            {periodFilter === 'all' ? 'By category · All time' : `By category · ${periodBadgeText}`}
                                         </p>
                                     </div>
                                     {categoryData.length > 0 ? (
                                         <>
-                                            <div className="h-[180px] w-full">
+                                            <div className="h-[140px] w-full">
                                                 <ResponsiveContainer width="100%" height="100%">
                                                     <RePieChart>
-                                                        <Pie data={categoryData} innerRadius={55} outerRadius={80} paddingAngle={4} dataKey="value" stroke="none">
+                                                        <Pie data={categoryData} innerRadius={42} outerRadius={62} paddingAngle={3} dataKey="value" stroke="none">
                                                             {categoryData.map((entry, i) => (
                                                                 <Cell key={i} fill={entry.color} />
                                                             ))}
@@ -844,9 +782,9 @@ const FinanceDashboardPage = () => {
                                                                 if (!active || !payload?.length) return null;
                                                                 const d = payload[0].payload;
                                                                 return (
-                                                                    <div className="bg-card p-3 shadow-sm border border-border rounded-xl text-xs">
-                                                                        <p className="font-bold text-muted-foreground/70 uppercase tracking-wider mb-1">{d.name}</p>
-                                                                        <p className="font-bold text-foreground text-base">{formatCurrency(d.value)}</p>
+                                                                    <div className="bg-card px-2.5 py-2 shadow-sm border border-border rounded-md text-xs">
+                                                                        <p className="text-[10px] font-medium text-muted-foreground mb-0.5">{d.name}</p>
+                                                                        <p className="font-semibold text-foreground tabular-nums">{formatCurrency(d.value)}</p>
                                                                     </div>
                                                                 );
                                                             }}
@@ -854,53 +792,49 @@ const FinanceDashboardPage = () => {
                                                     </RePieChart>
                                                 </ResponsiveContainer>
                                             </div>
-                                            <div className="mt-4 space-y-2 flex-1">
-                                                {categoryData.slice(0, 6).map((item, i) => (
-                                                    <div key={i} className="flex items-center justify-between text-xs">
-                                                        <div className="flex items-center gap-2">
-                                                            <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }} />
-                                                            <span className="font-semibold text-foreground truncate max-w-[100px]">{item.name}</span>
+                                            <div className="mt-2 space-y-1.5 flex-1">
+                                                {categoryData.slice(0, 5).map((item, i) => (
+                                                    <div key={i} className="flex items-center justify-between text-[11px]">
+                                                        <div className="flex items-center gap-1.5 min-w-0">
+                                                            <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                                                            <span className="font-medium text-foreground truncate">{item.name}</span>
                                                         </div>
-                                                        <span className="font-bold text-foreground">{formatCurrency(item.value)}</span>
+                                                        <span className="font-semibold text-foreground tabular-nums shrink-0 ml-2">{formatCurrency(item.value)}</span>
                                                     </div>
                                                 ))}
                                             </div>
                                         </>
                                     ) : (
-                                        <div className="flex-1 flex items-center justify-center text-muted-foreground/70 text-sm">No expense data</div>
+                                        <div className="flex-1 flex items-center justify-center text-muted-foreground text-xs">No expense data</div>
                                     )}
                                 </div>
                             </div>
 
-                            {/* Recent Transactions Preview (last 5) */}
-                            <div className="bg-card border border-border shadow-sm overflow-hidden">
-                                <div className="p-6 border-b border-slate-50 flex items-center justify-between">
-                                    <div>
-                                        <h3 className="text-lg font-bold text-foreground">Recent Transactions</h3>
-                                        <p className="text-muted-foreground text-xs mt-0.5">Latest 5 financial activities</p>
-                                    </div>
+                            <div className="bg-card border border-border rounded-lg overflow-hidden">
+                                <div className="px-4 py-2.5 border-b border-border flex items-center justify-between">
+                                    <h3 className="text-sm font-semibold text-foreground">Recent Transactions</h3>
                                     <button
                                         onClick={() => setActiveTab('history')}
-                                        className="text-primary text-sm font-bold hover:underline"
+                                        className="text-primary text-[11px] font-medium hover:underline"
                                     >
-                                        View All →
+                                        View all →
                                     </button>
                                 </div>
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-left">
                                         <thead>
-                                            <tr className="bg-muted/60 border-b border-border">
-                                                {['Transaction', 'Category', 'Date', 'Type', 'Status', 'Amount', 'Actions'].map(h => (
-                                                    <th key={h} className={`px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70 ${['Actions', 'Status', 'Type'].includes(h) ? 'text-center' : ''}`}>{h}</th>
+                                            <tr className="bg-muted/40 border-b border-border">
+                                                {['Transaction', 'Category', 'Date', 'Type', 'Status', 'Amount', ''].map((h, i) => (
+                                                    <th key={i} className={`px-3 py-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground ${['Type', 'Status'].includes(h) ? 'text-center' : h === 'Amount' ? 'text-right' : ''}`}>{h}</th>
                                                 ))}
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-slate-50">
+                                        <tbody className="divide-y divide-border/60">
                                             {isLoading ? (
                                                 Array.from({ length: 5 }).map((_, i) => (
                                                     <tr key={i}>
                                                         {Array.from({ length: 7 }).map((_, j) => (
-                                                            <td key={j} className="px-6 py-4"><div className="h-4 bg-muted rounded animate-pulse w-24" /></td>
+                                                            <td key={j} className="px-3 py-2.5"><div className="h-3.5 bg-muted rounded animate-pulse w-20" /></td>
                                                         ))}
                                                     </tr>
                                                 ))
@@ -923,28 +857,25 @@ const FinanceDashboardPage = () => {
 
                     {/* HISTORY / FULL ACTIVITY TAB */}
                     {activeTab === 'history' && (
-                        <div className="bg-card border border-border shadow-sm overflow-hidden">
-                            {/* Filter Bar */}
-                            <div className="p-6 border-b border-border">
-                                <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-                                    <div className="flex-1 grid grid-cols-2 lg:grid-cols-4 gap-3">
-                                        {/* Search */}
+                        <div className="bg-card border border-border rounded-lg overflow-hidden">
+                            <div className="px-3 py-2.5 border-b border-border space-y-2.5">
+                                <div className="flex flex-col lg:flex-row lg:items-center gap-2">
+                                    <div className="flex-1 grid grid-cols-2 lg:grid-cols-4 gap-2">
                                         <div className="relative col-span-2 lg:col-span-1">
-                                            <Icon name="Search" size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/70" />
+                                            <Icon name="Search" size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
                                             <input
                                                 type="text"
-                                                placeholder="Search transactions..."
+                                                placeholder="Search..."
                                                 value={searchTerm}
                                                 onChange={e => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-                                                className="w-full bg-muted/60 border border-border rounded-lg pl-9 pr-4 py-2.5 text-sm focus:ring-2 focus:ring-ring focus:border-blue-400 outline-none transition-all"
+                                                className="w-full h-8 bg-background border border-border rounded-md pl-8 pr-3 text-xs focus:ring-1 focus:ring-primary outline-none"
                                             />
                                         </div>
 
-                                        {/* Type filter */}
                                         <select
                                             value={filterType}
                                             onChange={e => { setFilterType(e.target.value); setCurrentPage(1); }}
-                                            className="bg-muted/60 border border-border rounded-lg px-3 py-2.5 text-sm font-medium text-foreground focus:ring-2 focus:ring-ring outline-none"
+                                            className="h-8 bg-background border border-border rounded-md px-2 text-xs font-medium text-foreground focus:ring-1 focus:ring-primary outline-none"
                                         >
                                             <option value="All">All Types</option>
                                             <option value="credit">Credit (Income)</option>
@@ -952,98 +883,95 @@ const FinanceDashboardPage = () => {
                                             <option value="payroll">Payroll</option>
                                         </select>
 
-                                        {/* Category filter */}
                                         <select
                                             value={filterCategory}
                                             onChange={e => { setFilterCategory(e.target.value); setCurrentPage(1); }}
-                                            className="bg-muted/60 border border-border rounded-lg px-3 py-2.5 text-sm font-medium text-foreground focus:ring-2 focus:ring-ring outline-none"
+                                            className="h-8 bg-background border border-border rounded-md px-2 text-xs font-medium text-foreground focus:ring-1 focus:ring-primary outline-none"
                                         >
                                             {knownCategories.map(c => <option key={c} value={c}>{c}</option>)}
                                         </select>
 
-                                        {/* Date range */}
-                                        <div className="flex items-center gap-2 col-span-2 lg:col-span-1">
+                                        <div className="flex items-center gap-1.5 col-span-2 lg:col-span-1">
                                             <input
                                                 type="date"
                                                 value={startDate}
                                                 onChange={e => { setStartDate(e.target.value); setCurrentPage(1); }}
-                                                className="flex-1 bg-muted/60 border border-border rounded-lg px-3 py-2.5 text-xs font-medium text-foreground focus:ring-2 focus:ring-ring outline-none"
+                                                className="flex-1 h-8 bg-background border border-border rounded-md px-2 text-[11px] font-medium text-foreground focus:ring-1 focus:ring-primary outline-none"
                                             />
-                                            <span className="text-muted-foreground/70 text-xs font-bold">to</span>
+                                            <span className="text-muted-foreground text-[10px]">–</span>
                                             <input
                                                 type="date"
                                                 value={endDate}
                                                 onChange={e => { setEndDate(e.target.value); setCurrentPage(1); }}
-                                                className="flex-1 bg-muted/60 border border-border rounded-lg px-3 py-2.5 text-xs font-medium text-foreground focus:ring-2 focus:ring-ring outline-none"
+                                                className="flex-1 h-8 bg-background border border-border rounded-md px-2 text-[11px] font-medium text-foreground focus:ring-1 focus:ring-primary outline-none"
                                             />
                                         </div>
                                     </div>
 
-                                    {/* Actions */}
-                                    <div className="flex items-center gap-2 flex-shrink-0">
+                                    <div className="flex items-center gap-1.5 shrink-0">
                                         {hasActiveFilters && (
                                             <button
                                                 onClick={resetFilters}
-                                                className="flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold text-rose-600 bg-rose-50 border border-rose-100 rounded-lg hover:bg-rose-100 transition-all"
+                                                className="flex items-center gap-1 h-8 px-2.5 text-[11px] font-medium text-rose-600 bg-rose-50 border border-rose-100 rounded-md hover:bg-rose-100 transition-colors"
                                             >
-                                                <X size={14} /> Clear
+                                                <X size={12} /> Clear
                                             </button>
                                         )}
                                         <button
                                             onClick={() => setIsExportModalOpen(true)}
-                                            className="p-2.5 bg-muted/60 border border-border text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-all cursor-pointer"
-                                            title="Export financial records (Excel / CSV)"
+                                            className="h-8 w-8 inline-flex items-center justify-center border border-border text-muted-foreground hover:text-foreground rounded-md hover:bg-muted/60 transition-colors cursor-pointer"
+                                            title="Export"
                                         >
-                                            <Download size={18} />
+                                            <Download size={14} />
                                         </button>
                                     </div>
                                 </div>
 
-                                {/* Filter summary */}
-                                <div className="flex items-center justify-between mt-4">
-                                    <p className="text-xs text-muted-foreground font-medium">
-                                        Showing <span className="font-bold text-foreground">{filteredTransactions.length}</span> of <span className="font-bold text-foreground">{allTransactions.length}</span> transactions
-                                        {hasActiveFilters && <span className="ml-1 text-primary">(filtered)</span>}
+                                <div className="flex items-center justify-between gap-2">
+                                    <p className="text-[11px] text-muted-foreground">
+                                        <span className="font-semibold text-foreground tabular-nums">{filteredTransactions.length}</span>
+                                        {' / '}
+                                        <span className="tabular-nums">{allTransactions.length}</span> transactions
+                                        {hasActiveFilters && <span className="ml-1 text-primary">· filtered</span>}
                                     </p>
-                                    <div className="flex items-center gap-4 text-xs font-semibold text-muted-foreground">
-                                        <span className="text-emerald-600">↑ Credit: {formatCurrency(filteredTransactions.filter(t => t.rawType === 'credit').reduce((s, t) => s + t.amount, 0))}</span>
-                                        <span className="text-rose-600">↓ Debit: {formatCurrency(filteredTransactions.filter(t => t.rawType === 'debit').reduce((s, t) => s + t.amount, 0))}</span>
+                                    <div className="flex items-center gap-3 text-[11px] font-medium">
+                                        <span className="text-emerald-600 tabular-nums">↑ {formatCurrency(filteredTransactions.filter(t => t.rawType === 'credit').reduce((s, t) => s + t.amount, 0))}</span>
+                                        <span className="text-rose-600 tabular-nums">↓ {formatCurrency(filteredTransactions.filter(t => t.rawType === 'debit').reduce((s, t) => s + t.amount, 0))}</span>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Table */}
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left">
                                     <thead>
-                                        <tr className="bg-muted/60 border-b border-border">
-                                            <th className="px-6 py-3.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70 w-8">#</th>
-                                            <th className="px-6 py-3.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">Transaction</th>
-                                            <th className="px-6 py-3.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">Category</th>
-                                            <th className="px-6 py-3.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">Date</th>
-                                            <th className="px-6 py-3.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70 text-center">Type</th>
-                                            <th className="px-6 py-3.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70 text-center">Status</th>
-                                            <th className="px-6 py-3.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70 text-right">Amount</th>
-                                            <th className="px-6 py-3.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70 text-center">Actions</th>
+                                        <tr className="bg-muted/40 border-b border-border">
+                                            <th className="px-3 py-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground w-8">#</th>
+                                            <th className="px-3 py-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Transaction</th>
+                                            <th className="px-3 py-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Category</th>
+                                            <th className="px-3 py-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Date</th>
+                                            <th className="px-3 py-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground text-center">Type</th>
+                                            <th className="px-3 py-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground text-center">Status</th>
+                                            <th className="px-3 py-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground text-right">Amount</th>
+                                            <th className="px-3 py-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground text-center"></th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-50">
+                                    <tbody className="divide-y divide-border/60">
                                         {isLoading ? (
                                             Array.from({ length: 8 }).map((_, i) => (
                                                 <tr key={i}>
                                                     {Array.from({ length: 8 }).map((_, j) => (
-                                                        <td key={j} className="px-6 py-4"><div className="h-4 bg-muted rounded animate-pulse" style={{ width: `${60 + Math.random() * 40}px` }} /></td>
+                                                        <td key={j} className="px-3 py-2.5"><div className="h-3.5 bg-muted rounded animate-pulse w-16" /></td>
                                                     ))}
                                                 </tr>
                                             ))
                                         ) : pagedTransactions.length === 0 ? (
                                             <tr>
-                                                <td colSpan="8" className="px-6 py-16 text-center">
-                                                    <div className="flex flex-col items-center gap-3 text-muted-foreground/70">
-                                                        <Activity size={36} strokeWidth={1} />
-                                                        <p className="text-sm font-semibold">No transactions found</p>
+                                                <td colSpan="8" className="px-3 py-12 text-center">
+                                                    <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                                                        <Activity size={28} strokeWidth={1.25} />
+                                                        <p className="text-xs font-medium">No transactions found</p>
                                                         {hasActiveFilters && (
-                                                            <button onClick={resetFilters} className="text-primary text-xs font-bold hover:underline">Clear filters</button>
+                                                            <button onClick={resetFilters} className="text-primary text-[11px] font-medium hover:underline">Clear filters</button>
                                                         )}
                                                     </div>
                                                 </td>
@@ -1052,66 +980,64 @@ const FinanceDashboardPage = () => {
                                             pagedTransactions.map((t, idx) => {
                                                 const rowNum = (currentPage - 1) * PAGE_SIZE + idx + 1;
                                                 return (
-                                                    <tr key={t.id || idx} className="hover:bg-muted/60 transition-colors">
-                                                        <td className="px-6 py-4 text-[11px] font-bold text-muted-foreground/70">{rowNum}</td>
-                                                        <td className="px-6 py-4">
-                                                            <div className="flex items-center gap-3">
-                                                                <div className={`p-2 rounded-lg flex-shrink-0 ${t.rawType === 'credit' ? 'bg-emerald-50 text-emerald-600' : t._type === 'payroll' ? 'bg-amber-50 text-amber-600' : 'bg-rose-50 text-rose-600'}`}>
-                                                                    {t.rawType === 'credit' ? <ArrowDownRight size={16} /> : t._type === 'payroll' ? <Wallet size={16} /> : <CreditCard size={16} />}
+                                                    <tr key={t.id || idx} className="hover:bg-muted/30 transition-colors">
+                                                        <td className="px-3 py-2 text-[11px] text-muted-foreground tabular-nums">{rowNum}</td>
+                                                        <td className="px-3 py-2">
+                                                            <div className="flex items-center gap-2">
+                                                                <div className={`p-1.5 rounded-md shrink-0 ${t.rawType === 'credit' ? 'bg-emerald-50 text-emerald-600' : t._type === 'payroll' ? 'bg-amber-50 text-amber-600' : 'bg-rose-50 text-rose-600'}`}>
+                                                                    {t.rawType === 'credit' ? <ArrowDownRight size={13} /> : t._type === 'payroll' ? <Wallet size={13} /> : <CreditCard size={13} />}
                                                                 </div>
                                                                 <div className="min-w-0">
-                                                                    <p className="text-sm font-semibold text-foreground truncate max-w-[200px]">{t.title}</p>
-                                                                    <p className="text-[10px] text-muted-foreground/70 font-medium">{t.employee?.user?.firstName ? `${t.employee.user.firstName} ${t.employee.user.lastName || ''}` : 'System'}</p>
+                                                                    <p className="text-xs font-medium text-foreground truncate max-w-[180px]">{t.title}</p>
+                                                                    <p className="text-[10px] text-muted-foreground">{t.employee?.user?.firstName ? `${t.employee.user.firstName} ${t.employee.user.lastName || ''}` : 'System'}</p>
                                                                 </div>
                                                             </div>
                                                         </td>
-                                                        <td className="px-6 py-4">
-                                                            <span className="text-[10px] font-bold bg-muted px-2.5 py-1 rounded-full text-muted-foreground uppercase tracking-tight whitespace-nowrap">
+                                                        <td className="px-3 py-2">
+                                                            <span className="text-[10px] font-medium bg-muted px-1.5 py-0.5 rounded text-muted-foreground whitespace-nowrap">
                                                                 {t.category}
                                                             </span>
                                                         </td>
-                                                        <td className="px-6 py-4 text-[11px] font-semibold text-muted-foreground whitespace-nowrap">
+                                                        <td className="px-3 py-2 text-[11px] text-muted-foreground whitespace-nowrap tabular-nums">
                                                             {isValid(t.date) ? format(t.date, 'MMM dd, yyyy') : '—'}
                                                         </td>
-                                                        <td className="px-6 py-4 text-center">
-                                                            <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-tight ${t.rawType === 'credit' ? 'bg-emerald-50 text-emerald-700' : t._type === 'payroll' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'
- }`}>
+                                                        <td className="px-3 py-2 text-center">
+                                                            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${t.rawType === 'credit' ? 'bg-emerald-50 text-emerald-700' : t._type === 'payroll' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'}`}>
                                                                 {t.rawType === 'credit' ? 'Credit' : t._type === 'payroll' ? 'Payroll' : 'Debit'}
                                                             </span>
                                                         </td>
-                                                        <td className="px-6 py-4 text-center">
-                                                            <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-tight ${t.status === 'approved' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
- }`}>
+                                                        <td className="px-3 py-2 text-center">
+                                                            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${t.status === 'approved' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>
                                                                 {t.status === 'approved' ? 'Done' : 'Pending'}
                                                             </span>
                                                         </td>
-                                                        <td className={`px-6 py-4 text-sm font-bold text-right whitespace-nowrap ${t.rawType === 'credit' ? 'text-emerald-600' : 'text-foreground'}`}>
+                                                        <td className={`px-3 py-2 text-xs font-semibold text-right whitespace-nowrap tabular-nums ${t.rawType === 'credit' ? 'text-emerald-600' : 'text-foreground'}`}>
                                                             {t.rawType === 'credit' ? '+' : '-'}{formatCurrency(t.amount)}
                                                         </td>
-                                                        <td className="px-6 py-4">
-                                                            <div className="flex items-center justify-center gap-1">
+                                                        <td className="px-3 py-2">
+                                                            <div className="flex items-center justify-center gap-0.5">
                                                                 <button
                                                                     onClick={() => handleViewExpense(t)}
-                                                                    className="p-1.5 text-muted-foreground/70 hover:text-primary hover:bg-primary/10 rounded-lg transition-all"
+                                                                    className="p-1 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded transition-colors"
                                                                     title="View details"
                                                                 >
-                                                                    <Icon name="Eye" size={15} />
+                                                                    <Icon name="Eye" size={13} />
                                                                 </button>
                                                                 {(t._type === 'expense' || t._type === 'payroll') && (
                                                                     <>
                                                                         <button
                                                                             onClick={() => t._type === 'payroll' ? handleEditPayroll(t) : handleEditExpense(t)}
-                                                                            className="p-1.5 text-muted-foreground/70 hover:text-foreground hover:bg-muted rounded-lg transition-all"
-                                                                            title={t._type === 'payroll' ? "Edit payroll" : "Edit expense"}
+                                                                            className="p-1 text-muted-foreground hover:text-foreground hover:bg-muted rounded transition-colors"
+                                                                            title={t._type === 'payroll' ? 'Edit payroll' : 'Edit expense'}
                                                                         >
-                                                                            <Edit2 size={15} />
+                                                                            <Edit2 size={13} />
                                                                         </button>
                                                                         <button
                                                                             onClick={() => t._type === 'payroll' ? handleDeletePayroll(t) : handleDeleteExpense(t)}
-                                                                            className="p-1.5 text-muted-foreground/70 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
-                                                                            title={t._type === 'payroll' ? "Delete payroll" : "Delete expense"}
+                                                                            className="p-1 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 rounded transition-colors"
+                                                                            title={t._type === 'payroll' ? 'Delete payroll' : 'Delete expense'}
                                                                         >
-                                                                            <Trash2 size={15} />
+                                                                            <Trash2 size={13} />
                                                                         </button>
                                                                     </>
                                                                 )}
@@ -1125,19 +1051,18 @@ const FinanceDashboardPage = () => {
                                 </table>
                             </div>
 
-                            {/* Pagination */}
                             {!isLoading && filteredTransactions.length > PAGE_SIZE && (
-                                <div className="px-6 py-4 border-t border-border flex items-center justify-between">
-                                    <p className="text-xs text-muted-foreground font-medium">
-                                        Page <span className="font-bold text-foreground">{currentPage}</span> of <span className="font-bold text-foreground">{totalPages}</span>
+                                <div className="px-3 py-2.5 border-t border-border flex items-center justify-between">
+                                    <p className="text-[11px] text-muted-foreground">
+                                        Page <span className="font-semibold text-foreground tabular-nums">{currentPage}</span> of <span className="font-semibold text-foreground tabular-nums">{totalPages}</span>
                                     </p>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-1">
                                         <button
                                             onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                                             disabled={currentPage === 1}
-                                            className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-muted-foreground border border-border rounded-lg hover:bg-muted/60 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                                            className="flex items-center gap-1 h-7 px-2 text-[11px] font-medium text-muted-foreground border border-border rounded-md hover:bg-muted/60 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                                         >
-                                            <ChevronLeft size={16} /> Prev
+                                            <ChevronLeft size={14} /> Prev
                                         </button>
                                         {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                                             const page = currentPage <= 3 ? i + 1 : currentPage + i - 2;
@@ -1146,7 +1071,7 @@ const FinanceDashboardPage = () => {
                                                 <button
                                                     key={page}
                                                     onClick={() => setCurrentPage(page)}
-                                                    className={`w-8 h-8 text-sm font-bold rounded-lg transition-all ${currentPage === page ? 'bg-primary text-white' : 'text-muted-foreground border border-border hover:bg-muted/60'}`}
+                                                    className={`w-7 h-7 text-[11px] font-semibold rounded-md transition-colors ${currentPage === page ? 'bg-primary text-white' : 'text-muted-foreground border border-border hover:bg-muted/60'}`}
                                                 >
                                                     {page}
                                                 </button>
@@ -1155,9 +1080,9 @@ const FinanceDashboardPage = () => {
                                         <button
                                             onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                                             disabled={currentPage === totalPages}
-                                            className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-muted-foreground border border-border rounded-lg hover:bg-muted/60 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                                            className="flex items-center gap-1 h-7 px-2 text-[11px] font-medium text-muted-foreground border border-border rounded-md hover:bg-muted/60 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                                         >
-                                            Next <ChevronRight size={16} />
+                                            Next <ChevronRight size={14} />
                                         </button>
                                     </div>
                                 </div>
@@ -1199,53 +1124,50 @@ const FinanceDashboardPage = () => {
     );
 };
 
-// Reusable compact transaction row for the Overview "Recent" table
 const TransactionRow = ({ t, formatCurrency, onView, onEdit, onDelete }) => (
-    <tr className="hover:bg-muted/60 transition-colors">
-        <td className="px-6 py-4">
-            <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg ${t.rawType === 'credit' ? 'bg-emerald-50 text-emerald-600' : t._type === 'payroll' ? 'bg-amber-50 text-amber-600' : 'bg-rose-50 text-rose-600'}`}>
-                    {t.rawType === 'credit' ? <ArrowDownRight size={15} /> : t._type === 'payroll' ? <Wallet size={15} /> : <CreditCard size={15} />}
+    <tr className="hover:bg-muted/30 transition-colors">
+        <td className="px-3 py-2">
+            <div className="flex items-center gap-2">
+                <div className={`p-1.5 rounded-md shrink-0 ${t.rawType === 'credit' ? 'bg-emerald-50 text-emerald-600' : t._type === 'payroll' ? 'bg-amber-50 text-amber-600' : 'bg-rose-50 text-rose-600'}`}>
+                    {t.rawType === 'credit' ? <ArrowDownRight size={13} /> : t._type === 'payroll' ? <Wallet size={13} /> : <CreditCard size={13} />}
                 </div>
-                <div>
-                    <p className="text-sm font-semibold text-foreground truncate max-w-[180px]">{t.title}</p>
-                    <p className="text-[10px] text-muted-foreground/70">{t.employee?.user?.firstName || 'System'}</p>
+                <div className="min-w-0">
+                    <p className="text-xs font-medium text-foreground truncate max-w-[160px]">{t.title}</p>
+                    <p className="text-[10px] text-muted-foreground">{t.employee?.user?.firstName || 'System'}</p>
                 </div>
             </div>
         </td>
-        <td className="px-6 py-4">
-            <span className="text-[10px] font-bold bg-muted px-2.5 py-1 rounded-full text-muted-foreground uppercase">{t.category}</span>
+        <td className="px-3 py-2">
+            <span className="text-[10px] font-medium bg-muted px-1.5 py-0.5 rounded text-muted-foreground">{t.category}</span>
         </td>
-        <td className="px-6 py-4 text-[11px] font-semibold text-muted-foreground">
+        <td className="px-3 py-2 text-[11px] text-muted-foreground tabular-nums whitespace-nowrap">
             {isValid(t.date) ? format(t.date, 'MMM dd, yyyy') : '—'}
         </td>
-        <td className="px-6 py-4 text-center">
-            <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-tight ${t.rawType === 'credit' ? 'bg-emerald-50 text-emerald-700' : t._type === 'payroll' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'
- }`}>
+        <td className="px-3 py-2 text-center">
+            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${t.rawType === 'credit' ? 'bg-emerald-50 text-emerald-700' : t._type === 'payroll' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'}`}>
                 {t.rawType === 'credit' ? 'Credit' : t._type === 'payroll' ? 'Payroll' : 'Debit'}
             </span>
         </td>
-        <td className="px-6 py-4 text-center">
-            <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-tight ${t.status === 'approved' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
- }`}>
+        <td className="px-3 py-2 text-center">
+            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${t.status === 'approved' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>
                 {t.status === 'approved' ? 'Done' : 'Pending'}
             </span>
         </td>
-        <td className={`px-6 py-4 text-sm font-bold ${t.rawType === 'credit' ? 'text-emerald-600' : 'text-foreground'}`}>
+        <td className={`px-3 py-2 text-xs font-semibold tabular-nums ${t.rawType === 'credit' ? 'text-emerald-600' : 'text-foreground'}`}>
             {t.rawType === 'credit' ? '+' : '-'}{formatCurrency(t.amount)}
         </td>
-        <td className="px-6 py-4">
-            <div className="flex items-center justify-center gap-1">
-                <button onClick={onView} className="p-1.5 text-muted-foreground/70 hover:text-primary hover:bg-primary/10 rounded-lg transition-all" title="View">
-                    <Icon name="Eye" size={14} />
+        <td className="px-3 py-2">
+            <div className="flex items-center justify-center gap-0.5">
+                <button onClick={onView} className="p-1 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded transition-colors" title="View">
+                    <Icon name="Eye" size={13} />
                 </button>
                 {(t._type === 'expense' || t._type === 'payroll') && (
                     <>
-                        <button onClick={onEdit} className="p-1.5 text-muted-foreground/70 hover:text-foreground hover:bg-muted rounded-lg transition-all" title="Edit">
-                            <Edit2 size={14} />
+                        <button onClick={onEdit} className="p-1 text-muted-foreground hover:text-foreground hover:bg-muted rounded transition-colors" title="Edit">
+                            <Edit2 size={13} />
                         </button>
-                        <button onClick={onDelete} className="p-1.5 text-muted-foreground/70 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all" title="Delete">
-                            <Trash2 size={14} />
+                        <button onClick={onDelete} className="p-1 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 rounded transition-colors" title="Delete">
+                            <Trash2 size={13} />
                         </button>
                     </>
                 )}

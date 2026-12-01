@@ -34,7 +34,7 @@ const TaskKanban = ({ tasks, onTaskClick, onMove, onCreateInColumn }) => {
   };
 
   return (
-    <div className="flex gap-4 overflow-x-auto pb-4 -mx-1 px-1">
+    <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">
       {STATUS_COLUMNS.map((col) => {
         const meta = statusMeta(col.key);
         const columnTasks = byStatus(col.key);
@@ -49,14 +49,14 @@ const TaskKanban = ({ tasks, onTaskClick, onMove, onCreateInColumn }) => {
             }}
             onDragLeave={() => setOverCol((c) => (c === col.key ? null : c))}
             onDrop={(e) => handleDrop(e, col.key)}
-            className={`flex-shrink-0 w-[300px] rounded-xl border transition-colors ${
+            className={`flex-shrink-0 w-[272px] rounded-lg border transition-colors ${
               isOver ? 'border-primary bg-primary/[0.03]' : 'border-transparent bg-muted/40'
             }`}
           >
-            <div className="flex items-center justify-between px-3 py-3">
+            <div className="flex items-center justify-between px-2.5 py-2">
               <div className="flex items-center gap-2">
                 <span className={`w-2 h-2 rounded-full ${meta.dot}`} />
-                <span className="text-sm font-semibold text-foreground">{col.label}</span>
+                <span className="text-xs font-semibold text-foreground">{col.label}</span>
                 <span className="text-xs text-muted-foreground bg-card border border-border rounded-full px-1.5">
                   {columnTasks.length}
                 </span>
@@ -70,7 +70,7 @@ const TaskKanban = ({ tasks, onTaskClick, onMove, onCreateInColumn }) => {
               </button>
             </div>
 
-            <div className="px-2 pb-2 space-y-2 min-h-[120px] max-h-[calc(100vh-320px)] overflow-y-auto">
+            <div className="px-1.5 pb-1.5 space-y-1.5 min-h-[96px] max-h-[calc(100vh-260px)] overflow-y-auto">
               {columnTasks.length === 0 ? (
                 <button
                   onClick={() => onCreateInColumn(col.key)}

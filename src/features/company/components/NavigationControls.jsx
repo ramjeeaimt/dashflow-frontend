@@ -24,6 +24,7 @@ const NavigationControls = ({
           {showBack && (
             <Button
               variant="ghost"
+              size="sm"
               onClick={onPrevious}
               disabled={isLoading}
               iconName="ChevronLeft"
@@ -36,7 +37,7 @@ const NavigationControls = ({
 
         <div className="flex items-center gap-2">
           {canSkip && (
-            <Button variant="ghost" onClick={onSkip} disabled={isLoading}>
+            <Button variant="ghost" size="sm" onClick={onSkip} disabled={isLoading}>
               Skip
             </Button>
           )}
@@ -44,6 +45,7 @@ const NavigationControls = ({
           {isLastStep ? (
             <Button
               variant="default"
+              size="sm"
               onClick={onComplete}
               disabled={!canProceed || isLoading}
               loading={isLoading}
@@ -55,6 +57,7 @@ const NavigationControls = ({
           ) : (
             <Button
               variant="default"
+              size="sm"
               onClick={onNext}
               disabled={!canProceed || isLoading}
               loading={isLoading}

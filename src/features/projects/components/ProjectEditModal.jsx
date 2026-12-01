@@ -110,8 +110,8 @@ const ProjectEditModal = ({ projectId, onClose, onSaveSuccess }) => {
     if (!projectId) return null;
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-sidebar/60 backdrop-blur-sm">
-            <div className="bg-card dark:bg-sidebar w-full max-w-3xl max-h-[90vh] overflow-hidden border border-white/20 flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-sidebar/60 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="bg-card dark:bg-sidebar w-full max-w-3xl max-h-[90vh] overflow-hidden rounded-lg border border-border flex flex-col animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-300">
                 {/* Header */}
                 <div className="px-8 py-6 border-b border-border dark:border-slate-800 flex justify-between items-center">
                     <div>

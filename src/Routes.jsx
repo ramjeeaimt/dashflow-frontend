@@ -28,10 +28,12 @@ import Profile from "./features/profile/pages/ProfilePage";
 import LandingPage from './features/landing/pages/LandingPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import CompanyProfile from './features/company/pages/CompanyProfilePage';
+import SubscriptionPage from './features/subscription/pages/SubscriptionPage';
 import RolesManagement from './features/settings/pages/RolesManagementPage';
 import UserPermissionsPage from './features/settings/pages/UserPermissionsPage';
 import PayrollPage from './features/payroll/pages/PayrollPage';
 import PayrollDetailsPage from './features/payroll/pages/PayrollDetailsPage';
+import PayrollAttendancePage from './features/payroll/pages/PayrollAttendancePage';
 import AddProject from "./features/projects/pages/AddProjectPage";
 import Project from "./features/projects/pages/ProjectListPage";
 import ProjectDetails from "./features/projects/pages/ProjectDetailsPage";
@@ -200,6 +202,11 @@ const Routes = () => {
               <CompanyProfile />
             </ProtectedRoute>
           } />
+          <Route path="/subscription" element={
+            <ProtectedRoute>
+              <SubscriptionPage />
+            </ProtectedRoute>
+          } />
 
 
           <Route path="/payroll" element={
@@ -210,6 +217,11 @@ const Routes = () => {
           <Route path="/payroll/:id" element={
             <ProtectedRoute>
               <PayrollDetailsPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/payroll/:id/attendance" element={
+            <ProtectedRoute>
+              <PayrollAttendancePage />
             </ProtectedRoute>
           } />
           <Route path="/settings/roles" element={

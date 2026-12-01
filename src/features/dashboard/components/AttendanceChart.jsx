@@ -16,7 +16,7 @@ const AttendanceChart = ({ data, loading }) => {
 
   if (loading) {
     return (
-      <div className="h-[320px] space-y-3">
+      <div className="h-[240px] space-y-2">
         <div className="skeleton-shimmer h-4 w-32 rounded-md"></div>
         <div className="skeleton-shimmer h-3 w-48 rounded-md"></div>
         <div className="skeleton-shimmer h-56 w-full rounded-xl"></div>
@@ -28,7 +28,7 @@ const AttendanceChart = ({ data, loading }) => {
 
   return (
     <div className="bg-card h-full flex flex-col">
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between mb-3">
         <div className="space-y-1">
           <h3 className="text-base font-semibold text-foreground tracking-tight">Attendance</h3>
           <p className="text-xs text-muted-foreground">Who was present across the week</p>
@@ -36,7 +36,7 @@ const AttendanceChart = ({ data, loading }) => {
         <div className="flex items-center p-1 bg-muted/60 rounded-lg border border-border">
           <button
             onClick={() => setTimeRange('week')}
-            className={`px-4 py-1.5 text-xs font-bold transition-all duration-200 rounded-lg ${
+            className={`px-2.5 py-1 text-[11px] font-medium transition-colors rounded-md ${
  timeRange === 'week' 
  ? 'bg-card text-primary shadow-sm' 
  : 'text-muted-foreground/70 hover:text-muted-foreground'
@@ -46,7 +46,7 @@ const AttendanceChart = ({ data, loading }) => {
           </button>
           <button
             onClick={() => setTimeRange('month')}
-            className={`px-4 py-1.5 text-xs font-bold transition-all duration-200 rounded-lg ${
+            className={`px-2.5 py-1 text-[11px] font-medium transition-colors rounded-md ${
  timeRange === 'month' 
  ? 'bg-card text-primary shadow-sm' 
  : 'text-muted-foreground/70 hover:text-muted-foreground'
@@ -57,7 +57,7 @@ const AttendanceChart = ({ data, loading }) => {
         </div>
       </div>
 
-      <div className="flex-1 min-h-[300px]">
+      <div className="flex-1 min-h-[200px]">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
             <defs>

@@ -6,19 +6,19 @@ import Icon from '../../../components/AppIcon';
 import { FormSkeleton } from '../../../components/ui/Skeleton';
 
 const FieldGroup = ({ label, hint, children }) => (
-  <div className="py-5 border-b border-border last:border-0">
-    <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-      <div className="sm:w-64 flex-shrink-0">
-        <p className="text-sm font-semibold text-foreground">{label}</p>
-        {hint && <p className="text-xs text-muted-foreground/70 mt-0.5 leading-relaxed">{hint}</p>}
+  <div className="py-2 border-b border-border last:border-0">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+      <div className="sm:w-48 flex-shrink-0">
+        <p className="text-xs font-semibold text-foreground">{label}</p>
+        {hint && <p className="text-[11px] text-muted-foreground/70 mt-0.5 leading-snug">{hint}</p>}
       </div>
-      <div className="flex-1">{children}</div>
+      <div className="flex-1 min-w-0">{children}</div>
     </div>
   </div>
 );
 
 const NumberInput = ({ value, onChange, min = 0, max, unit, disabled }) => (
-  <div className="flex items-center gap-2 w-full max-w-xs">
+  <div className="flex items-center gap-1.5 w-full">
     <input
       type="number"
       min={min}
@@ -26,21 +26,21 @@ const NumberInput = ({ value, onChange, min = 0, max, unit, disabled }) => (
       value={value ?? ''}
       onChange={(e) => onChange(Number(e.target.value))}
       disabled={disabled}
-      className="w-24 px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring disabled:bg-muted/60 disabled:text-muted-foreground/70"
+      className="w-16 px-2 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring disabled:bg-muted/60 disabled:text-muted-foreground/70"
     />
-    {unit && <span className="text-sm text-muted-foreground">{unit}</span>}
+    {unit && <span className="text-[11px] text-muted-foreground">{unit}</span>}
   </div>
 );
 
 const Toggle = ({ checked, onChange, label }) => (
-  <label className="flex items-center gap-3 cursor-pointer">
+  <label className="flex items-center gap-2 cursor-pointer">
     <div
       onClick={() => onChange(!checked)}
-      className={`relative w-11 h-6 rounded-full transition-colors ${checked ? 'bg-primary' : 'bg-border'}`}
+      className={`relative w-8 h-4 rounded-full transition-colors shrink-0 ${checked ? 'bg-primary' : 'bg-border'}`}
     >
-      <span className={`absolute top-1 left-1 w-4 h-4 bg-card rounded-full shadow transition-transform ${checked ? 'translate-x-5' : ''}`} />
+      <span className={`absolute top-0.5 left-0.5 w-3 h-3 bg-card rounded-full shadow transition-transform ${checked ? 'translate-x-4' : ''}`} />
     </div>
-    <span className="text-sm font-medium text-foreground">{label}</span>
+    {label ? <span className="text-[11px] font-medium text-foreground">{label}</span> : null}
   </label>
 );
 
@@ -240,25 +240,20 @@ const AttendancePolicySettings = () => {
   if (loading) return <FormSkeleton />;
 
   return (
-    <div className="max-w-3xl mx-auto">
-      {/* Page title */}
-      <div className="mb-8">
-        <h3 className="text-lg font-semibold text-foreground">Attendance Policy</h3>
-        <p className="text-sm text-muted-foreground mt-1">Configure rules for late marking, check-in windows, and half-day handling. These settings affect payroll calculations.</p>
-      </div>
+    <div>
 
       {/* Late Marking */}
-      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-border flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center">
+      <div className="bg-card border border-border rounded-lg overflow-hidden mb-2.5">
+        <div className="px-3 py-2 border-b border-border flex items-center gap-2">
+          <div className="w-6 h-6 rounded-md bg-amber-50 flex items-center justify-center">
             <Icon name="Clock" size={16} className="text-amber-600" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-foreground">Late Marking</p>
-            <p className="text-xs text-muted-foreground/70">When is an employee considered late?</p>
+            <p className="text-xs font-semibold text-foreground">Late Marking</p>
+            <p className="text-[11px] text-muted-foreground/70">When is an employee considered late?</p>
           </div>
         </div>
-        <div className="px-6">
+        <div className="px-3">
           <FieldGroup
             label="Grace Period"
             hint="Minutes after the shift start time before an employee is marked as late. Set to 0 for no grace period."
@@ -308,12 +303,12 @@ const AttendancePolicySettings = () => {
                     value={newEmailInput}
                     onChange={(e) => setNewEmailInput(e.target.value)}
                     placeholder="Enter email to add..."
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring placeholder-slate-400 text-foreground"
+                    className="w-full pl-9 pr-3 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring placeholder-slate-400 text-foreground"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-sidebar text-white text-sm font-semibold rounded-lg hover:bg-sidebar transition-all shadow-sm flex items-center gap-1.5 whitespace-nowrap"
+                  className="px-2.5 py-1 bg-sidebar text-white text-xs font-semibold rounded-md hover:bg-sidebar transition-all flex items-center gap-1 whitespace-nowrap"
                 >
                   <Icon name="Plus" size={14} />
                   <span>Add</span>
@@ -351,29 +346,29 @@ const AttendancePolicySettings = () => {
       </div>
 
       {/* Work Schedule */}
-      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
+      <div className="bg-card border border-border rounded-lg overflow-hidden mb-2.5">
+        <div className="px-3 py-2 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+            <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center">
               <Icon name="Calendar" size={16} className="text-primary" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-foreground">Work Schedule</p>
-              <p className="text-xs text-muted-foreground/70">Define the standard operating days for your company</p>
+              <p className="text-xs font-semibold text-foreground">Work Schedule</p>
+              <p className="text-[11px] text-muted-foreground/70">Define the standard operating days for your company</p>
             </div>
           </div>
           {!isEditingSchedule && (
             <button
               type="button"
               onClick={() => setIsEditingSchedule(true)}
-              className="text-sm font-medium flex items-center gap-1.5 text-primary hover:text-primary transition-colors"
+              className="text-xs font-medium flex items-center gap-1 text-primary hover:text-primary transition-colors"
             >
               <Icon name="Edit2" size={16} />
               Edit Schedule
             </button>
           )}
         </div>
-        <div className="px-6">
+        <div className="px-3">
           <FieldGroup
             label="Working Days"
             hint="Select the days your company operates. This affects attendance tracking and payroll calculations."
@@ -403,7 +398,7 @@ const AttendancePolicySettings = () => {
                         set('workingDays', [...currentDays, day.id]);
                       }
                     }}
-                    className={`px-4 py-2 text-sm font-medium rounded-lg border transition-all ${
+                    className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-all ${
  isSelected
  ? 'bg-primary/10 border-border text-primary shadow-sm'
  : 'bg-card border-border text-muted-foreground hover:border-border hover:bg-muted/60'
@@ -427,7 +422,7 @@ const AttendancePolicySettings = () => {
                     setIsEditingSchedule(false);
                   }}
                   disabled={saving}
-                  className="px-5 py-2 bg-sidebar text-white text-sm font-semibold rounded-lg hover:bg-sidebar transition-all shadow-sm flex items-center gap-2 disabled:opacity-60"
+                  className="px-2.5 py-1 bg-sidebar text-white text-xs font-semibold rounded-md hover:bg-sidebar transition-all flex items-center gap-1.5 disabled:opacity-60"
                 >
                   {saving ? 'Saving...' : 'Update Schedule'}
                 </button>
@@ -435,7 +430,7 @@ const AttendancePolicySettings = () => {
                   type="button"
                   onClick={() => setIsEditingSchedule(false)}
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+                  className="px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground"
                 >
                   Cancel
                 </button>
@@ -446,15 +441,15 @@ const AttendancePolicySettings = () => {
       </div>
 
       {/* Saturday & Weekend Policy */}
-      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
+      <div className="bg-card border border-border rounded-lg overflow-hidden mb-2.5">
+        <div className="px-3 py-2 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center">
+            <div className="w-6 h-6 rounded-md bg-indigo-50 flex items-center justify-center">
               <Icon name="CalendarCheck" size={16} className="text-indigo-600" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-foreground">Saturday Office Policy</p>
-              <p className="text-xs text-muted-foreground/70">Configure recurring Saturday working schedules and office half-days</p>
+              <p className="text-xs font-semibold text-foreground">Saturday Office Policy</p>
+              <p className="text-[11px] text-muted-foreground/70">Configure recurring Saturday working schedules and office half-days</p>
             </div>
           </div>
           <span className="px-2.5 py-1 text-[11px] font-bold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
@@ -465,7 +460,7 @@ const AttendancePolicySettings = () => {
               : 'Custom Saturday Rule'}
           </span>
         </div>
-        <div className="p-6 space-y-3">
+        <div className="p-2.5 space-y-1.5">
           {[
             {
               id: 'second_fourth_saturday_half_day',
@@ -509,7 +504,7 @@ const AttendancePolicySettings = () => {
               <div
                 key={rule.id}
                 onClick={() => set('saturdayRule', rule.id)}
-                className={`p-4 rounded-xl border cursor-pointer transition-all flex items-start gap-3.5 ${
+                className={`px-2.5 py-2 rounded-md border cursor-pointer transition-all flex items-start gap-2 ${
                   isSelected
                     ? 'border-primary bg-primary/[0.03] shadow-sm ring-1 ring-primary/30'
                     : 'border-border bg-card hover:bg-muted/40 hover:border-border'
@@ -524,7 +519,7 @@ const AttendancePolicySettings = () => {
                 />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-foreground">{rule.label}</span>
+                    <span className="text-xs font-semibold text-foreground">{rule.label}</span>
                     {rule.badge && (
                       <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
                         {rule.badge}
@@ -540,15 +535,15 @@ const AttendancePolicySettings = () => {
       </div>
 
       {/* Company Holidays & Festivals Manager */}
-      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
+      <div className="bg-card border border-border rounded-lg overflow-hidden mb-2.5">
+        <div className="px-3 py-2 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center">
+            <div className="w-6 h-6 rounded-md bg-amber-50 flex items-center justify-center">
               <Icon name="Sparkles" size={16} className="text-amber-600" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-foreground">Company Holidays & Festivals</p>
-              <p className="text-xs text-muted-foreground/70">Declare paid national holidays, festivals, and company off-days for accurate payslips</p>
+              <p className="text-xs font-semibold text-foreground">Company Holidays & Festivals</p>
+              <p className="text-[11px] text-muted-foreground/70">Declare paid national holidays, festivals, and company off-days for accurate payslips</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -571,11 +566,11 @@ const AttendancePolicySettings = () => {
           </div>
         </div>
 
-        <div className="p-6">
+        <div className="p-2.5">
           {(!form.holidays || form.holidays.length === 0) ? (
-            <div className="text-center py-8 border border-dashed border-border rounded-xl bg-muted/30">
+            <div className="text-center py-4 border border-dashed border-border rounded-md bg-muted/30">
               <Icon name="Calendar" size={32} className="mx-auto mb-2 text-muted-foreground/40" />
-              <p className="text-sm font-semibold text-foreground">No declared holidays yet</p>
+              <p className="text-xs font-semibold text-foreground">No declared holidays yet</p>
               <p className="text-xs text-muted-foreground max-w-sm mx-auto mt-1">
                 Add festivals like Diwali, Eid, Christmas, or national holidays so employees receive paid holiday credit in payroll.
               </p>
@@ -593,7 +588,7 @@ const AttendancePolicySettings = () => {
                 <span>{form.holidays.length} Declared Holiday{form.holidays.length > 1 ? 's' : ''}</span>
                 <span className="text-[11px] text-muted-foreground/70">Recognized as paid time-off in payroll</span>
               </div>
-              <div className="divide-y divide-border/60 border border-border rounded-xl overflow-hidden bg-card">
+              <div className="divide-y divide-border/60 border border-border rounded-md overflow-hidden bg-card">
                 {form.holidays.map((h, idx) => {
                   const holidayDate = new Date(h.date);
                   const isValidDate = !isNaN(holidayDate.getTime());
@@ -602,19 +597,19 @@ const AttendancePolicySettings = () => {
                     : h.date;
 
                   return (
-                    <div key={h.id || idx} className="p-3.5 flex items-center justify-between hover:bg-muted/30 transition-colors">
-                      <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-lg bg-amber-500/10 border border-amber-500/20 flex flex-col items-center justify-center text-amber-700">
+                    <div key={h.id || idx} className="px-2.5 py-1.5 flex items-center justify-between hover:bg-muted/30 transition-colors">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-md bg-amber-500/10 border border-amber-500/20 flex flex-col items-center justify-center text-amber-700">
                           <span className="text-[10px] font-bold uppercase leading-none">
                             {isValidDate ? holidayDate.toLocaleDateString('en-GB', { month: 'short' }) : 'DATE'}
                           </span>
-                          <span className="text-base font-extrabold leading-none mt-0.5">
+                          <span className="text-xs font-bold leading-none mt-0.5">
                             {isValidDate ? holidayDate.getDate() : '--'}
                           </span>
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-foreground">{h.name}</span>
+                            <span className="text-xs font-semibold text-foreground">{h.name}</span>
                             <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
                               h.type === 'half'
                                 ? 'bg-indigo-50 text-indigo-700 border border-indigo-100'
@@ -631,7 +626,7 @@ const AttendancePolicySettings = () => {
                       <button
                         type="button"
                         onClick={() => handleDeleteHoliday(h.id || h.date)}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground/60 hover:text-rose-600 hover:bg-rose-50 transition-all"
+                        className="w-6 h-6 rounded-md flex items-center justify-center text-muted-foreground/60 hover:text-rose-600 hover:bg-rose-50 transition-all"
                         title="Delete holiday"
                       >
                         <Icon name="Trash2" size={15} />
@@ -646,17 +641,17 @@ const AttendancePolicySettings = () => {
       </div>
 
       {/* Check-in Window */}
-      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-border flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+      <div className="bg-card border border-border rounded-lg overflow-hidden mb-2.5">
+        <div className="px-3 py-2 border-b border-border flex items-center gap-2">
+          <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center">
             <Icon name="LogIn" size={16} className="text-primary" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-foreground">Check-in Window</p>
-            <p className="text-xs text-muted-foreground/70">Control when employees are allowed to check in</p>
+            <p className="text-xs font-semibold text-foreground">Check-in Window</p>
+            <p className="text-[11px] text-muted-foreground/70">Control when employees are allowed to check in</p>
           </div>
         </div>
-        <div className="px-6">
+        <div className="px-3">
           <FieldGroup
             label="Earliest Check-in"
             hint="How many minutes before the shift start time employees are allowed to check in."
@@ -685,17 +680,17 @@ const AttendancePolicySettings = () => {
       </div>
 
       {/* Half-Day Policy */}
-      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-border flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+      <div className="bg-card border border-border rounded-lg overflow-hidden mb-2.5">
+        <div className="px-3 py-2 border-b border-border flex items-center gap-2">
+          <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center">
             <Icon name="SunHalf" size={16} className="text-primary" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-foreground">Half-Day Policy</p>
-            <p className="text-xs text-muted-foreground/70">Defines what counts as a half-day and its payroll impact</p>
+            <p className="text-xs font-semibold text-foreground">Half-Day Policy</p>
+            <p className="text-[11px] text-muted-foreground/70">Defines what counts as a half-day and its payroll impact</p>
           </div>
         </div>
-        <div className="px-6">
+        <div className="px-3">
           <FieldGroup
             label="Half-Day Minimum Hours"
             hint="Employees who work at least this many hours are eligible to be marked as a half-day (instead of absent)."
@@ -724,17 +719,17 @@ const AttendancePolicySettings = () => {
       </div>
 
       {/* Leave Policy */}
-      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-border flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
+      <div className="bg-card border border-border rounded-lg overflow-hidden mb-2.5">
+        <div className="px-3 py-2 border-b border-border flex items-center gap-2">
+          <div className="w-6 h-6 rounded-md bg-emerald-50 flex items-center justify-center">
             <Icon name="Calendar" size={16} className="text-emerald-600" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-foreground">Leave Policy</p>
-            <p className="text-xs text-muted-foreground/70">Configure leave allowances</p>
+            <p className="text-xs font-semibold text-foreground">Leave Policy</p>
+            <p className="text-[11px] text-muted-foreground/70">Configure leave allowances</p>
           </div>
         </div>
-        <div className="px-6">
+        <div className="px-3">
           <FieldGroup
             label="Casual Leaves per Year"
             hint="The total number of paid casual leaves an employee receives per year."
@@ -751,8 +746,8 @@ const AttendancePolicySettings = () => {
       </div>
 
       {/* Preview Box */}
-      <div className="bg-muted/60 border border-border rounded-xl p-5 mb-8 text-xs text-muted-foreground space-y-1.5">
-        <p className="font-semibold text-foreground mb-2 text-sm">Policy Preview</p>
+      <div className="bg-muted/60 border border-border rounded-md p-2.5 mb-3 text-[11px] text-muted-foreground space-y-0.5">
+        <p className="font-semibold text-foreground mb-1 text-xs">Policy Preview</p>
         <p>• Company operates on <strong>{form.workingDays?.length || 0} days</strong> a week.</p>
         <p>• Saturday policy: <strong>
           {form.saturdayRule === 'second_fourth_saturday_half_day' && 'Alternate Saturdays (2nd & 4th) Half Day'}
@@ -777,7 +772,7 @@ const AttendancePolicySettings = () => {
       {/* Save */}
       <div className="flex items-center justify-end gap-3">
         {saved && (
-          <span className="flex items-center gap-1.5 text-sm text-emerald-600 font-medium">
+          <span className="flex items-center gap-1.5 text-xs text-emerald-600 font-medium">
             <Icon name="CheckCircle" size={16} />
             Saved successfully
           </span>
@@ -785,7 +780,7 @@ const AttendancePolicySettings = () => {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex items-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary/90 text-white text-sm font-semibold rounded-xl shadow-sm transition-all disabled:opacity-60"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary/90 text-white text-xs font-semibold rounded-md transition-all disabled:opacity-60"
         >
           <Icon name="Save" size={16} />
           {saving ? 'Saving…' : 'Save Policy'}
@@ -796,9 +791,9 @@ const AttendancePolicySettings = () => {
       {showHolidayModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
           <div className="bg-card border border-border rounded-2xl shadow-2xl max-w-md w-full overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-            <div className="px-6 py-4 border-b border-border flex items-center justify-between">
+            <div className="px-3 py-2 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600">
+                <div className="w-6 h-6 rounded-md bg-amber-50 flex items-center justify-center text-amber-600">
                   <Icon name="Sparkles" size={16} />
                 </div>
                 <div>
@@ -815,7 +810,7 @@ const AttendancePolicySettings = () => {
               </button>
             </div>
 
-            <form onSubmit={handleAddHoliday} className="p-6 space-y-4">
+            <form onSubmit={handleAddHoliday} className="p-3 space-y-2.5">
               <div>
                 <label className="block text-xs font-semibold text-foreground mb-1.5">Holiday / Festival Name</label>
                 <input
@@ -824,7 +819,7 @@ const AttendancePolicySettings = () => {
                   placeholder="e.g. Diwali, Eid al-Fitr, Independence Day"
                   value={holidayInput.name}
                   onChange={(e) => setHolidayInput({ ...holidayInput, name: e.target.value })}
-                  className="w-full px-3.5 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring placeholder-slate-400 bg-background text-foreground"
+                  className="w-full px-3.5 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring placeholder-slate-400 bg-background text-foreground"
                 />
               </div>
 
@@ -835,7 +830,7 @@ const AttendancePolicySettings = () => {
                   required
                   value={holidayInput.date}
                   onChange={(e) => setHolidayInput({ ...holidayInput, date: e.target.value })}
-                  className="w-full px-3.5 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring bg-background text-foreground"
+                  className="w-full px-3.5 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring bg-background text-foreground"
                 />
               </div>
 
@@ -876,7 +871,7 @@ const AttendancePolicySettings = () => {
                   placeholder="e.g. Office closed for festival celebration"
                   value={holidayInput.description}
                   onChange={(e) => setHolidayInput({ ...holidayInput, description: e.target.value })}
-                  className="w-full px-3.5 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring placeholder-slate-400 bg-background text-foreground"
+                  className="w-full px-3.5 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring placeholder-slate-400 bg-background text-foreground"
                 />
               </div>
 

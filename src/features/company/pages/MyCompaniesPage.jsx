@@ -58,10 +58,7 @@ const MyCompaniesPage = () => {
             <main className={`transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-60"} pt-16 pb-8`}>
                 <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-                        <div>
-                            <h1 className="text-2xl font-bold text-foreground">My Workspaces</h1>
-                            <p className="text-muted-foreground mt-1">Manage and switch between your registered companies.</p>
-                        </div>
+                        <p className="text-muted-foreground">Manage and switch between your registered companies.</p>
                         <button 
                             onClick={() => navigate('/company-registration')}
                             className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white text-sm font-semibold rounded-lg shadow-sm hover:bg-primary/90 transition-all"

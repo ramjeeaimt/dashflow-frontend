@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import {
     Check, X, Clock, AlertCircle, ChevronDown, ChevronUp,
     Info, Search, Filter, Download, UserCheck, CalendarDays,
-    MoreVertical, MessageSquare, ShieldAlert, Trash2
+    MoreVertical, MessageSquare, Trash2
 } from "lucide-react";
 import financeService from "services/finance.service";
 import { employeeService } from "services/employee.service";
@@ -169,74 +169,68 @@ const AdminLeaveManagement = () => {
                 onMobileClose={() => setIsMobileSidebarOpen(false)}
             />
 
-            <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-16 pb-8`}>
-                <div className="p-4 md:p-8 max-w-[1600px] mx-auto space-y-8">
+            <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-14 pb-6`}>
+                <div className="p-3 sm:p-4 md:p-5 max-w-[1600px] mx-auto space-y-3">
 
-                    {/* Stats Header */}
-                    <div className="flex flex-col xl:flex-row justify-between items-start xl:items-end gap-6 pb-4">
-                        <div className="flex flex-col md:flex-row justify-between items-start md:items-center w-full">
-                            <div>
-                                <div className="flex items-center gap-2 mb-2 text-primary font-semibold text-[10px] uppercase tracking-wide">
-                                    <ShieldAlert size={14} /> Admin Control Panel
-                                </div>
-                                <h1 className="text-3xl font-semibold text-foreground tracking-tight">Leave & Attendance</h1>
-                                <p className="text-sm text-muted-foreground font-medium mt-1">Manage employee leave requests and approvals.</p>
-                            </div>
+                    {/* Stats & Header Bar */}
+                    <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
+                        <p className="text-xs text-muted-foreground">Approvals, records, and penalties.</p>
+
+                        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                            <StatBox label="Pending" value={stats.pending} color="amber" icon={<Clock size={14} />} />
+                            <StatBox label="Approved" value={stats.approved} color="emerald" icon={<UserCheck size={14} />} />
+                            <StatBox label="Out Today" value={stats.onLeaveToday} color="rose" icon={<CalendarDays size={14} />} />
+                            
                             <button
                                 onClick={() => setIsAddLeaveModalOpen(true)}
-                                className="mt-4 md:mt-0 flex items-center gap-2 bg-primary hover:bg-primary/95 text-white font-bold px-4 py-2.5 rounded-xl shadow-sm text-xs transition-all duration-200"
+                                className="ml-auto lg:ml-1 inline-flex items-center gap-1.5 h-8 bg-primary hover:bg-primary/95 text-white font-medium px-3 rounded-md text-xs transition-colors shrink-0"
                             >
-                                <CalendarDays size={16} /> Add Leave Record
+                                <CalendarDays size={14} /> Add Leave Record
                             </button>
-                        </div>
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 w-full xl:w-auto">
-                            <StatBox label="Pending Review" value={stats.pending} color="amber" icon={<Clock size={16} />} />
-                            <StatBox label="Active Approved" value={stats.approved} color="emerald" icon={<UserCheck size={16} />} />
-                            <StatBox label="Out Today" value={stats.onLeaveToday} color="rose" icon={<CalendarDays size={16} />} />
                         </div>
                     </div>
 
-                    {/* Filter Toolbar */}
-                    <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-card p-4 rounded-lg border border-border shadow-sm">
-                        <div className="flex bg-muted/60 p-1 rounded-xl border border-border">
+                    {/* Compact Filter Toolbar */}
+                    <div className="flex flex-col sm:flex-row gap-2.5 items-center justify-between bg-card px-3 py-2 rounded-lg border border-border shadow-xs">
+                        <div className="flex bg-muted/60 p-0.5 rounded-lg border border-border/60">
                             {["ALL", "PENDING", "APPROVED", "REJECTED"].map((s) => (
                                 <button
                                     key={s}
                                     onClick={() => setFilterStatus(s)}
-                                    className={`px-6 py-2 rounded-lg text-[10px] font-semibold tracking-wide transition-all ${filterStatus === s
- ? "bg-card text-primary shadow-md border border-border"
- : "text-muted-foreground/70 hover:text-muted-foreground"
- }`}
+                                    className={`px-3 py-1 rounded-md text-[11px] font-semibold tracking-wide transition-all ${filterStatus === s
+                                        ? "bg-card text-primary shadow-xs border border-border/80"
+                                        : "text-muted-foreground hover:text-foreground"
+                                    }`}
                                 >
                                     {s}
                                 </button>
                             ))}
                         </div>
-                        <div className="relative w-full md:w-80">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/70" size={16} />
+                        <div className="relative w-full sm:w-72">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/70" size={14} />
                             <input
                                 type="text"
-                                placeholder="Search employees..."
-                                className="w-full pl-12 pr-4 py-3 bg-muted/60 border border-border rounded-xl text-sm font-medium focus:bg-card focus:border-primary outline-none transition-all"
+                                placeholder="Search employee or ID..."
+                                className="w-full h-8 pl-9 pr-3 bg-muted/50 border border-border/80 rounded-md text-xs font-medium focus:bg-card focus:border-primary outline-none transition-all placeholder:text-muted-foreground/60"
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
                         </div>
                     </div>
 
-                    {/* Decision Table */}
-                    <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm">
+                    {/* Compact Decision Table */}
+                    <div className="bg-card border border-border rounded-lg overflow-hidden shadow-xs">
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse">
-                                <thead className="bg-muted/50 border-b border-border">
-                                    <tr className="text-muted-foreground/70 text-[10px] uppercase font-semibold tracking-wide">
-                                        <th className="px-8 py-5">Employee Info</th>
-                                        <th className="px-8 py-5">Category</th>
-                                        <th className="px-8 py-5">Schedule</th>
-                                        <th className="px-8 py-5">Verification</th>
-                                        <th className="px-8 py-5 text-right">Actions</th>
+                                <thead className="bg-muted/40 border-b border-border/80">
+                                    <tr className="text-muted-foreground text-[10px] uppercase font-semibold tracking-wider">
+                                        <th className="px-4 py-2.5 font-semibold">Employee</th>
+                                        <th className="px-3 py-2.5 font-semibold">Category</th>
+                                        <th className="px-4 py-2.5 font-semibold">Schedule</th>
+                                        <th className="px-4 py-2.5 font-semibold">Verification & Status</th>
+                                        <th className="px-4 py-2.5 text-right font-semibold">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-50">
+                                <tbody className="divide-y divide-border/40">
                                     {loading ? (
                                         <SkeletonRows />
                                     ) : filteredLeaves.length > 0 ? (
@@ -257,11 +251,11 @@ const AdminLeaveManagement = () => {
                                         ))
                                     ) : (
                                         <tr>
-                                            <td colSpan="5" className="px-8 py-20 text-center">
-                                                <div className="w-16 h-16 bg-muted/60 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-200">
-                                                    <Search size={24} />
+                                            <td colSpan="5" className="px-4 py-12 text-center">
+                                                <div className="w-10 h-10 bg-muted/60 rounded-full flex items-center justify-center mx-auto mb-2 text-muted-foreground">
+                                                    <Search size={18} />
                                                 </div>
-                                                <p className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide">No matching leave records</p>
+                                                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">No matching leave records</p>
                                             </td>
                                         </tr>
                                     )}
@@ -474,141 +468,147 @@ const LeaveRow = ({ leave, onDelete, isExpanded, onToggle, onOpenDecisionModal }
     const lId = leave._id || leave.id;
     const firstName = leave.employee?.user?.firstName || "Unknown";
     const lastName = leave.employee?.user?.lastName || "";
-    const fullName = `${firstName} ${lastName}`;
+    const fullName = `${firstName} ${lastName}`.trim();
     const empCode = leave.employee?.employeeCode || "N/A";
+
+    const durationDays = useMemo(() => {
+        if (!leave.startDate) return 1;
+        if (!leave.endDate) return 1;
+        const start = new Date(leave.startDate);
+        const end = new Date(leave.endDate);
+        const diff = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
+        return diff > 0 ? diff : 1;
+    }, [leave.startDate, leave.endDate]);
 
     return (
         <>
-            <tr className={`group transition-all ${isExpanded ? 'bg-primary/20' : 'hover:bg-muted/40'}`}>
-                <td className="px-8 py-5">
-                    <div className="flex items-center gap-4">
-                        <div className="w-11 h-11 bg-sidebar text-white rounded-xl flex items-center justify-center font-semibold text-xs shadow-sm transition-transform">
-                            {firstName.substring(0, 2).toUpperCase()}
+            <tr className={`group transition-colors ${isExpanded ? 'bg-primary/[0.04]' : 'hover:bg-muted/30'}`}>
+                <td className="px-4 py-2.5">
+                    <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center shrink-0 border border-primary/20">
+                            {firstName.charAt(0)}{lastName ? lastName.charAt(0) : (firstName.charAt(1) || '')}
                         </div>
-                        <div>
-                            <p className="font-semibold text-foreground text-sm leading-none">{fullName}</p>
-                            <p className="text-[10px] text-muted-foreground/70 mt-1.5 font-bold tracking-wider">{empCode}</p>
+                        <div className="min-w-0">
+                            <p className="font-semibold text-foreground text-xs leading-tight truncate">{fullName}</p>
+                            <p className="text-[10px] text-muted-foreground font-mono mt-0.5 leading-none">{empCode}</p>
                         </div>
                     </div>
                 </td>
-                <td className="px-8 py-5">
-                    <span className="text-[10px] font-semibold text-muted-foreground uppercase bg-muted px-2 py-1 rounded-md border border-border">
+                <td className="px-3 py-2.5 whitespace-nowrap">
+                    <span className="text-[10px] font-semibold text-muted-foreground uppercase bg-muted/60 px-2 py-0.5 rounded border border-border/70">
                         {leave.type || leave.leaveType || 'General'}
                     </span>
                 </td>
-                <td className="px-8 py-5">
-                    <div className="text-xs font-semibold text-foreground flex items-center gap-1">
+                <td className="px-4 py-2.5 whitespace-nowrap">
+                    <div className="text-xs font-medium text-foreground flex items-center gap-1.5">
                         <span>{new Date(leave.startDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</span>
                         {leave.endDate && (
                             <>
-                                <span className="text-muted-foreground/70">-</span>
+                                <span className="text-muted-foreground/60">–</span>
                                 <span>{new Date(leave.endDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</span>
                             </>
                         )}
-                    </div>
-                    <div className="text-[10px] text-muted-foreground/70 font-bold mt-1 uppercase">
-                        {leave.endDate ? 'Duration' : 'Starting Date'}
-                    </div>
-                </td>
-                <td className="px-8 py-5">
-                    <div className="flex flex-col items-start gap-1">
-                        <span className={`px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider border ${
-                            leave.status === 'PENDING' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                            leave.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                            'bg-rose-50 text-rose-700 border-rose-200'
-                        }`}>
-                            {leave.status}
-                        </span>
-                        {leave.status !== 'PENDING' && (
-                            <span className="text-[10px] text-muted-foreground font-semibold">
-                                by <span className="text-foreground font-bold">{leave.reviewedByName || 'Admin'}</span>
+                        {durationDays > 0 && (
+                            <span className="text-[10px] font-semibold text-muted-foreground bg-muted/70 px-1.5 py-0.2 rounded">
+                                {durationDays}d
                             </span>
                         )}
-                        {leave.adminComment && (
-                            <div className={`mt-0.5 text-[11px] font-medium px-2.5 py-1 rounded-lg border max-w-xs flex items-start gap-1.5 ${
-                                leave.status === 'REJECTED'
-                                    ? 'bg-rose-50/90 text-rose-800 border-rose-200/80'
-                                    : 'bg-emerald-50/90 text-emerald-800 border-emerald-200/80'
+                    </div>
+                </td>
+                <td className="px-4 py-2.5">
+                    <div className="flex flex-col gap-0.5">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border ${
+                                leave.status === 'PENDING' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                                leave.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                                'bg-rose-50 text-rose-700 border-rose-200'
                             }`}>
-                                <MessageSquare size={12} className={`shrink-0 mt-0.5 ${leave.status === 'REJECTED' ? 'text-rose-600' : 'text-emerald-600'}`} />
-                                <span className="leading-tight break-words">"{leave.adminComment}"</span>
+                                {leave.status}
+                            </span>
+                            {leave.status !== 'PENDING' && (
+                                <span className="text-[10px] text-muted-foreground truncate">
+                                    by <span className="text-foreground font-semibold">{leave.reviewedByName || 'Admin'}</span>
+                                </span>
+                            )}
+                            {leave.status === 'REJECTED' && (
+                                <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/80">
+                                    <AlertCircle size={9} className="text-amber-600" /> -2d
+                                </span>
+                            )}
+                        </div>
+                        {leave.adminComment && (
+                            <div className="flex items-center gap-1 text-[10px] text-muted-foreground bg-muted/40 px-2 py-0.5 rounded border border-border/50 max-w-xs truncate" title={leave.adminComment}>
+                                <MessageSquare size={10} className="shrink-0 text-muted-foreground/60" />
+                                <span className="truncate italic">"{leave.adminComment}"</span>
                             </div>
                         )}
-                        {leave.status === 'REJECTED' && (
-                            <span className="inline-flex items-center gap-1 text-[9px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/70 mt-0.5">
-                                <AlertCircle size={10} className="text-amber-600" /> Deduct 2 Days Salary
-                            </span>
-                        )}
                     </div>
                 </td>
 
-                <td className="px-8 py-5 text-right">
-                    <div className="flex justify-end items-center gap-2">
+                <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                    <div className="flex justify-end items-center gap-1">
                         <button
                             onClick={onToggle}
-                            className={`p-2.5 rounded-xl transition-all ${isExpanded ? 'bg-primary text-white shadow-sm ' : 'bg-muted text-muted-foreground/70 hover:text-primary'}`}
-                            title="Notes"
+                            className={`p-1.5 rounded-md transition-all ${isExpanded ? 'bg-primary text-white shadow-xs' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
+                            title="View Notes & Details"
                         >
-                            <MessageSquare size={16} />
+                            <MessageSquare size={14} />
                         </button>
-
-                        <div className="h-6 w-[1px] bg-muted mx-1" />
 
                         {leave.status === 'PENDING' && (
                             <>
                                 <button
                                     onClick={() => onOpenDecisionModal('APPROVED', lId)}
-                                    className="p-2.5 rounded-xl transition-all text-muted-foreground/70 hover:text-emerald-600 hover:bg-emerald-50"
-                                    title="Approve"
+                                    className="p-1.5 rounded-md transition-all text-emerald-600 hover:bg-emerald-50"
+                                    title="Approve Request"
                                 >
-                                    <Check size={18} />
+                                    <Check size={15} />
                                 </button>
                                 <button
                                     onClick={() => onOpenDecisionModal('REJECTED', lId)}
-                                    className="p-2.5 rounded-xl transition-all text-muted-foreground/70 hover:text-rose-600 hover:bg-rose-50"
-                                    title="Reject"
+                                    className="p-1.5 rounded-md transition-all text-rose-600 hover:bg-rose-50"
+                                    title="Reject Request"
                                 >
-                                    <X size={18} />
+                                    <X size={15} />
                                 </button>
-                                <div className="h-6 w-[1px] bg-muted mx-1" />
                             </>
                         )}
 
                         <button
                             onClick={() => onDelete(lId)}
-                            className="p-2.5 text-muted-foreground/70 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
-                            title="Delete"
+                            className="p-1.5 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 rounded-md transition-all"
+                            title="Delete Record"
                         >
-                            <Trash2 size={16} />
+                            <Trash2 size={14} />
                         </button>
                     </div>
                 </td>
             </tr>
 
             {isExpanded && (
-                <tr className="bg-primary/10">
-                    <td colSpan="5" className="px-12 py-8 border-l-4 border-primary">
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                            <div className="space-y-3">
-                                <h4 className="text-[10px] font-semibold text-primary uppercase tracking-wide flex items-center gap-2">
-                                    <Info size={12} /> Employee Reason
-                                </h4>
-                                <div className="bg-card p-5 rounded-lg border border-border text-sm text-muted-foreground font-medium italic shadow-sm leading-relaxed">
+                <tr className="bg-primary/[0.02]">
+                    <td colSpan="5" className="px-6 py-3 border-l-2 border-primary">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                            <div className="bg-card p-3 rounded-lg border border-border space-y-1">
+                                <span className="text-[10px] font-bold text-primary uppercase tracking-wide flex items-center gap-1.5">
+                                    <Info size={11} /> Employee Reason
+                                </span>
+                                <p className="text-muted-foreground font-medium italic leading-relaxed">
                                     "{leave.reason || "No reason specified."}"
-                                </div>
+                                </p>
                             </div>
-                            <div className="space-y-3">
-                                <h4 className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wide flex items-center gap-2">
-                                    <MessageSquare size={12} /> Administrator Note
-                                </h4>
+                            <div className="bg-card p-3 rounded-lg border border-border space-y-1">
+                                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+                                    <MessageSquare size={11} /> Administrator Note
+                                </span>
                                 {leave.status !== 'PENDING' ? (
-                                    <div className="bg-muted/60 p-5 rounded-lg border border-border text-sm text-foreground font-medium shadow-sm leading-relaxed whitespace-pre-wrap">
+                                    <p className="text-foreground font-medium leading-relaxed">
                                         {leave.adminComment || "No administrator note provided."}
-                                    </div>
+                                    </p>
                                 ) : (
-                                    <div className="bg-amber-50 p-5 rounded-lg border border-amber-200 text-sm text-amber-800 font-medium shadow-sm flex items-center gap-3">
-                                        <Clock size={20} className="text-amber-500" />
-                                        <span>Click the Approve or Reject action buttons to enter a decision note.</span>
+                                    <div className="text-amber-800 bg-amber-50 p-2 rounded border border-amber-200 text-xs flex items-center gap-2">
+                                        <Clock size={14} className="text-amber-500 shrink-0" />
+                                        <span>Pending review. Click Approve or Reject to record a decision note.</span>
                                     </div>
                                 )}
                             </div>
@@ -621,25 +621,31 @@ const LeaveRow = ({ leave, onDelete, isExpanded, onToggle, onOpenDecisionModal }
 };
 
 // Sub-components
-const StatBox = ({ label, value, color, icon }) => (
-    <div className={`bg-card border border-border p-4 rounded-lg flex items-center justify-between shadow-sm group hover:border-${color}-300 transition-all`}>
-        <div>
-            <div className="flex items-center gap-2 text-[9px] font-semibold text-muted-foreground/70 uppercase tracking-wider mb-2">
-                {icon} {label}
+const StatBox = ({ label, value, color, icon }) => {
+    const colorClasses = {
+        amber: { bg: 'bg-amber-50', text: 'text-amber-600', border: 'hover:border-amber-300' },
+        emerald: { bg: 'bg-emerald-50', text: 'text-emerald-600', border: 'hover:border-emerald-300' },
+        rose: { bg: 'bg-rose-50', text: 'text-rose-600', border: 'hover:border-rose-300' },
+    }[color] || { bg: 'bg-muted', text: 'text-foreground', border: 'hover:border-border' };
+
+    return (
+        <div className={`bg-card border border-border px-3 py-1.5 rounded-lg flex items-center gap-2.5 shadow-xs transition-all ${colorClasses.border}`}>
+            <div className={`w-7 h-7 rounded-md ${colorClasses.bg} ${colorClasses.text} flex items-center justify-center shrink-0`}>
+                {icon}
             </div>
-            <p className="text-2xl font-semibold text-foreground leading-tight tracking-tight">{value}</p>
+            <div>
+                <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider leading-none">{label}</p>
+                <p className="text-base font-bold text-foreground leading-tight mt-0.5">{value}</p>
+            </div>
         </div>
-        <div className={`w-10 h-10 rounded-xl bg-${color}-50 flex items-center justify-center text-${color}-600 transition-transform`}>
-            {icon}
-        </div>
-    </div>
-);
+    );
+};
 
 const SkeletonRows = () => (
     [1, 2, 3, 4, 5].map(i => (
         <tr key={i}>
-            <td colSpan="5" className="px-8 py-6">
-                <div className="h-12 bg-muted w-full rounded-xl animate-pulse" />
+            <td colSpan="5" className="px-4 py-2.5">
+                <div className="h-8 bg-muted/60 w-full rounded animate-pulse" />
             </td>
         </tr>
     ))

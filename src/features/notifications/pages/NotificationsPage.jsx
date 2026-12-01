@@ -421,36 +421,28 @@ const NotificationsPage = () => {
         onMobileClose={() => setIsMobileSidebarOpen(false)}
       />
 
-      <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-16 pb-8`}>
-        <div className="mx-auto max-w-7xl p-4 sm:p-6">
-          <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/70">
-                Communication Center
-              </p>
-              <h1 className="mt-1 text-2xl font-semibold text-foreground">
-                {isAdmin ? 'Notifications & Campaigns' : 'My Notifications'}
-              </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
+      <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-14 pb-6`}>
+        <div className="mx-auto max-w-7xl p-3 sm:p-4 space-y-3">
+          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+            <p className="text-xs text-muted-foreground">
                 {isAdmin
-                  ? 'Send email campaigns to employees, clients, or everyone and track delivery history.'
-                  : 'Stay on top of alerts, payroll updates, and workflow activity.'}
+                  ? 'Send campaigns and track delivery'
+                  : 'Alerts, payroll, and workflow activity'}
               </p>
-            </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <button
                 onClick={handleMarkAllAsRead}
-                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/60"
+                className="inline-flex items-center gap-1.5 h-8 rounded-md border border-border bg-card px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60"
               >
-                <CheckCheck size={16} />
+                <CheckCheck size={14} />
                 Mark all read
               </button>
               <button
                 onClick={handleClearAll}
-                className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-card px-4 py-2 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50"
+                className="inline-flex items-center gap-1.5 h-8 rounded-md border border-rose-200 bg-card px-3 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50"
               >
-                <Trash2 size={16} />
+                <Trash2 size={14} />
                 Clear inbox
               </button>
             </div>
@@ -458,7 +450,7 @@ const NotificationsPage = () => {
 
           {isAdmin && (
             <>
-              <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+              <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
                 <StatCard icon={<Bell size={16} />} label="Total Campaigns" value={stats.total} />
                 <StatCard icon={<Send size={16} />} label="Sent" value={stats.sent} />
                 <StatCard icon={<CircleAlert size={16} />} label="Failed" value={stats.failed} />
@@ -466,12 +458,12 @@ const NotificationsPage = () => {
                 <StatCard icon={<Building2 size={16} />} label="Multi-Channel" value={stats.multiChannel} />
               </div>
 
-              <div className="grid gap-6 xl:grid-cols-[420px_minmax(0,1fr)]">
-                <section className="rounded-lg border border-border bg-card p-5 shadow-sm">
-                  <div className="mb-5 flex items-center justify-between">
+              <div className="grid gap-3 xl:grid-cols-[360px_minmax(0,1fr)]">
+                <section className="rounded-lg border border-border bg-card p-3">
+                  <div className="mb-3 flex items-center justify-between gap-2">
                     <div>
-                      <h2 className="text-lg font-semibold text-foreground">Compose Campaign</h2>
-                      <p className="mt-1 text-sm text-muted-foreground">Use a standard broadcast flow to target the right audience.</p>
+                      <h2 className="text-sm font-semibold text-foreground">Compose</h2>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">Target the right audience.</p>
                     </div>
                     <button
                       onClick={() => setShowTemplates(!showTemplates)}
@@ -482,7 +474,7 @@ const NotificationsPage = () => {
                   </div>
 
                   {showTemplates && (
-                    <div className="mb-6 space-y-2 max-h-60 overflow-y-auto p-2 bg-muted/60 rounded-xl border border-border">
+                    <div className="mb-3 space-y-1.5 max-h-48 overflow-y-auto p-2 bg-muted/60 rounded-lg border border-border">
                       <div className="flex items-center justify-between px-1 mb-2">
                         <h3 className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">Saved Templates</h3>
                         <button onClick={() => navigate('/notifications/templates/design')} className="text-[10px] font-bold text-primary hover:underline">+ CREATE NEW</button>
@@ -508,13 +500,13 @@ const NotificationsPage = () => {
                     </div>
                   )}
 
-                  <div className="space-y-4">
+                  <div className="space-y-2.5">
                     <Field label="Title">
                       <input
                         value={composeForm.title}
                         onChange={(event) => handleComposeChange('title', event.target.value)}
                         placeholder="Monthly update, policy reminder..."
-                        className="w-full rounded-lg border border-border bg-card px-3 py-2.5 text-sm text-foreground outline-none transition-colors focus:border-primary"
+                        className="w-full rounded-md border border-border bg-card px-2.5 py-1.5 text-xs text-foreground outline-none transition-colors focus:border-primary"
                       />
                     </Field>
 
@@ -522,15 +514,15 @@ const NotificationsPage = () => {
                       <textarea
                         value={composeForm.message}
                         onChange={(event) => handleComposeChange('message', event.target.value)}
-                        rows={6}
+                        rows={4}
                         placeholder="Write the message content."
-                        className="w-full rounded-lg border border-border bg-card px-3 py-2.5 text-sm text-foreground outline-none transition-colors focus:border-primary"
+                        className="w-full rounded-md border border-border bg-card px-2.5 py-1.5 text-xs text-foreground outline-none transition-colors focus:border-primary"
                       />
                     </Field>
 
                     {/* Toggle Option for Custom Designed Template */}
                     {(composeForm.channel === 'email' || composeForm.channel === 'both') && (
-                      <div className="flex items-start gap-3 p-3.5 bg-muted/60 border border-border/80 rounded-xl transition-all shadow-sm">
+                      <div className="flex items-start gap-2 p-2 bg-muted/60 border border-border/80 rounded-md">
                         <Checkbox
                           id="useCustomLayout"
                           checked={useCustomLayout}
@@ -541,12 +533,12 @@ const NotificationsPage = () => {
                       </div>
                     )}
 
-                    <div className="grid gap-4 md:grid-cols-2">
+                    <div className="grid gap-2.5 md:grid-cols-2">
                       <Field label="Audience">
                         <select
                           value={composeForm.audience}
                           onChange={(event) => handleComposeChange('audience', event.target.value)}
-                          className="w-full rounded-lg border border-border bg-card px-3 py-2.5 text-sm text-foreground outline-none transition-colors focus:border-primary"
+                          className="w-full rounded-md border border-border bg-card px-2.5 py-1.5 text-xs text-foreground outline-none transition-colors focus:border-primary"
                         >
                           <option value="employees">Employees</option>
                           <option value="clients">Clients</option>
@@ -558,7 +550,7 @@ const NotificationsPage = () => {
                         <select
                           value={composeForm.channel}
                           onChange={(event) => handleComposeChange('channel', event.target.value)}
-                          className="w-full rounded-lg border border-border bg-card px-3 py-2.5 text-sm text-foreground outline-none transition-colors focus:border-primary"
+                          className="w-full rounded-md border border-border bg-card px-2.5 py-1.5 text-xs text-foreground outline-none transition-colors focus:border-primary"
                         >
                           <option value="email">Email only</option>
                           <option value="both">Email + in-app</option>
@@ -578,7 +570,7 @@ const NotificationsPage = () => {
                               key={option.key}
                               type="button"
                               onClick={() => handleComposeChange('selectionMode', option.key)}
-                              className={`flex-1 rounded-md px-3 py-2 text-sm transition-colors ${composeForm.selectionMode === option.key
+                              className={`flex-1 rounded-md px-2 py-1 text-xs transition-colors ${composeForm.selectionMode === option.key
  ? 'bg-card font-semibold text-foreground shadow-sm'
  : 'text-muted-foreground hover:text-foreground'
  }`}
@@ -592,7 +584,7 @@ const NotificationsPage = () => {
                     )}
 
                     {composeForm.audience !== 'all' && composeForm.selectionMode === 'selected' && (
-                      <div className="rounded-xl border border-border">
+                      <div className="rounded-lg border border-border">
                         <div className="border-b border-border p-3">
                           <div className="relative">
                             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/70" size={15} />
@@ -604,7 +596,7 @@ const NotificationsPage = () => {
                             />
                           </div>
                         </div>
-                        <div className="max-h-72 space-y-1 overflow-y-auto p-3">
+                        <div className="max-h-56 space-y-0.5 overflow-y-auto p-2">
                           {filteredRecipients.map((recipient) => {
                             const recipientId = composeForm.audience === 'clients' ? recipient.id : recipient.userId || recipient.user?.id || recipient.id;
                             const name = composeForm.audience === 'clients'
@@ -643,50 +635,50 @@ const NotificationsPage = () => {
                       </div>
                     )}
 
-                    <div className="flex gap-3">
+                    <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={handleSendNotification}
                         disabled={isSending}
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 h-8 rounded-md bg-primary px-3 text-xs font-medium text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                       >
-                        <Send size={16} />
-                        {isSending ? 'Sending campaign...' : 'Send notification'}
+                        <Send size={13} />
+                        {isSending ? 'Sending...' : 'Send'}
                       </button>
                       <button
                         type="button"
                         onClick={() => navigate('/notifications/templates/design')}
-                        className="px-4 py-3 bg-card border border-border text-muted-foreground rounded-lg text-sm font-semibold hover:bg-muted/60 transition-colors"
+                        className="h-8 w-8 inline-flex items-center justify-center bg-card border border-border text-muted-foreground rounded-md hover:bg-muted/60 transition-colors"
                         title="Design new template"
                       >
-                        <Briefcase size={16} />
+                        <Briefcase size={14} />
                       </button>
                     </div>
                   </div>
                 </section>
 
-                <section className="rounded-lg border border-border bg-card p-5 shadow-sm">
-                  <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <section className="rounded-lg border border-border bg-card p-3">
+                  <div className="mb-2.5 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                     <div>
-                      <h2 className="text-lg font-semibold text-foreground">Campaign History</h2>
-                      <p className="mt-1 text-sm text-muted-foreground">Recent outbound communication history.</p>
+                      <h2 className="text-sm font-semibold text-foreground">History</h2>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">Recent outbound messages.</p>
                     </div>
-                    <div className="relative w-full md:w-72">
-                      <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/70" size={15} />
+                    <div className="relative w-full md:w-56">
+                      <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/70" size={13} />
                       <input
                         value={historySearch}
                         onChange={(event) => setHistorySearch(event.target.value)}
                         placeholder="Search history"
-                        className="w-full rounded-lg border border-border bg-card py-2 pl-9 pr-3 text-sm text-foreground outline-none transition-colors focus:border-primary"
+                        className="w-full rounded-md border border-border bg-card py-1.5 pl-8 pr-2.5 text-xs text-foreground outline-none transition-colors focus:border-primary"
                       />
                     </div>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {isLoadingData && (
-                      <div className="space-y-3">
+                      <div className="space-y-2">
                         {Array.from({ length: 4 }).map((_, i) => (
-                          <div key={i} className="rounded-xl border border-border bg-card p-4 space-y-2">
+                          <div key={i} className="rounded-md border border-border bg-card p-2.5 space-y-1.5">
                             <Bone className="h-4 w-40" />
                             <Bone className="h-3 w-full" />
                           </div>
@@ -695,13 +687,13 @@ const NotificationsPage = () => {
                     )}
 
                     {!isLoadingData && filteredHistory.length === 0 && (
-                      <div className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground/70">
+                      <div className="rounded-md border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground/70">
                         No campaigns found.
                       </div>
                     )}
 
                     {!isLoadingData && filteredHistory.map((item) => (
-                      <div key={item.id} className="rounded-xl border border-border p-4">
+                      <div key={item.id} className="rounded-md border border-border p-2.5">
                         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
@@ -724,23 +716,23 @@ const NotificationsPage = () => {
           )}
 
           {!isAdmin && (
-            <section className="rounded-lg border border-border bg-card p-5 shadow-sm">
-              <div className="mb-4 flex items-center justify-between">
+            <section className="rounded-lg border border-border bg-card p-3">
+              <div className="mb-2.5 flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold text-foreground">Inbox</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">Recent workspace notifications.</p>
+                  <h2 className="text-sm font-semibold text-foreground">Inbox</h2>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">Recent workspace notifications.</p>
                 </div>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {inboxItems.length === 0 && (
-                  <div className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground/70">
+                  <div className="rounded-md border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground/70">
                     No notifications.
                   </div>
                 )}
 
                 {inboxItems.map((item) => (
-                  <div key={item.id} className="rounded-xl border border-border p-4">
+                  <div key={item.id} className="rounded-md border border-border p-2.5">
                     <div className="flex items-start gap-3">
                       <div className="mt-0.5 rounded-lg bg-primary/10 p-2 text-primary">
                         <Bell size={16} />
@@ -769,7 +761,7 @@ const NotificationsPage = () => {
 
 const Field = ({ label, children }) => (
   <div>
-    <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground/70">
+    <label className="mb-1 block text-[10px] font-medium uppercase tracking-wide text-muted-foreground/70">
       {label}
     </label>
     {children}
@@ -777,12 +769,12 @@ const Field = ({ label, children }) => (
 );
 
 const StatCard = ({ icon, label, value }) => (
-  <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+  <div className="rounded-lg border border-border bg-card px-2.5 py-2">
     <div className="flex items-center justify-between text-muted-foreground">
-      <span className="text-xs font-semibold uppercase tracking-[0.08em]">{label}</span>
+      <span className="text-[10px] font-medium uppercase tracking-wide">{label}</span>
       {icon}
     </div>
-    <p className="mt-3 text-2xl font-semibold text-foreground">{value}</p>
+    <p className="mt-1 text-lg font-semibold text-foreground leading-none">{value}</p>
   </div>
 );
 
@@ -794,7 +786,7 @@ const Badge = ({ children, variant = 'info' }) => {
   };
 
   return (
-    <span className={`rounded-full px-2.5 py-1 text-[11px] font-medium capitalize ${styles[variant] || styles.info}`}>
+    <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium capitalize ${styles[variant] || styles.info}`}>
       {children}
     </span>
   );

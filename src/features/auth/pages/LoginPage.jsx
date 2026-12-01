@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { LoginForm, useAuthStore } from 'features/auth';
 import ForgotPasswordModal from '../components/ForgotPasswordModal';
 import { BrandGlyph } from '../../../components/BrandMark';
-import { HeroIllustration } from '../../landing/components/LandingIllustrations';
 import { isAdminUser } from '../../../config/roles';
 
 const Login = () => {
@@ -65,20 +64,20 @@ const Login = () => {
           }}
         />
 
-        <div className="relative z-10 flex flex-col h-full px-10 xl:px-14 py-10">
-          <Link to="/" className="inline-flex items-center gap-2.5 w-fit">
-            <BrandGlyph size={28} />
-            <span className="font-display text-lg font-semibold tracking-tight text-white">
+        <div className="relative z-10 flex flex-col h-full px-8 xl:px-10 py-6">
+          <Link to="/" className="inline-flex items-center gap-2 w-fit">
+            <BrandGlyph size={22} />
+            <span className="font-display text-base font-semibold tracking-tight text-white">
               Dashflow
             </span>
           </Link>
 
-          <div className="flex-1 flex flex-col justify-center py-12 max-w-lg">
+          <div className="flex-1 flex flex-col justify-center py-6 max-w-md">
             <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-foreground/70 mb-4"
+              className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary-foreground/70 mb-2"
             >
               Workspace
             </motion.p>
@@ -86,7 +85,7 @@ const Login = () => {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.05 }}
-              className="font-display text-[2.35rem] xl:text-[2.75rem] leading-[1.08] font-semibold tracking-tight text-white"
+              className="font-display text-2xl xl:text-[1.75rem] leading-tight font-semibold tracking-tight text-white"
             >
               Run your company from one quiet place.
             </motion.h1>
@@ -94,7 +93,7 @@ const Login = () => {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.1 }}
-              className="mt-4 text-[15px] text-white/65 leading-relaxed max-w-md"
+              className="mt-2 text-xs text-white/65 leading-relaxed max-w-sm"
             >
               People, attendance, payroll and projects — organised and out of your way.
             </motion.p>
@@ -103,9 +102,15 @@ const Login = () => {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.18 }}
-              className="mt-10"
+              className="mt-6"
             >
-              <HeroIllustration className="w-full max-w-md h-auto rounded-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)]" />
+              <div className="w-full max-w-sm aspect-[16/10] overflow-hidden rounded-lg border border-white/10 shadow-[0_16px_40px_-16px_rgba(0,0,0,0.55)]">
+                <img
+                  src="/images/login-workspace.jpg"
+                  alt="Calm modern executive office workspace"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </motion.div>
           </div>
 
@@ -126,14 +131,14 @@ const Login = () => {
           }}
         />
 
-        <div className="relative z-10 flex items-center justify-between px-6 sm:px-10 lg:px-14 pt-6">
+        <div className="relative z-10 flex items-center justify-between px-5 sm:px-8 lg:px-10 pt-4">
           <Link to="/" className="lg:hidden inline-flex items-center gap-2">
             <BrandGlyph size={24} />
             <span className="font-display text-base font-semibold tracking-tight text-foreground">
               Dashflow
             </span>
           </Link>
-          <p className="ml-auto text-sm text-muted-foreground">
+          <p className="ml-auto text-xs text-muted-foreground">
             New here?{' '}
             <Link
               to="/company-registration"
@@ -144,25 +149,25 @@ const Login = () => {
           </p>
         </div>
 
-        <div className="relative z-10 flex-1 flex items-center px-6 sm:px-10 lg:px-14 xl:px-20 py-10">
+        <div className="relative z-10 flex-1 flex items-center justify-center px-5 sm:px-8 py-6">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="w-full max-w-[400px]"
+            className="w-full max-w-[340px]"
           >
-            <div className="mb-8">
-              <h2 className="font-display text-[1.75rem] font-semibold tracking-tight text-foreground">
+            <div className="mb-4">
+              <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
                 Sign in
               </h2>
-              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+              <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
                 Enter your work email to continue to your workspace.
               </p>
             </div>
 
             {location.state?.message && (
-              <div className="border border-border bg-white/80 rounded-xl p-3 mb-6">
-                <p className="text-sm text-muted-foreground">{location.state.message}</p>
+              <div className="border border-border bg-white/80 rounded-md px-3 py-2 mb-3">
+                <p className="text-xs text-muted-foreground">{location.state.message}</p>
               </div>
             )}
 
@@ -174,7 +179,7 @@ const Login = () => {
               onForgotPasswordClick={() => setIsForgotPasswordOpen(true)}
             />
 
-            <p className="mt-8 text-xs text-muted-foreground">
+            <p className="mt-4 text-[11px] text-muted-foreground">
               Protected workspace · your data stays private
             </p>
           </motion.div>

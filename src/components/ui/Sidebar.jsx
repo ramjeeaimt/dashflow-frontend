@@ -14,9 +14,33 @@ let savedDesktopScroll = (() => {
   }
 })();
 
+const COLLAPSE_KEY = 'dashflow_sidebar_collapsed';
+
+const readCollapsed = () => {
+  try {
+    return localStorage.getItem(COLLAPSE_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+if (typeof document !== 'undefined' && readCollapsed()) {
+  document.documentElement.classList.add('sidebar-collapsed');
+}
+
 const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
-  // Static sidebar: always permanently fixed and expanded at standard width (w-60)
-  const isCollapsed = false;
+  const [isCollapsed, setIsCollapsed] = useState(readCollapsed);
+
+  const toggleCollapsed = () => {
+    setIsCollapsed((current) => {
+      const next = !current;
+      try {
+        localStorage.setItem(COLLAPSE_KEY, next ? '1' : '0');
+      } catch {}
+      document.documentElement.classList.toggle('sidebar-collapsed', next);
+      return next;
+    });
+  };
   const navigate = useNavigate();
   const location = useLocation();
   const activePath = location.pathname;
@@ -107,89 +131,52 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
         key: 'people',
         label: 'People',
         items: [
-          {
-            key: 'employees',
-            label: 'Employees',
-            icon: 'Users',
-            children: [
-              { key: 'employee-directory', label: 'Directory', path: '/employee-management', permission: { action: 'read', resource: 'employee' } },
-              { key: 'employee-leaves', label: 'Leave Requests', path: '/employee-leave', permission: { action: 'manage', resource: 'leave' } },
-              { key: 'attendance', label: 'Attendance', path: '/attendance-management', permission: { action: 'manage', resource: 'attendance' } },
-              { key: 'holiday-calendar', label: 'Holiday Calendar', path: '/holiday-calendar', permission: { action: 'manage', resource: 'attendance' } },
-            ]
-          },
-          !user?.roles?.some(r => r.name === 'Admin' || r.name === 'Super Admin') && {
-            key: 'employee-self-service',
-            label: 'Employee Self Service',
-            icon: 'UserRound',
-            children: [
-              { key: 'my-attendance', label: 'My Attendance', path: '/employee-attendance', alwaysShow: true },
-              { key: 'my-leaves', label: 'My Leaves', path: '/employee/leaves', alwaysShow: true },
-              { key: 'holiday-calendar', label: 'Holiday Calendar', path: '/holiday-calendar', alwaysShow: true },
-              { key: 'my-payroll', label: 'My Payroll', path: '/employee/payroll', alwaysShow: true },
-            ]
-          }
-        ].filter(Boolean)
+          { key: 'employee-directory', label: 'Directory', icon: 'Users', path: '/employee-management', permission: { action: 'read', resource: 'employee' } },
+          { key: 'employee-leaves', label: 'Leave Requests', icon: 'CalendarOff', path: '/employee-leave', permission: { action: 'manage', resource: 'leave' } },
+          { key: 'attendance', label: 'Attendance', icon: 'CalendarCheck', path: '/attendance-management', permission: { action: 'manage', resource: 'attendance' } },
+          { key: 'holiday-calendar', label: 'Holiday Calendar', icon: 'Calendar', path: '/holiday-calendar', permission: { action: 'manage', resource: 'attendance' } },
+        ]
+      },
+      !user?.roles?.some(r => r.name === 'Admin' || r.name === 'Super Admin') && {
+        key: 'self-service',
+        label: 'Self Service',
+        items: [
+          { key: 'my-attendance', label: 'My Attendance', icon: 'CalendarCheck', path: '/employee-attendance', alwaysShow: true },
+          { key: 'my-leaves', label: 'My Leaves', icon: 'CalendarDays', path: '/employee/leaves', alwaysShow: true },
+          { key: 'my-payroll', label: 'My Payroll', icon: 'ReceiptText', path: '/employee/payroll', alwaysShow: true },
+        ]
       },
       {
-        key: 'operations',
-        label: 'Operations',
+        key: 'work',
+        label: 'Work',
         items: [
-          {
-            key: 'work-management',
-            label: 'Work Management',
-            icon: 'BriefcaseBusiness',
-            children: [
-              { key: 'projects', label: 'Projects', path: '/projects', permission: { action: 'manage', resource: 'project' } },
-              { key: 'tasks', label: 'Tasks', path: '/task-management', permission: { action: 'read', resource: 'task' } },
-              { key: 'time-tracking', label: 'Time Tracking', path: '/time-tracking', permission: { action: 'read', resource: 'time-tracking' } },
-              { key: 'monitoring', label: 'Monitoring', path: '/monitoring-dashboard', permission: { action: 'manage', resource: 'monitoring' } },
-            ]
-          },
-          {
-            key: 'recruitment',
-            label: 'Recruitment',
-            icon: 'Briefcase',
-            children: [
-              { key: 'jobs', label: 'Jobs', path: '/difmo-jobs', permission: { action: 'read', resource: 'job' } },
-              { key: 'clients', label: 'Clients', path: '/client-management', permission: { action: 'manage', resource: 'client' } },
-            ]
-          }
+          { key: 'projects', label: 'Projects', icon: 'FolderKanban', path: '/projects', permission: { action: 'manage', resource: 'project' } },
+          { key: 'tasks', label: 'Tasks', icon: 'CheckSquare', path: '/task-management', permission: { action: 'read', resource: 'task' } },
+          { key: 'time-tracking', label: 'Time Tracking', icon: 'Clock', path: '/time-tracking', permission: { action: 'read', resource: 'time-tracking' } },
+          { key: 'monitoring', label: 'Monitoring', icon: 'Activity', path: '/monitoring-dashboard', permission: { action: 'manage', resource: 'monitoring' } },
+          { key: 'clients', label: 'Clients', icon: 'Building2', path: '/client-management', permission: { action: 'manage', resource: 'client' } },
+          { key: 'jobs', label: 'Jobs', icon: 'Briefcase', path: '/difmo-jobs', permission: { action: 'read', resource: 'job' } },
         ]
       },
       {
         key: 'finance',
         label: 'Finance',
         items: [
-          {
-            key: 'finance-suite',
-            label: 'Finance Suite',
-            icon: 'Wallet',
-            children: [
-              { key: 'payroll', label: 'Payroll', path: '/payroll', permission: { action: 'manage', resource: 'payroll' } },
-              { key: 'finance', label: 'Finance Dashboard', path: '/finance', permission: { action: 'manage', resource: 'expense' } },
-            ]
-          }
+          { key: 'payroll', label: 'Payroll', icon: 'Receipt', path: '/payroll', permission: { action: 'manage', resource: 'payroll' } },
+          { key: 'finance', label: 'Finance Dashboard', icon: 'Wallet', path: '/finance', permission: { action: 'manage', resource: 'expense' } },
         ]
       },
       {
         key: 'administration',
-        label: 'Administration',
+        label: 'Settings',
         items: [
-          {
-            key: 'settings',
-            label: 'Settings',
-            icon: 'Settings',
-            children: [
-              { key: 'company-profile', label: 'Company Profile', path: '/company-profile', permission: { action: 'update', resource: 'company' } },
-              isCompanyAdmin && { key: 'roles', label: 'Roles & Permissions', path: '/settings/roles', alwaysShow: true },
-              isCompanyAdmin && { key: 'user-permissions', label: 'User Permissions', path: '/settings/user-permissions', alwaysShow: true },
-              { key: 'profile', label: 'My Profile', path: '/profile', alwaysShow: true },
-            ].filter(Boolean)
-          }
-        ]
+          { key: 'company-profile', label: 'Company Profile', icon: 'Building', path: '/company-profile', permission: { action: 'update', resource: 'company' } },
+          isCompanyAdmin && { key: 'subscription', label: 'Subscription', icon: 'CreditCard', path: '/subscription', alwaysShow: true },
+          isCompanyAdmin && { key: 'roles', label: 'Roles & Permissions', icon: 'ShieldCheck', path: '/settings/roles', alwaysShow: true },
+          isCompanyAdmin && { key: 'user-permissions', label: 'User Permissions', icon: 'UserCog', path: '/settings/user-permissions', alwaysShow: true },
+        ].filter(Boolean)
       }
-    ];
+    ].filter(Boolean);
 
     // Note: the platform-only view (System Admin section) is granted to the
     // global owner ONLY, handled above via `isGlobalOwner`. Being in the legacy
@@ -292,13 +279,18 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
       <button
         key={item.key}
         onClick={() => handleLeafNavigation(item.path)}
-        className={`w-full flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] transition-colors ${isActive
-          ? 'bg-sidebar-active text-primary font-semibold'
-          : 'text-sidebar-muted hover:bg-muted hover:text-sidebar-foreground'
+        className={`group w-full flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs leading-snug transition-all duration-150 ${isActive
+          ? 'bg-primary/[0.08] text-primary font-medium'
+          : 'text-slate-600 dark:text-slate-400 font-normal hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
         } ${isCollapsed && !mobile ? 'justify-center' : ''}`}
         title={isCollapsed && !mobile ? item.label : undefined}
       >
-        <Icon name={item.icon} size={17} />
+        <Icon
+          name={item.icon}
+          size={14}
+          strokeWidth={isActive ? 2.2 : 1.75}
+          className="shrink-0"
+        />
         {(!isCollapsed || mobile) && <span className="truncate">{item.label}</span>}
       </button>
     );
@@ -315,13 +307,13 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
             const firstChild = item.children?.[0];
             if (firstChild?.path) handleLeafNavigation(firstChild.path);
           }}
-          className={`w-full flex items-center justify-center rounded-lg px-3 py-2 text-[13px] transition-colors ${active
-            ? 'text-primary font-semibold bg-sidebar-active'
+          className={`w-full flex items-center justify-center rounded-lg px-3 py-2 text-xs leading-snug transition-colors ${active
+            ? 'text-primary font-medium bg-sidebar-active'
             : 'text-sidebar-muted hover:bg-muted hover:text-sidebar-foreground'
           }`}
           title={item.label}
         >
-          <Icon name={item.icon} size={17} />
+          <Icon name={item.icon} size={14} />
         </button>
       );
     }
@@ -329,7 +321,7 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
     return (
       <div key={item.key} className="space-y-0.5">
         <div
-          className="w-full flex items-center gap-2.5 rounded-lg px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-sidebar-muted"
+          className="w-full flex items-center gap-2.5 rounded-lg px-3 pt-2 pb-1 text-[11px] font-medium uppercase tracking-wide text-sidebar-muted"
         >
           <Icon name={item.icon} size={14} className="text-sidebar-muted" />
           <span className="flex-1 truncate text-left">{item.label}</span>
@@ -342,8 +334,8 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
               <button
                 key={child.key}
                 onClick={() => handleLeafNavigation(child.path)}
-                className={`w-full rounded-lg px-3 py-1.5 text-left text-[13px] transition-colors ${childActive
-                  ? 'bg-sidebar-active text-primary font-semibold'
+                className={`w-full rounded-lg px-3 py-1.5 text-left text-xs leading-snug transition-colors ${childActive
+                  ? 'bg-sidebar-active text-primary font-medium'
                   : 'text-sidebar-muted hover:bg-muted hover:text-sidebar-foreground'
                 }`}
               >
@@ -359,13 +351,13 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
   const renderSectionContent = (mobile = false) => (
     <div className="space-y-3">
       {normalizedSections.map((section) => (
-        <div key={section.key} className="space-y-1">
+        <div key={section.key} className="space-y-0.5">
           {(!isCollapsed || mobile) && (
-            <p className="px-3 text-[10px] font-semibold uppercase tracking-widest text-sidebar-muted mb-1">
+            <p className="px-2.5 text-[10px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">
               {section.label}
             </p>
           )}
-          <div className="space-y-0.5">
+          <div className="space-y-px">
             {section.items.map((item) => item.children ? renderGroupItem(item, mobile) : renderLeafItem(item, mobile))}
           </div>
         </div>
@@ -383,45 +375,41 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
 
       <aside className={`lg:hidden fixed inset-y-0 left-0 z-50 w-72 bg-sidebar text-sidebar-foreground border-r border-sidebar-border transform transition-transform duration-300 ease-in-out overflow-hidden flex flex-col ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'
  }`}>
-        <div className="flex items-center justify-between p-4 border-b border-sidebar-border h-16">
+        <div className="flex items-center justify-between px-4 border-b border-sidebar-border/80 h-16 shrink-0">
           <BrandMark />
           <button onClick={onMobileClose} className="p-2 text-sidebar-muted hover:bg-muted hover:text-sidebar-foreground rounded-lg">
             <Icon name="X" size={20} />
           </button>
         </div>
-        <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4">
+        <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-4 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {renderSectionContent(true)}
         </nav>
       </aside>
 
-      {/* Static desktop sidebar: permanently fixed on the left at w-60 */}
-      <aside className="hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:z-50 lg:w-60 lg:h-screen lg:flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border overflow-hidden">
-        <div className="flex items-center px-4 border-b border-sidebar-border h-16 shrink-0">
-          <BrandMark />
+      <aside className="hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:z-50 lg:w-60 lg:h-screen lg:flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border/80 overflow-hidden">
+        <div className={`flex items-center border-b border-sidebar-border/80 h-14 shrink-0 ${isCollapsed ? 'justify-center px-2' : 'px-4'}`}>
+          {isCollapsed ? <BrandGlyph size={26} /> : <BrandMark />}
         </div>
 
         <nav
           ref={desktopNavRef}
           onScroll={handleScroll}
-          className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4"
+          className={`flex-1 min-h-0 overflow-y-auto overscroll-contain py-3 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${isCollapsed ? 'px-2' : 'px-3'}`}
         >
           {renderSectionContent(false)}
         </nav>
 
-        <div className="border-t border-sidebar-border p-4 shrink-0">
-          <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/70 px-3 py-2.5">
-            <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-semibold shrink-0">
-              {(user?.firstName?.[0] || user?.email?.[0] || '?').toUpperCase()}
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-sidebar-foreground truncate">
-                {user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : user?.email}
-              </p>
-              <p className="text-[11px] text-sidebar-muted truncate">
-                {isCompanyAdmin ? 'Admin' : isAdmin ? 'Staff' : 'Employee'}
-              </p>
-            </div>
-          </div>
+        <div className="shrink-0 border-t border-sidebar-border/80 p-2">
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            className={`flex items-center gap-2.5 w-full rounded-lg px-2.5 py-1.5 text-xs leading-snug font-normal text-slate-500 hover:bg-slate-100/80 hover:text-slate-900 dark:hover:bg-slate-800/60 dark:hover:text-slate-100 transition-colors ${isCollapsed ? 'justify-center' : ''}`}
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            <Icon name={isCollapsed ? 'PanelLeftOpen' : 'PanelLeftClose'} size={14} />
+            {!isCollapsed && <span>Collapse</span>}
+          </button>
         </div>
       </aside>
     </>

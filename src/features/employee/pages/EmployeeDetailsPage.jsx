@@ -311,21 +311,24 @@ const EmployeeDetailsPage = () => {
     };
 
     const submitPromotion = async () => {
-        if (!promoteForm.designationId) { alert('Please select a new designation.'); return; }
+        if (!promoteForm.designationId && !promoteForm.salary) {
+            alert('Please select a designation or enter a revised salary.');
+            return;
+        }
         setSavingPromotion(true);
         try {
             await employeeService.update(id, {
                 ...employee,
-                designationId: promoteForm.designationId,
+                designationId: promoteForm.designationId || employee.designationId,
                 salary: promoteForm.salary || employee.salary,
             });
             const updated = await employeeService.getById(id);
             setEmployee(updated);
             setPromoteModal(false);
-            alert('Promotion applied successfully.');
+            toast.success('Salary / Designation revision applied successfully.');
         } catch (err) {
             console.error('Promotion failed:', err);
-            alert('Failed to apply promotion.');
+            toast.error('Failed to apply salary revision.');
         } finally {
             setSavingPromotion(false);
         }
@@ -505,8 +508,8 @@ const EmployeeDetailsPage = () => {
             <Header />
             <Sidebar isCollapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)} />
  
-            <main className={`transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-60"} pt-16 pb-12`}>
-                <div className="max-w-6xl mx-auto px-6 py-6">
+            <main className={`transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-60"} pt-14 pb-6`}>
+                <div className="max-w-[1600px] mx-auto px-3 sm:px-4 md:px-5 py-4">
 
                     {loading ? (
                         <DetailSkeleton />
@@ -520,15 +523,11 @@ const EmployeeDetailsPage = () => {
                     ) : (
                         <>
                             {/* TOP ACTION BAR WITH EMPLOYEE SWITCHER & EXCEL DOWNLOAD */}
-                            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-6 bg-card p-3 rounded-xl border border-border shadow-xs gap-3">
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <button onClick={() => navigate('/employee-management')} className="p-2 hover:bg-muted/60 rounded-xl transition-all border border-border/50" title="Back to Employee Directory">
-                                        <Icon name="ArrowLeft" size={20} className="text-muted-foreground/70" />
+                            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-3 bg-card px-2.5 py-2 rounded-lg border border-border gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <button onClick={() => navigate('/employee-management')} className="p-1.5 hover:bg-muted/60 rounded-md transition-colors border border-border/50" title="Back to Employee Directory">
+                                        <Icon name="ArrowLeft" size={16} className="text-muted-foreground/70" />
                                     </button>
-                                    <div>
-                                        <h1 className="font-bold text-foreground text-sm sm:text-base whitespace-nowrap">Employee Command Center</h1>
-                                    </div>
-
                                     {/* EMPLOYEE SWITCHER */}
                                     <div className="flex items-center gap-1.5 bg-muted/40 p-1 rounded-xl border border-border/60">
                                         <button
@@ -586,23 +585,23 @@ const EmployeeDetailsPage = () => {
                                 <div className="flex items-center gap-2 self-end lg:self-auto flex-wrap">
                                     <button 
                                         onClick={handleDownloadExcel} 
-                                        className="px-3.5 py-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-xs font-bold rounded-xl hover:bg-emerald-100 transition-all flex items-center gap-1.5 border border-emerald-200/60 shadow-2xs cursor-pointer"
+                                        className="h-8 px-2.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-xs font-medium rounded-md hover:bg-emerald-100 transition-colors flex items-center gap-1.5 border border-emerald-200/60 cursor-pointer"
                                         title="Download complete employee profile as an Excel (.xlsx) file"
                                     >
                                         <Icon name="FileSpreadsheet" size={14} className="text-emerald-600" />
                                         <span>Download Excel</span>
                                     </button>
-                                    <button onClick={() => setIsEditModalOpen(true)} className="px-3.5 py-2 bg-blue-50 text-blue-600 text-xs font-bold rounded-xl hover:bg-blue-100 transition-all flex items-center gap-1.5 border border-blue-200/50">
+                                    <button onClick={() => setIsEditModalOpen(true)} className="h-8 px-2.5 bg-blue-50 text-blue-600 text-xs font-medium rounded-md hover:bg-blue-100 transition-colors flex items-center gap-1.5 border border-blue-200/50">
                                         <Icon name="Pencil" size={13} /> Edit Details
                                     </button>
-                                    <button onClick={openPromote} className="px-3.5 py-2 bg-indigo-50 text-indigo-600 text-xs font-bold rounded-xl hover:bg-indigo-100 transition-all flex items-center gap-1.5 border border-indigo-200/50">
+                                    <button onClick={openPromote} className="h-8 px-2.5 bg-indigo-50 text-indigo-600 text-xs font-medium rounded-md hover:bg-indigo-100 transition-colors flex items-center gap-1.5 border border-indigo-200/50">
                                         <Icon name="TrendingUp" size={13} /> Promote
                                     </button>
-                                    <button onClick={() => setShowIdCard(true)} className="px-3.5 py-2 bg-primary/10 text-primary text-xs font-bold rounded-xl hover:bg-primary/20 transition-all flex items-center gap-1.5 border border-primary/20">
+                                    <button onClick={() => setShowIdCard(true)} className="h-8 px-2.5 bg-primary/10 text-primary text-xs font-medium rounded-md hover:bg-primary/20 transition-colors flex items-center gap-1.5 border border-primary/20">
                                         <Icon name="CreditCard" size={13} /> Generate ID Card
                                     </button>
                                     <div className="relative">
-                                        <button onClick={() => setActiveMenu(activeMenu === 'main' ? null : 'main')} className="p-2 bg-sidebar text-white rounded-xl shadow-xs"><Icon name="MoreHorizontal" size={18} /></button>
+                                        <button onClick={() => setActiveMenu(activeMenu === 'main' ? null : 'main')} className="h-8 w-8 flex items-center justify-center bg-sidebar text-white rounded-md"><Icon name="MoreHorizontal" size={16} /></button>
                                         {activeMenu === 'main' && (
                                             <div className="absolute right-0 mt-2 w-48 bg-card border border-border rounded-xl shadow-md py-2 z-50">
                                                 <button onClick={() => handleAction('block')} className="w-full px-4 py-2 text-left text-xs font-bold text-muted-foreground hover:bg-muted/60 flex items-center gap-2"><Icon name="Slash" size={14} /> Block Access</button>
@@ -615,13 +614,13 @@ const EmployeeDetailsPage = () => {
                                 </div>
                             </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
 
                         {/* LEFT: Profile & Timeline */}
-                        <div className="lg:col-span-4 space-y-6">
-                            <div className="bg-card rounded-lg p-6 border border-border/60 shadow-sm text-center">
-                                <div className="relative w-24 h-24 mx-auto mb-4 group">
-                                    <div className="w-24 h-24 rounded-lg bg-primary/10 p-1 border border-border overflow-hidden">
+                        <div className="lg:col-span-4 space-y-3">
+                            <div className="bg-card rounded-lg p-3 border border-border/60 text-center">
+                                <div className="relative w-12 h-12 mx-auto mb-1.5 group">
+                                    <div className="w-12 h-12 rounded-md bg-primary/10 border border-border overflow-hidden">
                                         <img src={employee.avatar || `https://ui-avatars.com/api/?name=${employee.user?.firstName}+${employee.user?.lastName}&background=6366f1&color=fff`} className="w-full h-full object-cover rounded-lg" alt="avatar" />
                                     </div>
                                     <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
@@ -641,16 +640,16 @@ const EmployeeDetailsPage = () => {
                                         <Icon name="Pencil" size={12} />
                                     </button>
                                 </div>
-                                <h2 className="text-xl font-bold text-foreground">{employee.user?.firstName} {employee.user?.lastName}</h2>
-                                <p className="text-[10px] font-semibold text-primary uppercase tracking-[0.2em] mt-2 px-3 py-1 bg-primary/10 inline-block rounded-full">{employee.designation?.name || 'Staff'}</p>
+                                <h2 className="text-sm font-semibold text-foreground">{employee.user?.firstName} {employee.user?.lastName}</h2>
+                                <p className="text-[10px] font-semibold text-primary uppercase tracking-wide mt-1 px-2 py-0.5 bg-primary/10 inline-block rounded-md">{employee.designation?.name || 'Staff'}</p>
                                 {workMode?.policy && (
-                                    <div className="mt-4 flex justify-center">
-                                        <WorkModeBadge policy={workMode.policy} showHint />
+                                    <div className="mt-2 flex justify-center">
+                                        <WorkModeBadge policy={workMode.policy} />
                                     </div>
                                 )}
 
                                 {/* Birthday — captured so the admin gets a birthday alert */}
-                                <div className="mt-4 pt-4 border-t border-slate-50 flex items-center justify-center gap-2 text-xs">
+                                <div className="mt-2 pt-2 border-t border-border flex items-center justify-center gap-1.5 text-xs">
                                     <Icon name="Gift" size={14} className="text-primary" />
                                     {editingDob ? (
                                         <span className="flex items-center gap-1.5">
@@ -696,17 +695,17 @@ const EmployeeDetailsPage = () => {
                                 </div>
 
                                 {/* Quick stats — replaces the tall placeholder cards */}
-                                <div className="grid grid-cols-3 gap-2 mt-5 pt-5 border-t border-slate-50">
+                                <div className="grid grid-cols-3 gap-1 mt-2 pt-2 border-t border-border">
                                     <div>
-                                        <p className="text-lg font-bold text-foreground">{projects.length}</p>
+                                        <p className="text-sm font-semibold text-foreground">{projects.length}</p>
                                         <p className="text-[9px] font-bold text-muted-foreground/70 uppercase tracking-wide">Projects</p>
                                     </div>
                                     <div>
-                                        <p className="text-lg font-bold text-foreground">{tasks.length}</p>
+                                        <p className="text-sm font-semibold text-foreground">{tasks.length}</p>
                                         <p className="text-[9px] font-bold text-muted-foreground/70 uppercase tracking-wide">Tasks</p>
                                     </div>
                                     <div>
-                                        <p className="text-lg font-bold text-foreground">{leaves.length}</p>
+                                        <p className="text-sm font-semibold text-foreground">{leaves.length}</p>
                                         <p className="text-[9px] font-bold text-muted-foreground/70 uppercase tracking-wide">Leaves</p>
                                     </div>
                                 </div>
@@ -718,25 +717,25 @@ const EmployeeDetailsPage = () => {
                             )}
 
                             {/* Role / Department */}
-                            <div className="bg-card rounded-lg p-6 border border-border/60 shadow-sm">
-                                <h4 className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide mb-2">Internal Role</h4>
-                                <p className="text-base font-bold text-foreground">{employee.designation?.name || 'Staff Member'}</p>
+                            <div className="bg-card rounded-lg px-3 py-2.5 border border-border/60">
+                                <h4 className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Internal Role</h4>
+                                <p className="text-xs font-semibold text-foreground mt-0.5">{employee.designation?.name || 'Staff Member'}</p>
                                 <p className="text-xs text-muted-foreground/70 mt-1 font-medium">Mapped to {employee.department?.name || 'General'} Department</p>
                             </div>
 
                             {/* TIMELINE */}
-                            <div className="bg-card rounded-lg p-6 border border-border/60 shadow-sm">
-                                <h3 className="text-xs font-bold text-muted-foreground/70 uppercase tracking-wide mb-6">Career Journey</h3>
-                                <div className="space-y-6">
+                            <div className="bg-card rounded-lg px-3 py-2.5 border border-border/60">
+                                <h3 className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-2">Career Journey</h3>
+                                <div className="space-y-2">
                                     {timeline.map((item, index) => (
-                                        <div key={index} className="flex gap-4 relative">
-                                            {index !== timeline.length - 1 && <div className="absolute left-4 top-8 w-0.5 h-6 bg-muted"></div>}
-                                            <div className={`w-8 h-8 rounded-full ${item.color} flex items-center justify-center text-white shrink-0 shadow-sm `}>
-                                                <Icon name={item.icon} size={14} />
+                                        <div key={index} className="flex gap-2.5 relative">
+                                            {index !== timeline.length - 1 && <div className="absolute left-3 top-6 w-px h-4 bg-border"></div>}
+                                            <div className={`w-6 h-6 rounded-full ${item.color} flex items-center justify-center text-white shrink-0`}>
+                                                <Icon name={item.icon} size={12} />
                                             </div>
                                             <div>
-                                                <p className="text-sm font-bold text-foreground">{item.title}</p>
-                                                <p className="text-[10px] text-muted-foreground/70 font-bold uppercase mt-1">{item.date && item.date !== 'Active' ? fmtDate(item.date) : 'Active'}</p>
+                                                <p className="text-xs font-semibold text-foreground leading-tight">{item.title}</p>
+                                                <p className="text-[10px] text-muted-foreground font-medium uppercase">{item.date && item.date !== 'Active' ? fmtDate(item.date) : 'Active'}</p>
                                             </div>
                                         </div>
                                     ))}
@@ -745,11 +744,11 @@ const EmployeeDetailsPage = () => {
                         </div>
 
                         {/* RIGHT: Responsibilities & Records */}
-                        <div className="lg:col-span-8 space-y-6">
+                        <div className="lg:col-span-8 space-y-3">
 
-                            <div className="bg-card rounded-lg border border-border/60 shadow-sm overflow-hidden">
-                                <div className="px-6 py-4 border-b border-slate-50 bg-muted/20 flex items-center justify-between">
-                                    <h3 className="text-sm font-bold text-foreground">Responsibility Management</h3>
+                            <div className="bg-card rounded-lg border border-border/60 overflow-hidden">
+                                <div className="px-3 py-2 border-b border-border bg-muted/20 flex items-center justify-between">
+                                    <h3 className="text-xs font-semibold text-foreground">Responsibility Management</h3>
                                     <span className="text-[10px] font-bold text-muted-foreground/70 uppercase">Status: <span className="text-emerald-500">{employee.status}</span></span>
                                 </div>
 
@@ -761,15 +760,15 @@ const EmployeeDetailsPage = () => {
                                         if (isAdmin && !canBeAdmin && !isActive) return null;
 
                                         return (
-                                            <div key={role.id} className="px-6 py-4 flex items-start justify-between hover:bg-muted/30 transition-all">
-                                                <div className="flex-1">
-                                                    <div className="flex items-center gap-3 mb-1">
-                                                        <h4 className="text-sm font-bold text-foreground">{role.name === 'Manager' ? 'Department Oversight' : role.name === 'Admin' ? 'System Administration' : 'Standard Operations'}</h4>
-                                                        {isActive && <span className="px-2 py-0.5 bg-primary text-white text-[9px] font-bold rounded-full uppercase">Current</span>}
+                                            <div key={role.id} className="px-3 py-1.5 flex items-center justify-between gap-2 hover:bg-muted/30 transition-colors">
+                                                <div className="min-w-0">
+                                                    <div className="flex items-center gap-1.5">
+                                                        <h4 className="text-xs font-semibold text-foreground truncate">{role.name === 'Manager' ? 'Department Oversight' : role.name === 'Admin' ? 'System Administration' : 'Standard Operations'}</h4>
+                                                        {isActive && <span className="px-1.5 py-0.5 bg-primary text-white text-[9px] font-semibold rounded uppercase shrink-0">Current</span>}
                                                     </div>
-                                                    <p className="text-xs text-muted-foreground font-medium max-w-lg">{role.description || 'Access level definition.'}</p>
+                                                    <p className="text-[11px] text-muted-foreground truncate">{role.description || 'Access level definition.'}</p>
                                                 </div>
-                                                <button onClick={() => handleRoleChange(role.id, isActive ? 'revoke' : 'grant')} className={`px-4 py-2 rounded-xl text-[10px] font-bold transition-all shrink-0 ml-3 ${isActive ? 'bg-muted text-muted-foreground' : 'bg-sidebar text-white'}`}>
+                                                <button onClick={() => handleRoleChange(role.id, isActive ? 'revoke' : 'grant')} className={`h-6 px-2 rounded-md text-[10px] font-semibold transition-colors shrink-0 ${isActive ? 'bg-muted text-muted-foreground' : 'bg-sidebar text-white'}`}>
                                                     {isActive ? 'Revoke Access' : `Grant Access`}
                                                 </button>
                                             </div>
@@ -779,14 +778,14 @@ const EmployeeDetailsPage = () => {
                             </div>
 
                             {/* ===== UNIFIED RECORDS PANEL ===== */}
-                            <div className="bg-card rounded-lg border border-border/60 shadow-sm overflow-hidden">
-                                <div className="px-4 py-3 border-b border-slate-50 bg-muted/20 flex items-center gap-1.5 overflow-x-auto">
-                                    <h3 className="text-sm font-bold text-foreground mr-auto pl-2 shrink-0">Employee Records</h3>
+                            <div className="bg-card rounded-lg border border-border/60 overflow-hidden">
+                                <div className="px-3 py-2 border-b border-border bg-muted/20 flex items-center gap-1 overflow-x-auto">
+                                    <h3 className="text-xs font-semibold text-foreground mr-auto pl-1 shrink-0">Employee Records</h3>
                                     {RECORD_TABS.map((tab) => (
                                         <button
                                             key={tab.key}
                                             onClick={() => setProfileTab(tab.key)}
-                                            className={`px-3 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${profileTab === tab.key ? 'bg-sidebar text-white shadow-sm' : 'bg-muted text-muted-foreground hover:bg-border'}`}
+                                            className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors shrink-0 ${profileTab === tab.key ? 'bg-sidebar text-white' : 'text-muted-foreground hover:bg-muted'}`}
                                         >
                                             <span className="flex items-center gap-1.5"><Icon name={tab.icon} size={13} /> {tab.label}</span>
                                         </button>
@@ -795,24 +794,24 @@ const EmployeeDetailsPage = () => {
 
                                 {/* Attendance */}
                                 {profileTab === 'attendance' && (
-                                    <div className="p-6">
-                                        <div className="flex items-center gap-1.5 mb-5 w-fit bg-muted/60 p-1 rounded-xl">
-                                            <button onClick={() => setAttendanceView('calendar')} className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${attendanceView === 'calendar' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}>
-                                                <Icon name="Calendar" size={13} /> Calendar
+                                    <div className="p-3">
+                                        <div className="flex items-center gap-0.5 mb-2 w-fit bg-muted/60 p-0.5 rounded-md">
+                                            <button onClick={() => setAttendanceView('calendar')} className={`px-2 py-1 rounded text-xs font-medium flex items-center gap-1 ${attendanceView === 'calendar' ? 'bg-card text-foreground' : 'text-muted-foreground'}`}>
+                                                <Icon name="Calendar" size={12} /> Calendar
                                             </button>
-                                            <button onClick={() => setAttendanceView('timeline')} className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${attendanceView === 'timeline' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}>
-                                                <Icon name="List" size={13} /> Timeline
+                                            <button onClick={() => setAttendanceView('timeline')} className={`px-2 py-1 rounded text-xs font-medium flex items-center gap-1 ${attendanceView === 'timeline' ? 'bg-card text-foreground' : 'text-muted-foreground'}`}>
+                                                <Icon name="List" size={12} /> Timeline
                                             </button>
                                         </div>
                                         {attendanceView === 'calendar'
-                                            ? <AttendanceCalendar employeeId={id} />
+                                            ? <div className="max-w-[420px]"><AttendanceCalendar employeeId={id} compact /></div>
                                             : <AttendanceTimeline employeeId={id} />}
                                     </div>
                                 )}
 
                                 {/* Tasks */}
                                 {profileTab === 'tasks' && (
-                                    <div className="p-6">
+                                    <div className="p-3">
                                         {tasks.length === 0 ? (
                                             <EmptyState icon="CheckSquare" title="No tasks assigned" hint="Tasks assigned to this employee will appear here." />
                                         ) : (
@@ -839,7 +838,7 @@ const EmployeeDetailsPage = () => {
 
                                 {/* Projects */}
                                 {profileTab === 'projects' && (
-                                    <div className="p-6">
+                                    <div className="p-3">
                                         {projects.length === 0 ? (
                                             <EmptyState icon="Briefcase" title="No active projects" hint="Projects the employee is working on will appear here." />
                                         ) : (
@@ -866,7 +865,7 @@ const EmployeeDetailsPage = () => {
 
                                 {/* Leaves */}
                                 {profileTab === 'leaves' && (
-                                    <div className="p-6">
+                                    <div className="p-3">
                                         <div className="flex items-center justify-between mb-4 border-b border-border/40 pb-3">
                                             <p className="text-xs font-bold text-muted-foreground/70 uppercase tracking-wide">Leave History ({leaves.length})</p>
                                             <button
@@ -925,7 +924,7 @@ const EmployeeDetailsPage = () => {
 
                                 {/* Documents */}
                                 {profileTab === 'documents' && (
-                                    <div className="p-6">
+                                    <div className="p-3">
                                         <div className="flex items-center justify-between mb-4">
                                             <p className="text-xs font-bold text-muted-foreground/70 uppercase tracking-wide">Attached Files ({documents.length})</p>
                                             <input ref={fileInputRef} type="file" className="hidden" onChange={handleDocUpload} />
@@ -969,7 +968,7 @@ const EmployeeDetailsPage = () => {
 
                                 {/* Payslips */}
                                 {profileTab === 'payslips' && (
-                                    <div className="p-6">
+                                    <div className="p-3">
                                         {payslipRecords.length === 0 ? (
                                             <EmptyState icon="Wallet" title="No payslips available" hint="Payslip records will appear here after payroll is processed." />
                                         ) : (
@@ -1024,20 +1023,20 @@ const EmployeeDetailsPage = () => {
                 <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4" onClick={() => setPromoteModal(false)}>
                     <div className="bg-card w-full max-w-md rounded-2xl shadow-xl border border-border" onClick={(e) => e.stopPropagation()}>
                         <div className="px-6 py-4 border-b border-slate-50 flex items-center justify-between">
-                            <h3 className="text-sm font-bold text-foreground flex items-center gap-2"><Icon name="TrendingUp" size={16} className="text-emerald-600" /> Promote Employee</h3>
+                            <h3 className="text-sm font-bold text-foreground flex items-center gap-2"><Icon name="TrendingUp" size={16} className="text-emerald-600" /> Revise Salary / Promote Employee</h3>
                             <button onClick={() => setPromoteModal(false)} className="p-1 hover:bg-muted/60 rounded-lg text-muted-foreground/70"><Icon name="X" size={18} /></button>
                         </div>
                         <div className="p-6 space-y-4">
                             <div>
-                                <label className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">New Designation</label>
-                                <select value={promoteForm.designationId} onChange={(e) => setPromoteForm((f) => ({ ...f, designationId: e.target.value }))} className="mt-1 w-full border border-border rounded-lg px-3 py-2 text-sm bg-card">
-                                    <option value="">Select designation…</option>
-                                    {designations.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                                </select>
+                                <label className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">Revised Salary (₹ Monthly)</label>
+                                <input type="text" value={promoteForm.salary} onChange={(e) => setPromoteForm((f) => ({ ...f, salary: e.target.value }))} placeholder="e.g. 15000" className="mt-1 w-full border border-border rounded-lg px-3 py-2 text-sm" />
                             </div>
                             <div>
-                                <label className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">Revised Salary (optional)</label>
-                                <input type="text" value={promoteForm.salary} onChange={(e) => setPromoteForm((f) => ({ ...f, salary: e.target.value }))} placeholder="e.g. 45000" className="mt-1 w-full border border-border rounded-lg px-3 py-2 text-sm" />
+                                <label className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">New Designation (Optional)</label>
+                                <select value={promoteForm.designationId} onChange={(e) => setPromoteForm((f) => ({ ...f, designationId: e.target.value }))} className="mt-1 w-full border border-border rounded-lg px-3 py-2 text-sm bg-card">
+                                    <option value="">Keep current designation…</option>
+                                    {designations.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                                </select>
                             </div>
                             <div>
                                 <label className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">Effective Date</label>
@@ -1047,7 +1046,7 @@ const EmployeeDetailsPage = () => {
                         <div className="px-6 py-4 border-t border-slate-50 flex justify-end gap-2">
                             <button onClick={() => setPromoteModal(false)} className="px-4 py-2 text-xs font-bold text-muted-foreground rounded-xl hover:bg-muted/60">Cancel</button>
                             <button onClick={submitPromotion} disabled={savingPromotion} className="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl flex items-center gap-2 disabled:opacity-60">
-                                {savingPromotion && <Icon name="Loader" size={14} className="animate-spin" />} Apply Promotion
+                                {savingPromotion && <Icon name="Loader" size={14} className="animate-spin" />} Apply Revision
                             </button>
                         </div>
                     </div>

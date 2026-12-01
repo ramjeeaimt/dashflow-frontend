@@ -6,13 +6,13 @@ import Icon from '../../../components/AppIcon';
 import { FormSkeleton } from '../../../components/ui/Skeleton';
 
 const FieldGroup = ({ label, hint, children }) => (
-  <div className="py-5 border-b border-border last:border-0">
-    <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-      <div className="sm:w-64 flex-shrink-0">
-        <p className="text-sm font-semibold text-foreground">{label}</p>
-        {hint && <p className="text-xs text-muted-foreground/70 mt-0.5 leading-relaxed">{hint}</p>}
+  <div className="py-2 border-b border-border last:border-0">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+      <div className="sm:w-48 flex-shrink-0">
+        <p className="text-xs font-semibold text-foreground">{label}</p>
+        {hint && <p className="text-[11px] text-muted-foreground/70 mt-0.5 leading-snug">{hint}</p>}
       </div>
-      <div className="flex-1">{children}</div>
+      <div className="flex-1 min-w-0">{children}</div>
     </div>
   </div>
 );
@@ -244,25 +244,20 @@ const FinancePolicySettings = () => {
   if (loading) return <FormSkeleton />;
 
   return (
-    <div className="max-w-3xl mx-auto">
-      {/* Page title */}
-      <div className="mb-8">
-        <h3 className="text-lg font-semibold text-foreground">Finance Policy</h3>
-        <p className="text-sm text-muted-foreground mt-1">Configure who should receive alerts regarding payroll generation and finance updates.</p>
-      </div>
+    <div>
 
       {/* Finance & Payroll Alerts */}
-      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-border flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
+      <div className="bg-card border border-border rounded-lg overflow-hidden mb-2.5">
+        <div className="px-3 py-2 border-b border-border flex items-center gap-2">
+          <div className="w-6 h-6 rounded-md bg-emerald-50 flex items-center justify-center">
             <Icon name="DollarSign" size={16} className="text-emerald-600" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-foreground">Finance & Payroll Notifications</p>
-            <p className="text-xs text-muted-foreground/70">Manage who receives alerts when financial entries (credits/debits) are recorded or payroll is generated.</p>
+            <p className="text-xs font-semibold text-foreground">Finance & Payroll Notifications</p>
+            <p className="text-[11px] text-muted-foreground/70">Manage who receives alerts when financial entries (credits/debits) are recorded or payroll is generated.</p>
           </div>
         </div>
-        <div className="px-6">
+        <div className="px-3">
           <FieldGroup
             label="Finance & Payroll Alert Emails"
             hint="Email addresses that will automatically receive real-time notifications on every financial transaction (credit/debit) and payroll generation."
@@ -278,12 +273,12 @@ const FinancePolicySettings = () => {
                     value={newEmailInput}
                     onChange={(e) => setNewEmailInput(e.target.value)}
                     placeholder="Enter email to add..."
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring placeholder-slate-400 text-foreground"
+                    className="w-full pl-9 pr-3 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring placeholder-slate-400 text-foreground"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-sidebar text-white text-sm font-semibold rounded-lg hover:bg-sidebar transition-all shadow-sm flex items-center gap-1.5 whitespace-nowrap"
+                  className="px-2.5 py-1 bg-sidebar text-white text-xs font-semibold rounded-md hover:bg-sidebar transition-all flex items-center gap-1 whitespace-nowrap"
                 >
                   <Icon name="Plus" size={14} />
                   <span>Add</span>
@@ -321,17 +316,17 @@ const FinancePolicySettings = () => {
       </div>
 
       {/* Payroll Policies */}
-      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-border flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+      <div className="bg-card border border-border rounded-lg overflow-hidden mb-2.5">
+        <div className="px-3 py-2 border-b border-border flex items-center gap-2">
+          <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center">
             <Icon name="Settings" size={16} className="text-primary" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-foreground">Payroll Policies</p>
-            <p className="text-xs text-muted-foreground/70">Configure global allowances and overtime calculations.</p>
+            <p className="text-xs font-semibold text-foreground">Payroll Policies</p>
+            <p className="text-[11px] text-muted-foreground/70">Configure global allowances and overtime calculations.</p>
           </div>
         </div>
-        <div className="px-6">
+        <div className="px-3">
           <FieldGroup
             label="Allowance Amount"
             hint="Standard monthly allowance added to every generated payslip (positive integer)."
@@ -348,7 +343,7 @@ const FinancePolicySettings = () => {
                   const valStr = e.target.value;
                   set('allowanceAmount', valStr === '' ? '' : (parseInt(valStr) || 0));
                 }}
-                className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-foreground"
+                className="w-full pl-9 pr-3 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-foreground"
               />
             </div>
           </FieldGroup>
@@ -361,7 +356,7 @@ const FinancePolicySettings = () => {
               <select
                 value={form.overtimePolicy}
                 onChange={(e) => set('overtimePolicy', e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-foreground bg-card"
+                className="w-full px-3 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-foreground bg-card"
               >
                 <option value="fixed">Fixed Rate</option>
                 <option value="variable">Variable Rate (Based on exact working days & hours)</option>
@@ -386,7 +381,7 @@ const FinancePolicySettings = () => {
                     const valStr = e.target.value;
                     set('overtimeRatePerHour', valStr === '' ? '' : (parseInt(valStr) || 0));
                   }}
-                  className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-foreground"
+                  className="w-full pl-9 pr-3 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-foreground"
                 />
               </div>
             </FieldGroup>
@@ -411,7 +406,7 @@ const FinancePolicySettings = () => {
                       set('overtimeMultiplier', parseFloat(valStr));
                     }
                   }}
-                  className="w-full pl-3 pr-9 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-foreground"
+                  className="w-full pl-3 pr-9 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-foreground"
                 />
                 <span className="absolute inset-y-0 right-0 pr-3 flex items-center text-muted-foreground/70 pointer-events-none">
                   <span className="font-bold text-xs">%</span>
@@ -423,23 +418,23 @@ const FinancePolicySettings = () => {
       </div>
 
       {/* Payslip Email Template */}
-      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
+      <div className="bg-card border border-border rounded-lg overflow-hidden mb-2.5">
+        <div className="px-3 py-2 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+            <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center">
               <Icon name="Mail" size={16} className="text-primary" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-foreground">Payslip Attachment Template</p>
-              <p className="text-xs text-muted-foreground/70">Configure branding and HTML format for the generated payslip PDF attachment.</p>
+              <p className="text-xs font-semibold text-foreground">Payslip Attachment Template</p>
+              <p className="text-[11px] text-muted-foreground/70">Configure branding and HTML format for the generated payslip PDF attachment.</p>
             </div>
           </div>
         </div>
-        <div className="px-6 py-6 space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="px-3 py-3 space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {/* Logo Upload */}
-                <div className="bg-muted/60 p-5 rounded-lg border border-border">
-                    <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                <div className="bg-muted/60 p-2.5 rounded-md border border-border">
+                    <h3 className="text-xs font-semibold text-foreground mb-2 flex items-center gap-1.5">
                         <Icon name="Image" size={16} /> Company Logo
                     </h3>
                     <div className="space-y-4">
@@ -481,8 +476,8 @@ const FinancePolicySettings = () => {
                 </div>
 
                 {/* Signature Upload */}
-                <div className="bg-muted/60 p-5 rounded-lg border border-border">
-                    <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                <div className="bg-muted/60 p-2.5 rounded-md border border-border">
+                    <h3 className="text-xs font-semibold text-foreground mb-2 flex items-center gap-1.5">
                         <Icon name="Edit3" size={16} /> Owner Signature
                     </h3>
                     <div className="space-y-4">
@@ -527,7 +522,7 @@ const FinancePolicySettings = () => {
             {/* Email Template Editor */}
             <div className="border border-border rounded-lg overflow-hidden mt-6">
                 <div className="bg-muted/60 border-b border-border px-5 py-3 flex justify-between items-center">
-                    <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                    <h3 className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                         <Icon name={showPreview ? "Eye" : "Code"} size={16} /> {showPreview ? 'Salary Slip Preview' : 'HTML Format'}
                     </h3>
                     <div className="flex gap-3 items-center">
@@ -541,7 +536,7 @@ const FinancePolicySettings = () => {
                                     setShowPreview(true);
                                 }
                             }}
-                            className={`text-sm font-medium flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-colors ${
+                            className={`text-xs font-medium flex items-center gap-1 px-2 py-1 rounded-md border transition-colors ${
                                 showPreview
                                     ? 'bg-card border-border text-foreground hover:bg-muted'
                                     : 'bg-primary/10 border-primary/20 text-primary hover:bg-primary/20'
@@ -555,7 +550,7 @@ const FinancePolicySettings = () => {
 
                 <div className="p-0">
                     {showPreview ? (
-                        <div className="bg-card p-6 overflow-auto max-h-[500px]">
+                        <div className="bg-card p-3 overflow-auto max-h-64">
                             <div className="border border-dashed border-border rounded-lg p-4 bg-background">
                                 <p className="text-xs text-muted-foreground mb-4 text-center uppercase tracking-wider font-semibold">Salary Slip Live Preview</p>
                                 <div 
@@ -568,7 +563,7 @@ const FinancePolicySettings = () => {
                         <textarea
                             value={emailTemplate}
                             onChange={(e) => setEmailTemplate(e.target.value)}
-                            className="w-full h-[400px] p-5 font-mono text-sm text-emerald-400 bg-slate-950 focus:outline-none"
+                            className="w-full h-56 p-3 font-mono text-xs text-emerald-400 bg-slate-950 focus:outline-none"
                             spellCheck="false"
                         />
                     )}
@@ -577,22 +572,22 @@ const FinancePolicySettings = () => {
         </div>
       </div>
       {/* Salary Email Body Template */}
-      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
+      <div className="bg-card border border-border rounded-lg overflow-hidden mb-2.5">
+        <div className="px-3 py-2 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+            <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center">
               <Icon name="Mail" size={16} className="text-primary" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-foreground">Salary Email Body Template</p>
-              <p className="text-xs text-muted-foreground/70">Configure the actual HTML body of the email that the employee will receive along with the payslip attachment.</p>
+              <p className="text-xs font-semibold text-foreground">Salary Email Body Template</p>
+              <p className="text-[11px] text-muted-foreground/70">Configure the actual HTML body of the email that the employee will receive along with the payslip attachment.</p>
             </div>
           </div>
         </div>
-        <div className="px-6 py-6 space-y-8">
+        <div className="px-3 py-3 space-y-3">
             <div className="border border-border rounded-lg overflow-hidden">
                 <div className="bg-muted/60 border-b border-border px-5 py-3 flex justify-between items-center">
-                    <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                    <h3 className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                         <Icon name={showBodyPreview ? "Eye" : "Code"} size={16} /> {showBodyPreview ? 'Email Body Preview' : 'Email Body HTML Format'}
                     </h3>
                     <div className="flex gap-3 items-center">
@@ -606,7 +601,7 @@ const FinancePolicySettings = () => {
                                     setShowBodyPreview(true);
                                 }
                             }}
-                            className={`text-sm font-medium flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-colors ${
+                            className={`text-xs font-medium flex items-center gap-1 px-2 py-1 rounded-md border transition-colors ${
                                 showBodyPreview
                                     ? 'bg-card border-border text-foreground hover:bg-muted'
                                     : 'bg-primary/10 border-primary/20 text-primary hover:bg-primary/20'
@@ -620,7 +615,7 @@ const FinancePolicySettings = () => {
 
                 <div className="p-0">
                     {showBodyPreview ? (
-                        <div className="bg-card p-6 overflow-auto max-h-[500px]">
+                        <div className="bg-card p-3 overflow-auto max-h-64">
                             <div className="border border-dashed border-border rounded-lg p-4 bg-background">
                                 <p className="text-xs text-muted-foreground mb-4 text-center uppercase tracking-wider font-semibold">Email Body Live Preview</p>
                                 <div 
@@ -633,7 +628,7 @@ const FinancePolicySettings = () => {
                         <textarea
                             value={salaryEmailBodyTemplate}
                             onChange={(e) => setSalaryEmailBodyTemplate(e.target.value)}
-                            className="w-full h-[400px] p-5 font-mono text-sm text-emerald-400 bg-slate-950 focus:outline-none"
+                            className="w-full h-56 p-3 font-mono text-xs text-emerald-400 bg-slate-950 focus:outline-none"
                             spellCheck="false"
                         />
                     )}
@@ -645,7 +640,7 @@ const FinancePolicySettings = () => {
       {/* Save */}
       <div className="flex items-center justify-end gap-3">
         {saved && (
-          <span className="flex items-center gap-1.5 text-sm text-emerald-600 font-medium">
+          <span className="flex items-center gap-1.5 text-xs text-emerald-600 font-medium">
             <Icon name="CheckCircle" size={16} />
             Saved successfully
           </span>
@@ -653,7 +648,7 @@ const FinancePolicySettings = () => {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex items-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary/90 text-white text-sm font-semibold rounded-xl shadow-sm transition-all disabled:opacity-60"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary/90 text-white text-xs font-semibold rounded-md transition-all disabled:opacity-60"
         >
           <Icon name="Save" size={16} />
           {saving ? 'Saving…' : 'Save Policy'}

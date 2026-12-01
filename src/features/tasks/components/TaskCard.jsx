@@ -13,11 +13,11 @@ const TaskCard = ({ task, onClick, draggable, onDragStart, onDragEnd, compact })
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       onClick={() => onClick?.(task)}
-      className={`group bg-card border border-border rounded-lg p-3 cursor-pointer hover:border-primary/40 hover:shadow-sm transition-all ${
+      className={`group bg-card border border-border rounded-md px-2.5 py-2 cursor-pointer hover:border-primary/40 hover:shadow-sm transition-all ${
         draggable ? 'active:cursor-grabbing' : ''
       }`}
     >
-      <div className="flex items-start justify-between gap-2 mb-2">
+      <div className="flex items-start justify-between gap-2 mb-1">
         <span
           className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium border ${priority.badge}`}
         >
@@ -30,7 +30,7 @@ const TaskCard = ({ task, onClick, draggable, onDragStart, onDragEnd, compact })
         )}
       </div>
 
-      <p className="text-sm font-medium text-foreground leading-snug mb-2 line-clamp-2">
+      <p className="text-[13px] font-medium text-foreground leading-snug mb-1.5 line-clamp-2">
         {task.title}
       </p>
 

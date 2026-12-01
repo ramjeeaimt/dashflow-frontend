@@ -35,10 +35,10 @@ const ZeroStateGuide = ({ onAddEmployee, onStartTour }) => {
   return (
     <div
       id="tour-zero-guide"
-      className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/[0.06] via-white to-[#f7f6fb] p-5 sm:p-6"
+      className="relative overflow-hidden rounded-lg border border-primary/20 bg-gradient-to-br from-primary/[0.06] via-white to-[#f7f6fb] p-3"
     >
-      <div className="flex flex-col lg:flex-row gap-6 items-center">
-        <div className="w-36 h-36 sm:w-44 sm:h-44 shrink-0">
+      <div className="flex flex-col lg:flex-row gap-3 items-center">
+        <div className="w-24 h-24 shrink-0">
           <LottiePlayer src="/lottie/empty-guide.json" className="w-full h-full" />
         </div>
 
@@ -46,14 +46,14 @@ const ZeroStateGuide = ({ onAddEmployee, onStartTour }) => {
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary mb-1.5">
             Get started
           </p>
-          <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
+          <h2 className="text-sm font-semibold tracking-tight text-foreground">
             Your workspace is ready — fill in the zeros.
           </h2>
-          <p className="mt-2 text-sm text-muted-foreground max-w-xl leading-relaxed">
-            Nothing is wrong. Add a few people and projects and this dashboard will come alive.
+          <p className="mt-1 text-xs text-muted-foreground max-w-xl">
+            Add a few people and projects and this dashboard will come alive.
           </p>
 
-          <div className="mt-5 grid sm:grid-cols-3 gap-3">
+          <div className="mt-3 grid sm:grid-cols-3 gap-2">
             {items.map((item) => (
               <div
                 key={item.title}

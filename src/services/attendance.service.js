@@ -125,6 +125,13 @@ export const attendanceService = {
         const response = await apiClient.post(API_ENDPOINTS.ATTENDANCE.WAIVE_LATE_BY_DATE, { employeeId, date, waived, reason });
         const resData = response.data;
         return resData?.data !== undefined ? resData.data : resData;
+    },
+
+    // Admin edit / manual override attendance for any date
+    async adminSaveDay(data) {
+        const response = await apiClient.post(API_ENDPOINTS.ATTENDANCE.SAVE_DAY, data);
+        const resData = response.data;
+        return resData?.data !== undefined ? resData.data : resData;
     }
 };
 

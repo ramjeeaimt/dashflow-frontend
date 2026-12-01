@@ -778,13 +778,13 @@ export const WorkModeSummary = ({ policy, requests = [] }) => {
 
   return (
     <div
-      className={`rounded-lg border p-4 ${
+      className={`rounded-lg border p-3 ${
         isRemote ? 'border-primary/25 bg-primary/5' : 'border-border bg-muted/30'
       }`}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-2.5">
         <span
-          className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+          className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 ${
             isRemote ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
           }`}
         >

@@ -17,10 +17,10 @@ const Filter = ({
     const hasFilters = Boolean(search || phase || budget || deadlineStatus || projectType) || sort !== "Priority";
 
     const selectClass =
-        "px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-ring outline-none transition-colors cursor-pointer";
+        "h-8 px-2.5 bg-card border border-border rounded-md text-xs text-foreground focus:border-primary focus:ring-1 focus:ring-ring outline-none transition-colors cursor-pointer";
 
     return (
-        <div className="px-4 sm:px-6 py-4 border-b border-border flex flex-wrap items-center gap-3">
+        <div className="px-3 py-2 border-b border-border flex flex-wrap items-center gap-2">
             <div className="relative flex-1 min-w-[220px]">
                 <Icon
                     name="Search"
@@ -32,7 +32,7 @@ const Filter = ({
                     placeholder="Search project or client…"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 bg-card border border-border rounded-lg text-sm focus:border-primary focus:ring-1 focus:ring-ring outline-none transition-colors"
+                    className="w-full h-8 pl-9 pr-3 bg-card border border-border rounded-md text-xs focus:border-primary focus:ring-1 focus:ring-ring outline-none transition-colors"
                 />
             </div>
 

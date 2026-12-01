@@ -50,19 +50,19 @@ const CompanySwitcher = () => {
         <div className="relative" ref={dropdownRef}>
             <button
                 onClick={toggleDropdown}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-muted/60 border border-transparent hover:border-border transition-all duration-200"
+                className="flex items-center gap-1.5 h-8 px-1.5 sm:px-2 rounded-md hover:bg-muted/60 transition-colors"
+                title={currentCompany.name}
             >
-                <div className="w-8 h-8 rounded bg-primary flex items-center justify-center text-white font-bold text-xs shadow-sm">
+                <div className="w-6 h-6 rounded bg-primary flex items-center justify-center text-white font-semibold text-[10px]">
                     {currentCompany.name?.[0]?.toUpperCase()}
                 </div>
-                <div className="hidden md:block text-left">
-                    <p className="text-xs font-bold text-foreground leading-none">{currentCompany.name}</p>
-                    <p className="text-[10px] text-muted-foreground font-medium mt-1">Active Workspace</p>
-                </div>
+                <span className="hidden lg:block text-xs font-medium text-foreground max-w-[96px] truncate">
+                    {currentCompany.name}
+                </span>
                 <Icon
                     name="ChevronDown"
-                    size={14}
-                    className={`text-muted-foreground/70 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                    size={12}
+                    className={`text-muted-foreground transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
                 />
             </button>
 

@@ -101,8 +101,8 @@ const ConfigurationStep = ({ formData, setFormData, errors, setErrors, miniStep 
     switch (step.key) {
       case 'locale':
         return (
-          <div className="space-y-6">
-            <Select
+          <div className="space-y-3">
+            <Select size="sm"
               label="Timezone"
               placeholder="Select your timezone"
               options={timezoneOptions}
@@ -113,7 +113,7 @@ const ConfigurationStep = ({ formData, setFormData, errors, setErrors, miniStep 
               searchable
               description="Used for all timestamps and scheduling"
             />
-            <Select
+            <Select size="sm"
               label="Primary Currency"
               placeholder="Select your currency"
               options={currencyOptions}
@@ -143,7 +143,7 @@ const ConfigurationStep = ({ formData, setFormData, errors, setErrors, miniStep 
 
       case 'schedule':
         return (
-          <div className="space-y-6">
+          <div className="space-y-3">
             <div>
               <label className="block text-sm font-medium text-foreground mb-2">
                 Working Days <span className="text-error">*</span>
@@ -251,17 +251,17 @@ const ConfigurationStep = ({ formData, setFormData, errors, setErrors, miniStep 
 
   return (
     <div>
-      <div className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary mb-2">
+      <div className="mb-4">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary mb-1">
           Configuration
         </p>
-        <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-foreground mb-2">
+        <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
           {step.title}
         </h2>
-        <p className="text-sm text-muted-foreground leading-relaxed">{step.description}</p>
+        <p className="text-xs text-muted-foreground mt-1 leading-snug">{step.description}</p>
       </div>
 
-      <div className="min-h-[160px]">{renderFields()}</div>
+      <div>{renderFields()}</div>
     </div>
   );
 };

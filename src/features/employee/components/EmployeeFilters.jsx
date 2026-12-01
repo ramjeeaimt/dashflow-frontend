@@ -56,100 +56,58 @@ const EmployeeFilters = ({
 
   const hasActiveFilters = filters?.department || filters?.branch || filters?.employmentType || filters?.status;
 
+  const filterFields = [
+    { value: filters?.department, options: departmentOptions, key: 'department' },
+    { value: filters?.branch, options: branchOptions, key: 'branch' },
+    { value: filters?.employmentType, options: employmentTypeOptions, key: 'employmentType' },
+    { value: filters?.status, options: statusOptions, key: 'status' },
+  ];
+
   return (
-    <div className="bg-card border-b border-border">
-      <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* Search Block */}
-        <div className="lg:col-span-4 p-6 border-b lg:border-b-0 lg:border-r border-border bg-muted/20">
-          <label className="text-xs font-semibold text-muted-foreground mb-2 block">Search Employees</label>
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Search by name, email, or ID..."
-              value={searchTerm}
-              onChange={(e) => onSearchChange(e?.target?.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-card border border-border text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 transition-all font-medium placeholder:text-muted-foreground/70"
-            />
-            <Icon 
-              name="Search" 
-              size={18} 
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/70" 
-            />
-          </div>
+    <div className="bg-card border-b border-border px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative w-full sm:w-64 sm:flex-none">
+          <input
+            type="text"
+            placeholder="Search name, email, or ID"
+            value={searchTerm}
+            onChange={(e) => onSearchChange(e?.target?.value)}
+            className="w-full h-8 pl-8 pr-3 bg-background border border-border text-xs rounded-md focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary/40 font-medium placeholder:text-muted-foreground/70"
+          />
+          <Icon
+            name="Search"
+            size={14}
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
         </div>
 
-        {/* Filters Block */}
-        <div className="lg:col-span-8 p-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[
-              { label: 'Department', value: filters?.department, options: departmentOptions, key: 'department' },
-              { label: 'Branch', value: filters?.branch, options: branchOptions, key: 'branch' },
-              { label: 'Job Type', value: filters?.employmentType, options: employmentTypeOptions, key: 'employmentType' },
-              { label: 'Status', value: filters?.status, options: statusOptions, key: 'status' }
-            ].map((f, i) => (
-              <div key={i} className="space-y-2">
-                <label className="text-xs font-semibold text-muted-foreground">{f.label}</label>
-                <div className="relative">
-                  <select
-                    value={f.value}
-                    onChange={(e) => onFilterChange(f.key, e.target.value)}
-                    className="w-full appearance-none pl-3 pr-8 py-2 border border-border bg-card text-xs font-semibold rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 transition-all cursor-pointer"
-                  >
-                    {f.options.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-                  </select>
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground/70">
-                    <Icon name="ChevronDown" size={14} />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Filter Metadata Bar */}
-      <div className="flex items-center justify-between px-6 py-4 bg-muted/50 border-t border-border">
-        <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-primary"></span>
-            <span className="text-xs font-semibold text-muted-foreground">
-              Found <span className="text-foreground">{resultCount} employees</span>
-            </span>
-          </div>
-          
-          {hasActiveFilters && (
-            <div className="flex items-center gap-2">
-               <span className="text-xs font-medium text-muted-foreground/70">Active:</span>
-               <div className="flex gap-2">
-                 {Object.entries(filters).map(([key, value]) => {
-                   if (!value) return null;
-                   return (
-                     <div key={key} className="flex items-center gap-2 px-3 py-1 bg-card border border-border rounded-full text-[10px] font-bold text-foreground shadow-sm animate-in fade-in zoom-in duration-200">
-                       <span className="capitalize">{value}</span>
-                       <button onClick={() => onFilterChange(key, '')} className="text-muted-foreground/70 hover:text-rose-500 transition-colors">
-                         <Icon name="X" size={12} />
-                       </button>
-                     </div>
-                   );
-                 })}
-               </div>
-            </div>
-          )}
-        </div>
-
-        <div className="flex items-center gap-3">
-          {hasActiveFilters && (
-            <button 
-              onClick={onClearFilters}
-              className="text-xs font-semibold text-rose-500 hover:text-rose-600 transition-colors mr-2"
+        {filterFields.map((f) => (
+          <div key={f.key} className="relative w-[calc(50%-0.25rem)] sm:w-[148px]">
+            <select
+              value={f.value}
+              onChange={(e) => onFilterChange(f.key, e.target.value)}
+              className="w-full appearance-none h-8 pl-2.5 pr-7 border border-border bg-background text-xs font-medium rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 cursor-pointer"
             >
-              Reset Filters
+              {f.options.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+            </select>
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground">
+              <Icon name="ChevronDown" size={13} />
+            </div>
+          </div>
+        ))}
+
+        <div className="flex items-center gap-2 ml-auto">
+          <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+            <span className="font-semibold text-foreground">{resultCount}</span> shown
+          </span>
+          {hasActiveFilters && (
+            <button
+              onClick={onClearFilters}
+              className="h-8 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Clear
             </button>
           )}
-          <button className="flex items-center space-x-2 px-4 py-2 bg-card border border-border text-foreground font-semibold rounded-xl text-xs hover:bg-muted/60 transition-all shadow-sm">
-            <Icon name="Filter" size={14} />
-            <span>Advanced</span>
-          </button>
         </div>
       </div>
     </div>

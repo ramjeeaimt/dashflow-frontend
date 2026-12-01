@@ -9,10 +9,7 @@ import BrandMark from '../../../components/BrandMark';
 import Icon from '../../../components/AppIcon';
 import Button from '../../../components/ui/Button';
 import LottiePlayer from '../../../components/ui/LottiePlayer';
-import {
-  SoftShapes,
-  HeroIllustration,
-} from '../../landing/components/LandingIllustrations';
+import { SoftShapes } from '../../landing/components/LandingIllustrations';
 
 const PANEL_COPY = {
   1: {
@@ -34,7 +31,7 @@ const PANEL_COPY = {
 
 const CompanyRegistration = () => {
   const navigate = useNavigate();
-  const { register, user } = useAuthStore();
+  const { register, registerCompany, user } = useAuthStore();
   const [currentStep, setCurrentStep] = useState(1);
   const [miniStep, setMiniStep] = useState(0);
   const [quickSetup, setQuickSetup] = useState(true);
@@ -280,8 +277,58 @@ const CompanyRegistration = () => {
     }
   };
 
+  const listsFor = (step) => {
+    if (step === 1) {
+      return quickSetup ? COMPANY_MINI_STEPS.filter((s) => s.required) : COMPANY_MINI_STEPS;
+    }
+    if (step === 2) {
+      const admin = getAdminMiniSteps(isLinking);
+      return quickSetup ? admin.filter((s) => s.required) : admin;
+    }
+    const config = CONFIG_MINI_STEPS;
+    return quickSetup ? config.filter((s) => s.required) : config;
+  };
+
+  const focusFieldErrors = (fieldErrors) => {
+    for (const step of [2, 1, 3]) {
+      const list = listsFor(step);
+      const index = list.findIndex((s) => (s.fields || []).some((f) => fieldErrors[f]));
+      if (index >= 0) {
+        setCurrentStep(step);
+        setMiniStep(index);
+        setErrors(fieldErrors);
+        setSubmitError('');
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const adminFieldErrors = () => {
+    if (isLinking) return {};
+    const next = {};
+    if (!formData.firstName?.trim()) next.firstName = 'First name is required';
+    if (!formData.lastName?.trim()) next.lastName = 'Last name is required';
+    if (!formData.email?.trim()) next.email = 'Email is required';
+    else if (!isValidEmail(formData.email)) next.email = 'Please enter a valid email address';
+    if (!formData.password) next.password = 'Password is required';
+    else if (formData.password.length < 8) next.password = 'Password must be at least 8 characters long';
+    else if (!isStrongPassword(formData.password)) {
+      next.password = 'Password must contain uppercase, lowercase, number, and special character';
+    }
+    if (!formData.confirmPassword) next.confirmPassword = 'Please confirm your password';
+    else if (formData.password !== formData.confirmPassword) next.confirmPassword = 'Passwords do not match';
+    return next;
+  };
+
   const handleComplete = async () => {
     if (!validateCurrentMini()) return;
+
+    const missingAdmin = adminFieldErrors();
+    if (Object.keys(missingAdmin).length) {
+      focusFieldErrors(missingAdmin);
+      return;
+    }
 
     setIsLoading(true);
     setSubmitError('');
@@ -312,7 +359,9 @@ const CompanyRegistration = () => {
         enablePayroll: formData.enablePayroll,
       };
 
-      const response = await register(registrationData);
+      const response = isLinking
+        ? await registerCompany(registrationData)
+        : await register(registrationData);
       const payload = response?.data || response;
       localStorage.setItem('user', JSON.stringify(payload.user || response.user));
       localStorage.setItem('companyRegistration', JSON.stringify(registrationData));
@@ -331,6 +380,20 @@ const CompanyRegistration = () => {
           (error.code === 'ERR_NETWORK' || !error.response
             ? 'Cannot reach the server. Make sure the backend is running on port 5002.'
             : 'Registration failed. Please try again.');
+
+      const lower = String(message).toLowerCase();
+      if (lower.includes('name, email, and password')) {
+        const fieldErrors = adminFieldErrors();
+        if (!Object.keys(fieldErrors).length) fieldErrors.password = message;
+        if (focusFieldErrors(fieldErrors)) return;
+      }
+      if (lower.includes('already registered') || lower.includes('email is required')) {
+        if (focusFieldErrors({ email: message })) return;
+      }
+      if (lower.includes('company name')) {
+        if (focusFieldErrors({ companyName: message })) return;
+      }
+
       setSubmitError(message);
     } finally {
       setIsLoading(false);
@@ -425,7 +488,7 @@ const CompanyRegistration = () => {
   return (
     <div className="min-h-screen flex bg-background">
       {/* Left — brand + illustration */}
-      <aside className="hidden lg:flex lg:w-[44%] relative flex-col justify-between overflow-hidden border-r border-border/60 bg-[#f7f6fb] p-10 xl:p-12">
+      <aside className="hidden lg:flex lg:w-[40%] relative flex-col justify-between overflow-hidden border-r border-border/60 bg-[#f7f6fb] p-6 xl:p-8">
         <SoftShapes className="absolute inset-0 w-full h-full pointer-events-none" />
 
         <div className="relative z-10">
@@ -434,19 +497,25 @@ const CompanyRegistration = () => {
           </Link>
         </div>
 
-        <div className="relative z-10 flex-1 flex flex-col justify-center py-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary mb-3">
+        <div className="relative z-10 flex-1 flex flex-col justify-center py-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary mb-1.5">
             {panel.eyebrow}
           </p>
-          <h1 className="font-display text-3xl xl:text-4xl font-semibold tracking-tight text-foreground max-w-sm leading-tight">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground max-w-sm leading-tight">
             {panel.title}
           </h1>
-          <p className="mt-3 text-sm text-muted-foreground max-w-sm leading-relaxed">
+          <p className="mt-1.5 text-xs text-muted-foreground max-w-sm leading-relaxed">
             {panel.body}
           </p>
 
-          <div className="mt-10 max-w-md">
-            <HeroIllustration className="w-full h-auto drop-shadow-sm" />
+          <div className="mt-6 max-w-sm">
+            <div className="w-full aspect-[16/10] overflow-hidden rounded-xl border border-border/60 shadow-sm bg-white">
+              <img
+                src="/images/onboarding-workspace.jpg"
+                alt="Team collaborating in a bright modern office"
+                className="w-full h-full object-cover"
+              />
+            </div>
           </div>
         </div>
 
@@ -457,7 +526,7 @@ const CompanyRegistration = () => {
             return (
               <div key={s.id} className="flex items-center gap-2">
                 <span
-                  className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
+                  className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold transition-colors ${
                     active
                       ? 'bg-primary text-white'
                       : done
@@ -485,7 +554,7 @@ const CompanyRegistration = () => {
 
       {/* Right — form column */}
       <main className="flex-1 flex flex-col min-h-screen">
-        <header className="flex items-center justify-between gap-4 px-6 sm:px-10 pt-6 pb-4">
+        <header className="flex items-center justify-between gap-3 px-5 sm:px-8 pt-4 pb-2">
           <Link to="/" className="lg:hidden inline-flex">
             <BrandMark size="sm" />
           </Link>
@@ -495,7 +564,7 @@ const CompanyRegistration = () => {
               variant={quickSetup ? 'default' : 'ghost'}
               size="sm"
               onClick={() => !quickSetup && toggleQuickSetup()}
-              className="rounded-full h-8 px-3 text-xs"
+              className="rounded-full h-7 px-2.5 text-[11px]"
             >
               Quick Setup
             </Button>
@@ -503,7 +572,7 @@ const CompanyRegistration = () => {
               variant={!quickSetup ? 'default' : 'ghost'}
               size="sm"
               onClick={() => quickSetup && toggleQuickSetup()}
-              className="rounded-full h-8 px-3 text-xs"
+              className="rounded-full h-7 px-2.5 text-[11px]"
             >
               Full Setup
             </Button>
@@ -511,8 +580,8 @@ const CompanyRegistration = () => {
         </header>
 
         {/* Single overall progress */}
-        <div className="px-6 sm:px-10">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+        <div className="px-5 sm:px-8">
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-1.5">
             <span>
               Question {miniStep + 1} of {activeMiniSteps.length}
             </span>
@@ -526,7 +595,7 @@ const CompanyRegistration = () => {
               style={{ width: `${overallProgress}%` }}
             />
           </div>
-          <div className="flex items-center gap-1.5 mt-3">
+          <div className="flex items-center gap-1 mt-2">
             {activeMiniSteps.map((s, i) => (
               <div
                 key={s.key}
@@ -543,14 +612,14 @@ const CompanyRegistration = () => {
           </div>
         </div>
 
-        <div className="flex-1 flex flex-col px-6 sm:px-10 py-8">
-          <div className="flex-1 max-w-lg w-full mx-auto lg:mx-0 lg:ml-4 xl:ml-10">
+        <div className="flex-1 flex flex-col px-5 sm:px-8 py-5">
+          <div className="max-w-md w-full mx-auto lg:mx-0">
             {renderStepContent()}
           </div>
 
-          <div className="max-w-lg w-full mx-auto lg:mx-0 lg:ml-4 xl:ml-10 mt-auto pt-6">
+          <div className="max-w-md w-full mx-auto lg:mx-0 pt-4">
             {submitError && (
-              <div className="mb-4 rounded-xl border border-error/20 bg-error/10 px-4 py-3 text-sm text-error">
+              <div className="mb-3 rounded-md border border-error/20 bg-error/10 px-3 py-2 text-xs text-error">
                 {submitError}
               </div>
             )}
@@ -569,7 +638,7 @@ const CompanyRegistration = () => {
           </div>
         </div>
 
-        <footer className="px-6 sm:px-10 py-4 text-center lg:text-left text-xs text-muted-foreground">
+        <footer className="px-5 sm:px-8 py-3 text-center lg:text-left text-[11px] text-muted-foreground">
           © {new Date().getFullYear()} Dashflow. All rights reserved.
         </footer>
       </main>

@@ -5,7 +5,6 @@ import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
 import Icon from '../../../components/AppIcon';
 import Button from '../../../components/ui/Button';
-import BreadcrumbNavigation from '../../../components/ui/BreadcrumbNavigation';
 import useAuthStore from '../../../store/useAuthStore';
 import financeService from '../../../services/finance.service';
 import { employeeService } from '../../../services/employee.service';
@@ -15,6 +14,12 @@ import PayrollReviewModal from '../components/PayrollReviewModal';
 import { usePayrollStore } from '../../../store/payrollStore';
 import { SkeletonRows } from '../../../components/ui/Skeleton';
 import { getPayrollPlaceholderData, interpolatePayrollTemplate, generateStandardPayslipId } from '../../../utils/payrollInterpolate';
+import SalaryHoldModal from '../components/SalaryHoldModal';
+import PayrollAttendanceModal from '../components/PayrollAttendanceModal';
+
+const formatInr = (value) =>
+    Math.round(Number(value) || 0).toLocaleString('en-IN');
+
 const PayrollPage = () => {
     const navigate = useNavigate();
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -77,6 +82,8 @@ const PayrollPage = () => {
     const [sendingEmails, setSendingEmails] = useState({});
     const [regeneratingIds, setRegeneratingIds] = useState({});
     const [creatingManualIds, setCreatingManualIds] = useState({});
+    const [holdModalPayroll, setHoldModalPayroll] = useState(null);
+    const [attendancePopup, setAttendancePopup] = useState(null);
 
     // ========== NEW: Review Modal state ==========
     const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
@@ -257,8 +264,19 @@ const PayrollPage = () => {
         const payrollMap = new Map();
         (payrollData || []).forEach(p => payrollMap.set(p.employeeId, p));
 
-        // Filter only active employees (inactive employees will not be shown or processed unless made active)
-        const activeEmployees = (employeesList || []).filter(e => (e.status || 'active').toLowerCase() === 'active');
+        const lastDayOfMonth = new Date(selectedYear, selectedMonth, 0).getDate();
+        const lastDayOfMonthStr = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}-${String(lastDayOfMonth).padStart(2, '0')}`;
+
+        // Filter only active employees who were hired on or before the end of the selected month
+        // (New employees hired in later months must NOT show in older month payout lists)
+        const activeEmployees = (employeesList || []).filter(e => {
+            if ((e.status || 'active').toLowerCase() !== 'active') return false;
+            if (payrollMap.has(e.id)) return true; // Keep if already generated
+            if (!e.hireDate) return true;
+            const hireDateStr = String(e.hireDate).slice(0, 10);
+            return hireDateStr <= lastDayOfMonthStr;
+        });
+
         const employeeIds = new Set(activeEmployees.map(e => e.id));
 
         const visibleEmployees = [...activeEmployees];
@@ -705,11 +723,6 @@ const PayrollPage = () => {
         setSidebarCollapsed(!sidebarCollapsed);
     };
 
-    const breadcrumbItems = [
-        { label: 'Dashboard', path: '/dashboard' },
-        { label: 'Payroll', path: '/payroll' },
-    ];
-
     return (
         <div className="min-h-screen bg-background">
             <Header onToggleSidebar={toggleMobileSidebar} />
@@ -721,13 +734,8 @@ const PayrollPage = () => {
             />
             <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-16 pb-8 flex flex-col min-h-screen`}>
                 <div className="p-4 sm:p-6">
-                    <BreadcrumbNavigation items={breadcrumbItems} />
-
                     <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
-                        <div>
-                            <h1 className="text-2xl font-bold text-foreground">Payroll Management</h1>
-                            <p className="text-muted-foreground mt-1">Manage employee salaries and disbursements</p>
-                        </div>
+                        <p className="text-muted-foreground text-xs">Manage employee salaries and disbursements</p>
                         <div className="flex flex-wrap items-center gap-3">
                             <div className="flex items-center gap-2 w-full sm:w-auto">
                                 <select
@@ -764,7 +772,7 @@ const PayrollPage = () => {
                     </div>
 
                     {/* Monthly Summary Stats Grid */}
-                    <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-7 gap-3 mb-6">
                         <div className="bg-card border border-border rounded-xl p-4 flex flex-col justify-between shadow-sm">
                             <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Total Employees</span>
                             <span className="text-xl font-bold text-foreground mt-2">{combinedPayrollData.length}</span>
@@ -799,6 +807,15 @@ const PayrollPage = () => {
                                 {combinedPayrollData.filter(r => r.isGenerated && r.status === 'paid').length}
                             </span>
                         </div>
+                        <div className="bg-card border border-border rounded-xl p-4 flex flex-col justify-between shadow-sm">
+                            <span className="text-[10px] font-bold text-orange-600 uppercase tracking-wider flex items-center gap-1">
+                                <Icon name="PauseCircle" size={11} />
+                                Hold Count
+                            </span>
+                            <span className="text-xl font-bold text-orange-500 mt-2">
+                                {combinedPayrollData.filter(r => r.isGenerated && r.status === 'hold').length}
+                            </span>
+                        </div>
                     </div>
 
                     {/* ========== NEW: Search input ========== */}
@@ -817,16 +834,16 @@ const PayrollPage = () => {
 
                     <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
                         <div className="overflow-x-auto scrollbar-thin scrollbar-thumb-border">
-                            <table className="w-full text-left border-collapse min-w-[800px] lg:min-w-full">
+                            <table className="w-full text-left border-collapse min-w-[1040px]">
                                 <thead>
                                     <tr className="bg-muted/50 border-b border-border">
-                                        <th className="px-3 sm:px-6 py-4 text-sm font-semibold text-foreground">Employee</th>
-                                        <th className="px-3 sm:px-6 py-4 text-sm font-semibold text-foreground">Basic Salary</th>
-                                        <th className="px-3 sm:px-6 py-4 text-sm font-semibold text-foreground">Allowances</th>
-                                        <th className="px-3 sm:px-6 py-4 text-sm font-semibold text-foreground">Deductions</th>
-                                        <th className="px-3 sm:px-6 py-4 text-sm font-semibold text-foreground whitespace-nowrap">Net Payable</th>
-                                        <th className="px-3 sm:px-6 py-4 text-sm font-semibold text-foreground">Status</th>
-                                        <th className="px-3 sm:px-6 py-4 text-sm font-semibold text-foreground text-right">Action</th>
+                                        <th className="px-4 sm:px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide whitespace-nowrap">Employee</th>
+                                        <th className="px-4 sm:px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide whitespace-nowrap">Basic Salary</th>
+                                        <th className="px-4 sm:px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide whitespace-nowrap">Allowances</th>
+                                        <th className="px-4 sm:px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide whitespace-nowrap">Deductions</th>
+                                        <th className="px-4 sm:px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide whitespace-nowrap">Net Payable</th>
+                                        <th className="px-4 sm:px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide whitespace-nowrap">Status</th>
+                                        <th className="px-4 sm:px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide whitespace-nowrap text-right">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border">
@@ -847,17 +864,24 @@ const PayrollPage = () => {
                                             </td>
                                         </tr>
                                     ) : (
-                                        combinedPayrollData.map((row) => (
+                                        combinedPayrollData.map((row) => {
+                                            const payslipId = row.isGenerated
+                                                ? generateStandardPayslipId(row, selectedMonth, selectedYear)
+                                                : '';
+                                            const leaveDeduction = Number(row.leaveDeduction) || 0;
+                                            const halfDeduction = Number(row.halfDeduction) || 0;
+                                            const showDeductionSplit = row.isGenerated && (leaveDeduction > 0 || halfDeduction > 0);
+                                            return (
                                             <React.Fragment key={row.id}>
                                                 <tr className="hover:bg-muted/30 transition-colors">
-                                                    <td className="px-3 sm:px-6 py-4">
-                                                        <div className="flex items-center space-x-3">
-                                                            <Link to={`/employees/${row.employeeId}`} className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs hover:bg-primary/20 transition-colors">
+                                                    <td className="px-4 sm:px-5 py-3.5 align-middle">
+                                                        <div className="flex items-center gap-3 min-w-[220px]">
+                                                            <Link to={`/employees/${row.employeeId}`} className="w-9 h-9 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs hover:bg-primary/20 transition-colors">
                                                                 {row.employee?.user?.firstName?.[0]}{row.employee?.user?.lastName?.[0]}
                                                             </Link>
-                                                            <div>
-                                                                <p className="text-sm font-medium text-foreground flex items-center gap-1.5 flex-wrap">
-                                                                    <Link to={`/employees/${row.employeeId}`} className="hover:text-primary hover:underline transition-colors font-semibold">
+                                                            <div className="min-w-0">
+                                                                <p className="text-sm font-semibold text-foreground leading-tight flex items-center gap-1.5 flex-wrap">
+                                                                    <Link to={`/employees/${row.employeeId}`} className="hover:text-primary hover:underline transition-colors whitespace-nowrap">
                                                                         {row.employee?.user?.firstName} {row.employee?.user?.lastName}
                                                                     </Link>
                                                                     {row.employee?.status?.toLowerCase() !== 'active' && (
@@ -866,68 +890,66 @@ const PayrollPage = () => {
                                                                         </span>
                                                                     )}
                                                                 </p>
-                                                                <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5 flex-wrap">
-                                                                    <span className="font-semibold text-foreground/80">{row.employee?.employeeCode}</span>
-                                                                    {row.isGenerated && (
-                                                                        <span
-                                                                            className="font-mono text-[10px] tracking-tight bg-muted/90 hover:bg-muted text-primary px-1.5 py-0.5 rounded border border-border/70 select-all cursor-pointer transition-colors"
-                                                                            title="Official Payslip ID (Click to copy)"
-                                                                            onClick={(e) => {
-                                                                                e.stopPropagation();
-                                                                                const pid = generateStandardPayslipId(row, selectedMonth, selectedYear);
-                                                                                navigator.clipboard?.writeText(pid);
-                                                                                toast.success(`Copied Payslip ID: ${pid}`);
-                                                                            }}
-                                                                        >
-                                                                            {generateStandardPayslipId(row, selectedMonth, selectedYear)}
-                                                                        </span>
-                                                                    )}
-                                                                </div>
+                                                                <p className="text-xs text-muted-foreground mt-0.5 whitespace-nowrap">
+                                                                    {row.employee?.employeeCode}
+                                                                </p>
+                                                                {payslipId && (
+                                                                    <button
+                                                                        type="button"
+                                                                        className="mt-1 block max-w-[220px] truncate text-left font-mono text-[10px] tracking-tight bg-muted/80 hover:bg-muted text-primary px-1.5 py-0.5 rounded border border-border/70 transition-colors"
+                                                                        title={`${payslipId} — click to copy`}
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            navigator.clipboard?.writeText(payslipId);
+                                                                            toast.success(`Copied Payslip ID: ${payslipId}`);
+                                                                        }}
+                                                                    >
+                                                                        {payslipId}
+                                                                    </button>
+                                                                )}
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td className="px-3 sm:px-6 py-4 text-sm">
-                                                        {row.isGenerated ? `₹${row.basicSalary}` : '-'}
+                                                    <td className="px-4 sm:px-5 py-3.5 text-sm whitespace-nowrap tabular-nums align-middle text-foreground">
+                                                        {row.isGenerated ? `₹${formatInr(row.basicSalary)}` : '—'}
                                                     </td>
-                                                    <td className="px-3 sm:px-6 py-4 text-sm text-green-600">
-                                                        {row.isGenerated ? `+₹${row.allowances}` : '-'}
+                                                    <td className="px-4 sm:px-5 py-3.5 text-sm text-emerald-600 whitespace-nowrap tabular-nums align-middle">
+                                                        {row.isGenerated ? `+₹${formatInr(row.allowances)}` : '—'}
                                                     </td>
-                                                    <td className="px-3 sm:px-6 py-4 text-sm text-red-600 relative group cursor-pointer">
+                                                    <td className="px-4 sm:px-5 py-3.5 align-middle whitespace-nowrap">
                                                         {row.isGenerated ? (
-                                                            <>
-                                                                <span className="border-b border-dashed border-red-300">-₹{row.deductions}</span>
-                                                                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:flex flex-col bg-sidebar text-white text-xs rounded shadow-sm p-3 z-50 min-w-[200px]">
-                                                                    <div className="text-muted-foreground/70 font-bold uppercase tracking-wider text-[10px] mb-2 border-b border-slate-600 pb-1">Deduction Breakdown</div>
-                                                                    <div className="flex justify-between mb-1">
-                                                                        <span className="text-muted-foreground/70">Leaves & Absences:</span>
-                                                                        <span className="font-semibold text-red-300">₹{row.leaveDeduction || 0}</span>
-                                                                    </div>
-                                                                    <div className="flex justify-between">
-                                                                        <span className="text-muted-foreground/70">Half-Days:</span>
-                                                                        <span className="font-semibold text-red-300">₹{row.halfDeduction || 0}</span>
-                                                                    </div>
-                                                                    <div className="border-t border-slate-600 mt-2 pt-1 flex justify-between font-bold">
-                                                                        <span>Total:</span>
-                                                                        <span className="text-red-400">₹{row.deductions || 0}</span>
-                                                                    </div>
-                                                                </div>
-                                                            </>
-                                                        ) : '-'}
+                                                            <div className="flex flex-col items-start gap-0.5">
+                                                                <span className="text-sm font-medium text-red-600 tabular-nums">
+                                                                    -₹{formatInr(Math.abs(Number(row.deductions) || 0))}
+                                                                </span>
+                                                                {showDeductionSplit && (
+                                                                    <span className="text-[11px] font-normal leading-tight text-muted-foreground">
+                                                                        {leaveDeduction > 0 && `Leave ₹${formatInr(leaveDeduction)}`}
+                                                                        {leaveDeduction > 0 && halfDeduction > 0 && ' · '}
+                                                                        {halfDeduction > 0 && `Half-day ₹${formatInr(halfDeduction)}`}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        ) : '—'}
                                                     </td>
-                                                    <td className="px-3 sm:px-6 py-4 text-sm font-bold text-foreground whitespace-nowrap">
-                                                        {row.isGenerated ? `₹${row.netSalary}` : '-'}
+                                                    <td className="px-4 sm:px-5 py-3.5 text-sm font-semibold text-foreground whitespace-nowrap tabular-nums align-middle">
+                                                        {row.isGenerated ? `₹${formatInr(row.netSalary)}` : '—'}
                                                     </td>
-                                                    <td className="px-3 sm:px-6 py-4">
-                                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${row.status === 'paid' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
-                                                                row.status === 'sent' ? 'bg-blue-100 text-blue-800 border border-blue-200' :
-                                                                    row.status === 'draft' ? 'bg-amber-100 text-amber-800 border border-amber-200' :
-                                                                        'bg-muted text-muted-foreground border border-border'
-                                                            }`}>
-                                                            {row.status.replace('-', ' ')}
+                                                    <td className="px-4 sm:px-5 py-3.5 align-middle whitespace-nowrap">
+                                                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                                                            row.status === 'paid' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
+                                                            row.status === 'sent' ? 'bg-blue-100 text-blue-800 border border-blue-200' :
+                                                            row.status === 'hold' ? 'bg-orange-100 text-orange-800 border border-orange-300 ring-1 ring-orange-400' :
+                                                            row.status === 'unpaid' ? 'bg-rose-100 text-rose-800 border border-rose-200' :
+                                                            row.status === 'draft' ? 'bg-amber-100 text-amber-800 border border-amber-200' :
+                                                            'bg-muted text-muted-foreground border border-border'
+                                                        }`}>
+                                                            {row.status === 'hold' && <Icon name="PauseCircle" size={10} />}
+                                                            {row.status === 'hold' ? 'ON HOLD' : row.status.replace('-', ' ')}
                                                         </span>
                                                     </td>
-                                                    <td className="px-3 sm:px-6 py-4">
-                                                        <div className="flex items-center justify-end space-x-2">
+                                                    <td className="px-4 sm:px-5 py-3.5 align-middle">
+                                                        <div className="flex items-center justify-end gap-2 whitespace-nowrap">
                                                             {!row.isGenerated ? (
                                                                 <>
                                                                     <button
@@ -986,7 +1008,15 @@ const PayrollPage = () => {
                                                                 </>
                                                             ) : (
                                                                 <>
-                                                                    {row.status === 'draft' ? (
+                                                                    {row.status === 'hold' ? (
+                                                                        <button
+                                                                            onClick={() => setHoldModalPayroll(row.record || row)}
+                                                                            className="flex items-center gap-1 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded-lg transition-all uppercase tracking-wider whitespace-nowrap shadow-xs"
+                                                                        >
+                                                                            <Icon name="CheckCircle2" size={11} />
+                                                                            Release Hold
+                                                                        </button>
+                                                                    ) : row.status === 'draft' ? (
                                                                         <>
                                                                             <button
                                                                                 onClick={() => setRegenerateConfirmModal({ isOpen: true, row })}
@@ -1012,19 +1042,53 @@ const PayrollPage = () => {
                                                                             >
                                                                                 Review & Send
                                                                             </button>
+                                                                            <button
+                                                                                onClick={() => setHoldModalPayroll(row.record || row)}
+                                                                                className="flex items-center gap-1 px-2.5 py-1 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-300 text-[10px] font-bold rounded-lg transition-all uppercase tracking-wider whitespace-nowrap"
+                                                                                title="Put salary on hold"
+                                                                            >
+                                                                                <Icon name="PauseCircle" size={11} />
+                                                                                Hold
+                                                                            </button>
                                                                         </>
                                                                     ) : row.status === 'sent' ? (
-                                                                        <button
-                                                                            onClick={() => {
-                                                                                setReviewPayroll(row.record ? { ...row.record, employee: row.employee || row.record.employee } : row);
-                                                                                setReviewModalMode('send');
-                                                                                setIsReviewModalOpen(true);
-                                                                            }}
-                                                                            className="px-3 py-1 bg-amber-500 text-white text-[10px] font-bold rounded-lg hover:bg-amber-600 transition-all uppercase tracking-wider whitespace-nowrap"
-                                                                        >
-                                                                            Update & Resend
-                                                                        </button>
+                                                                        <>
+                                                                            <button
+                                                                                onClick={() => {
+                                                                                    setReviewPayroll(row.record ? { ...row.record, employee: row.employee || row.record.employee } : row);
+                                                                                    setReviewModalMode('send');
+                                                                                    setIsReviewModalOpen(true);
+                                                                                }}
+                                                                                className="px-3 py-1 bg-amber-500 text-white text-[10px] font-bold rounded-lg hover:bg-amber-600 transition-all uppercase tracking-wider whitespace-nowrap"
+                                                                            >
+                                                                                Update & Resend
+                                                                            </button>
+                                                                            <button
+                                                                                onClick={() => setHoldModalPayroll(row.record || row)}
+                                                                                className="flex items-center gap-1 px-2.5 py-1 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-300 text-[10px] font-bold rounded-lg transition-all uppercase tracking-wider whitespace-nowrap"
+                                                                                title="Put salary on hold"
+                                                                            >
+                                                                                <Icon name="PauseCircle" size={11} />
+                                                                                Hold
+                                                                            </button>
+                                                                        </>
                                                                     ) : null}
+                                                                    <button
+                                                                        onClick={() => {
+                                                                            const person = row.employee?.user || {};
+                                                                            const name = `${person.firstName || ''} ${person.lastName || ''}`.trim() || 'Employee';
+                                                                            setAttendancePopup({
+                                                                                employeeId: row.employeeId,
+                                                                                year: selectedYear,
+                                                                                month: selectedMonth - 1,
+                                                                                label: name,
+                                                                            });
+                                                                        }}
+                                                                        className="p-2 text-muted-foreground/70 hover:text-primary hover:bg-primary/10 rounded-lg transition-all"
+                                                                        title="Attendance calendar"
+                                                                    >
+                                                                        <Icon name="Calendar" size={18} />
+                                                                    </button>
                                                                     <button
                                                                         onClick={() => {
                                                                             navigate(`/payroll/${row.record.id}`);
@@ -1067,7 +1131,8 @@ const PayrollPage = () => {
                                                     </td>
                                                 </tr>
                                             </React.Fragment>
-                                        ))
+                                            );
+                                        })
                                     )}
                                 </tbody>
                             </table>
@@ -1350,6 +1415,23 @@ const PayrollPage = () => {
                     </div>
                 </div>
             )}
+            {/* Salary Hold / Release Modal */}
+            <SalaryHoldModal
+                isOpen={!!holdModalPayroll}
+                onClose={() => setHoldModalPayroll(null)}
+                payroll={holdModalPayroll}
+                onUpdated={() => {
+                    fetchPayroll();
+                }}
+            />
+            <PayrollAttendanceModal
+                open={!!attendancePopup}
+                onClose={() => setAttendancePopup(null)}
+                employeeId={attendancePopup?.employeeId}
+                year={attendancePopup?.year}
+                month={attendancePopup?.month}
+                label={attendancePopup?.label}
+            />
         </div>
     );
 };

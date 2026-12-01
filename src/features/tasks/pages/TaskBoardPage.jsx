@@ -4,7 +4,6 @@ import {
 } from 'lucide-react';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
-import BreadcrumbNavigation from '../../../components/ui/BreadcrumbNavigation';
 import useAuthStore from '../../../store/useAuthStore';
 import { taskService } from '../../../services/task.service';
 import { projectService } from '../../../services/project.service';
@@ -167,13 +166,8 @@ const TaskBoardPage = () => {
     setFormOpen(true);
   };
 
-  const breadcrumbItems = [
-    { label: 'Dashboard', path: '/dashboard' },
-    { label: 'Work Management', path: '/task-management' },
-  ];
-
   const selectClass =
-    'px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-ring outline-none transition-colors';
+    'h-8 px-2.5 bg-card border border-border rounded-md text-xs text-foreground focus:border-primary focus:ring-1 focus:ring-ring outline-none transition-colors';
 
   return (
     <div className="min-h-screen bg-background">
@@ -185,31 +179,26 @@ const TaskBoardPage = () => {
         onMobileClose={() => setIsMobileSidebarOpen(false)}
       />
 
-      <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-16 pb-8`}>
-        <div className="p-4 sm:p-6 max-w-[1700px] mx-auto space-y-5">
-          <BreadcrumbNavigation items={breadcrumbItems} />
-
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold text-foreground tracking-tight">Tasks</h1>
-              <p className="text-sm text-muted-foreground mt-0.5">
+      <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-14 pb-6`}>
+        <div className="p-3 sm:p-4 md:p-5 max-w-[1700px] mx-auto space-y-3">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+            <p className="text-xs text-muted-foreground">
                 {counts.total} tasks · {counts.done} done
                 {counts.overdue > 0 && <span className="text-error"> · {counts.overdue} overdue</span>}
               </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="flex bg-muted rounded-lg p-1 gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex bg-muted rounded-md p-0.5 gap-0.5">
                 {VIEWS.map((v) => {
                   const Icon = v.icon;
                   return (
                     <button
                       key={v.key}
                       onClick={() => setView(v.key)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors ${
                         view === v.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
-                      <Icon size={15} />
+                      <Icon size={13} />
                       <span className="hidden sm:inline">{v.label}</span>
                     </button>
                   );
@@ -217,9 +206,9 @@ const TaskBoardPage = () => {
               </div>
               <button
                 onClick={() => openCreate('todo')}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors"
+                className="inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-primary-foreground text-xs font-medium rounded-md hover:bg-primary/90 transition-colors"
               >
-                <Plus size={16} />
+                <Plus size={14} />
                 <span className="hidden sm:inline">New task</span>
               </button>
             </div>
@@ -228,12 +217,12 @@ const TaskBoardPage = () => {
           {/* Filters */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative flex-1 min-w-[200px] max-w-sm">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search tasks…"
-                className="w-full pl-9 pr-3 py-2 bg-card border border-border rounded-lg text-sm focus:border-primary focus:ring-1 focus:ring-ring outline-none transition-colors"
+                className="w-full h-8 pl-8 pr-3 bg-card border border-border rounded-md text-xs focus:border-primary focus:ring-1 focus:ring-ring outline-none transition-colors"
               />
             </div>
             <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className={selectClass}>
@@ -257,7 +246,7 @@ const TaskBoardPage = () => {
               ))}
             </select>
             {myEmployeeId && (
-              <label className="inline-flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground cursor-pointer select-none">
+              <label className="inline-flex items-center gap-1.5 h-8 px-2 text-xs text-muted-foreground cursor-pointer select-none">
                 <input type="checkbox" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} className="rounded border-border accent-primary" />
                 My tasks
               </label>
@@ -268,7 +257,7 @@ const TaskBoardPage = () => {
           {loading ? (
             <PageSkeleton />
           ) : filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-24 text-center">
+            <div className="flex flex-col items-center justify-center py-12 text-center">
               <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center mb-4">
                 <CheckSquare size={22} className="text-muted-foreground" />
               </div>

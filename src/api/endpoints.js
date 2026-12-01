@@ -2,6 +2,7 @@ export const API_ENDPOINTS = {
     AUTH: {
         LOGIN: '/auth/login',
         REGISTER: '/auth/register',
+        REGISTER_COMPANY: '/auth/register/company',
         PROFILE: '/auth/profile',
     },
     ATTENDANCE: {
@@ -16,6 +17,7 @@ export const API_ENDPOINTS = {
         REVOKE: (employeeId) => `/attendance/revoke/${employeeId}`,
         WAIVE_LATE: (id) => `/attendance/${id}/waive-late`,
         WAIVE_LATE_BY_DATE: '/attendance/waive-late-by-date',
+        SAVE_DAY: '/attendance/admin/save-day',
     },
     EMPLOYEES: {
         BASE: '/employees',

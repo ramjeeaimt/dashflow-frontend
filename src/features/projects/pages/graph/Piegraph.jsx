@@ -81,20 +81,19 @@ const Piegraph = () => {
     return (
         <div className="w-full bg-card transition-all group">
             {/* Header */}
-            <div className="px-4 pt-4 pb-6 flex justify-between items-end">
-                <div className="space-y-1">
-                    <h3 className="text-lg font-bold text-foreground">Status Distribution</h3>
-                    <p className="text-xs text-muted-foreground font-medium italic">Project layout by phase and activity</p>
+            <div className="px-1 pt-1 pb-2 flex justify-between items-end">
+                <div>
+                    <h3 className="text-sm font-semibold text-foreground">Status Distribution</h3>
+                    <p className="text-[11px] text-muted-foreground">Project layout by phase and activity</p>
                 </div>
                 <div className="text-right">
-                    <p className="text-[10px] text-muted-foreground/70 font-bold uppercase tracking-wider mb-0.5">Total Records</p>
-                    <p className="text-2xl font-bold text-foreground">{total}</p>
+                    <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">Total Records</p>
+                    <p className="text-lg font-semibold text-foreground leading-tight">{total}</p>
                 </div>
             </div>
 
-            {/* Chart + Legend */}
-            <div className="flex flex-col xl:flex-row items-center p-4 gap-8">
-                <div className="w-full xl:w-1/2 h-[260px]">
+            <div className="flex flex-col xl:flex-row items-center gap-3">
+                <div className="w-full xl:w-1/2 h-[150px]">
                     <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                             <Pie
@@ -102,8 +101,8 @@ const Piegraph = () => {
                                 activeShape={renderActiveShape}
                                 data={visibleData}
                                 cx="50%" cy="50%"
-                                innerRadius={70}
-                                outerRadius={90}
+                                innerRadius={42}
+                                outerRadius={58}
                                 dataKey="value"
                                 onMouseEnter={(_, index) => setActiveIndex(index)}
                                 isAnimationActive={true}
@@ -120,14 +119,14 @@ const Piegraph = () => {
                 </div>
 
                 {/* Legend Items */}
-                <div className="w-full xl:w-1/2 grid grid-cols-1 gap-3">
+                <div className="w-full xl:w-1/2 grid grid-cols-1 gap-1.5">
                     {statusData.map((item) => {
                         const isHidden = hidden.includes(item.name);
                         return (
                             <button
                                 key={item.name}
                                 onClick={() => toggleLegend(item.name)}
-                                className={`flex items-center justify-between p-4 rounded-xl transition-all duration-200 ${
+                                className={`flex items-center justify-between px-2.5 py-1.5 rounded-md transition-colors ${
  isHidden ? "bg-muted/60 opacity-40" : "bg-muted/60 hover:bg-muted"
  }`}
                             >

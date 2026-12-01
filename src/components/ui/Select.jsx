@@ -24,6 +24,7 @@ const Select = React.forwardRef(({
     name,
     onChange,
     onOpenChange,
+    size = "default",
     ...props
 }, ref) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -104,7 +105,9 @@ const Select = React.forwardRef(({
                 <label
                     htmlFor={selectId}
                     className={cn(
-                        "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-2 block",
+                        size === "sm"
+                            ? "text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-1 block"
+                            : "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-2 block",
                         error ? "text-destructive" : "text-foreground"
                     )}
                 >
@@ -117,7 +120,9 @@ const Select = React.forwardRef(({
                     ref={ref}
                     id={selectId}
                     className={cn(
-                        "flex h-10 w-full items-center justify-between rounded-md border border-input bg-card text-black px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
+                        size === "sm"
+                            ? "flex h-8 w-full items-center justify-between rounded-md border border-input bg-card text-black px-2.5 py-1 text-xs ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                            : "flex h-10 w-full items-center justify-between rounded-md border border-input bg-card text-black px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
                         error && "border-destructive focus:ring-destructive",
                         !hasValue && "text-muted-foreground"
                     )}

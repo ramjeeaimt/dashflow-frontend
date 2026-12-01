@@ -141,37 +141,35 @@ export default function ApplicationsTab() {
   return (
     <div className="w-full">
       {/* ── Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4 animate-in fade-in slide-in-from-top-4 duration-700">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 gap-2">
         <div>
-          <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">Job Applications</h2>
-          <p className="text-gray-500 text-sm mt-0.5">Review and manage all candidate applications</p>
+          <h2 className="text-sm font-semibold text-foreground">Applications</h2>
+          <p className="text-muted-foreground text-xs mt-0.5">Review candidate applications</p>
         </div>
         <button
           onClick={() => setIsAddOpen(true)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-all shadow-sm "
+          className="inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-white rounded-md text-xs font-medium hover:bg-primary/90 transition-colors"
         >
-          <Icon name="UserPlus" size={18} />
-          Add Candidate
+          <Icon name="UserPlus" size={14} />
+          Add candidate
         </button>
       </div>
 
-      {/* ── Stats ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-3">
         {stats.map((s, i) => (
-          <div key={i} className="bg-card border border-gray-200 rounded-lg p-5 flex items-center gap-4 hover:shadow-md transition-all duration-300 ">
-            <div className={`w-11 h-11 rounded-lg ${s.color} flex items-center justify-center flex-shrink-0`}>
-              <Icon name={s.icon} size={22} />
+          <div key={i} className="bg-card border border-border rounded-lg px-3 py-2.5 flex items-center gap-2.5">
+            <div className={`w-8 h-8 rounded-md ${s.color} flex items-center justify-center flex-shrink-0`}>
+              <Icon name={s.icon} size={15} />
             </div>
             <div>
-              <p className="text-2xl font-bold text-gray-800">{s.value}</p>
-              <p className="text-xs text-gray-500 font-medium">{s.label}</p>
+              <p className="text-lg font-semibold text-foreground leading-tight">{s.value}</p>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wide">{s.label}</p>
             </div>
           </div>
         ))}
       </div>
 
-      {/* ── Toolbar ── */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-6 animate-in fade-in duration-700">
+      <div className="flex flex-col sm:flex-row gap-2 mb-3">
         <div className="relative flex-1">
           <Icon name="Search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
@@ -179,23 +177,23 @@ export default function ApplicationsTab() {
             placeholder="Search by name, role, or email..."
             value={filter.query}
             onChange={e => setFilter(f => ({ ...f, query: e.target.value }))}
-            className="w-full pl-9 pr-4 py-2 bg-card border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 transition-all"
+            className="w-full h-8 pl-8 pr-3 bg-card border border-border rounded-md text-xs focus:outline-none focus:ring-1 focus:ring-ring focus:border-primary"
           />
         </div>
         <select
           value={filter.status}
           onChange={e => setFilter(f => ({ ...f, status: e.target.value }))}
-          className="px-4 py-2 bg-card border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 cursor-pointer"
+          className="h-8 px-2.5 bg-card border border-border rounded-md text-xs focus:outline-none focus:ring-1 focus:ring-ring focus:border-primary cursor-pointer"
         >
           {ALL_STATUSES.map(s => <option key={s}>{s}</option>)}
         </select>
         {/* View toggle */}
-        <div className="flex items-center bg-card border border-gray-200 rounded-lg overflow-hidden">
+        <div className="flex items-center bg-card border border-border rounded-md overflow-hidden h-8">
           {[['table', 'LayoutList'], ['', 'Columns']].map(([v, icon]) => (
             <button
               key={v}
               onClick={() => setView(v)}
-              className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium transition-all ${view === v ? 'bg-primary text-white' : 'text-gray-500 hover:bg-gray-50'}`}
+              className={`flex items-center gap-1 px-2.5 h-full text-xs font-medium transition-colors ${view === v ? 'bg-primary text-white' : 'text-muted-foreground hover:bg-muted'}`}
             >
               <Icon name={icon} size={15} />
               <span className="capitalize">{v}</span>
@@ -206,7 +204,7 @@ export default function ApplicationsTab() {
 
       {/* ── Table View ── */}
       {view === 'table' && (
-        <div className="bg-card border border-gray-200 rounded-xl overflow-hidden shadow-sm animate-in fade-in duration-500">
+        <div className="bg-card border border-border rounded-lg overflow-hidden">
           {isLoading ? (
             <DataLoader message="Loading applications..." subMessage="Fetching the latest candidate profiles" size="medium" />
           ) : (
@@ -228,7 +226,7 @@ export default function ApplicationsTab() {
                   const avatarColor = AVATAR_COLORS[idx % AVATAR_COLORS.length];
                   return (
                     <tr key={app.id || app._id} className="hover:bg-gray-50 transition-colors group">
-                      <td className="px-5 py-4">
+                      <td className="px-3 py-2">
                         <div className="flex items-center gap-3">
                           <div className={`w-9 h-9 rounded-full ${avatarColor} flex items-center justify-center text-white text-xs font-bold flex-shrink-0`}>
                             {app.avatar || app.name?.[0]?.toUpperCase() || 'C'}
@@ -239,23 +237,23 @@ export default function ApplicationsTab() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-5 py-4">
+                      <td className="px-3 py-2">
                         <span className="text-sm font-medium text-gray-900">{app.job?.title || app.jobTitle || 'N/A'}</span>
                       </td>
-                      <td className="px-5 py-4">
+                      <td className="px-3 py-2">
                         <p className="text-xs text-gray-500">{app.email}</p>
                         <p className="text-xs text-gray-500">{app.phone}</p>
                       </td>
-                      <td className="px-5 py-4">
+                      <td className="px-3 py-2">
                         <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border ${sc.cls}`}>
                           <span className={`w-1.5 h-1.5 rounded-full ${sc.dot}`} />
                           {statusUp}
                         </span>
                       </td>
-                      <td className="px-5 py-4">
+                      <td className="px-3 py-2">
                         <span className="text-xs text-gray-500">{app.createdAt ? new Date(app.createdAt).toLocaleDateString() : (app.date || 'N/A')}</span>
                       </td>
-                      <td className="px-5 py-4">
+                      <td className="px-3 py-2">
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => setSelected(app)}

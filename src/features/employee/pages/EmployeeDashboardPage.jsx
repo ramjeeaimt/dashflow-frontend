@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
-import BreadcrumbNavigation from '../../../components/ui/BreadcrumbNavigation';
 import attendanceService from '../../../services/attendance.service';
 import employeeService from '../../../services/employee.service';
 import overtimeService from '../../../services/overtime.service';
@@ -94,10 +93,6 @@ const EmployeeDashboard = () => {
     }, [isAuthenticated, user?.id, fetchEmployeePayrolls]);
 
 
-
-    const breadcrumbItems = [
-        { label: 'Dashboard', path: '/dashboard' }
-    ];
 
     useEffect(() => {
         const timer = setInterval(() => {
@@ -276,13 +271,9 @@ const EmployeeDashboard = () => {
                 <div className="p-4 sm:p-6 max-w-7xl mx-auto">
                     {/* Welcome Header */}
                     <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8">
-                        <div>
-                            <BreadcrumbNavigation items={breadcrumbItems} />
-                            <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-foreground mb-1">My dashboard</h1>
-                            <p className="text-muted-foreground">
-                                Welcome back, {user?.firstName || 'Employee'}!
-                            </p>
-                        </div>
+                        <p className="text-muted-foreground">
+                            Welcome back, {user?.firstName || 'Employee'}!
+                        </p>
                         {/* <div>
                             <EmployeePayrollPage/>
                         </div> */}

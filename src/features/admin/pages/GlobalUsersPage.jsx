@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
 import apiClient from '../../../api/client';
-import BreadcrumbNavigation from '../../../components/ui/BreadcrumbNavigation';
 import { SkeletonRows } from '../../../components/ui/Skeleton';
 
 const GlobalUsersPage = () => {
@@ -31,12 +30,6 @@ const GlobalUsersPage = () => {
     fetchFounders();
   }, []);
 
-  const breadcrumbItems = [
-    { label: 'Dashboard', path: '/dashboard' },
-    { label: 'System Admin', path: '#' },
-    { label: 'Global Users', path: '/global-users' }
-  ];
-
   return (
     <div className="min-h-screen bg-background">
       <Header onToggleSidebar={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)} />
@@ -49,13 +42,9 @@ const GlobalUsersPage = () => {
 
       <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-16 pb-8 bg-muted/60 min-h-screen`}>
         <div className="p-4 sm:p-8 max-w-[1400px] mx-auto">
-          <div className="mb-8">
-            <BreadcrumbNavigation items={breadcrumbItems} />
-            <h1 className="text-3xl font-bold text-foreground mt-4">Global Founder Directory</h1>
-            <p className="text-muted-foreground text-sm font-medium mt-1">
-              List of all company owners and administrators across the platform.
-            </p>
-          </div>
+          <p className="text-muted-foreground text-sm mb-8">
+            List of all company owners and administrators across the platform.
+          </p>
 
           <div className="bg-card rounded-lg border border-border shadow-sm overflow-hidden">
             <div className="overflow-x-auto">

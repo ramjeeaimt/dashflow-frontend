@@ -33,7 +33,7 @@ const FinancialSummaryCard = ({ data, loading }) => {
   return (
     <div className="bg-card h-full flex flex-col justify-between transition-all duration-300">
       <div className="border-b border-border/60">
-        <div className="px-5 pt-5 pb-4 sm:px-6 sm:pt-6 sm:pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div className="px-3 pt-3 pb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
           <div className="space-y-1">
             <div className="flex items-center space-x-2 text-[10px] font-bold uppercase tracking-wide text-primary">
               <Icon name="Activity" size={14} />
@@ -46,36 +46,36 @@ const FinancialSummaryCard = ({ data, loading }) => {
           </div>
         </div>
 
-        <div className="px-5 pb-5 sm:px-6 sm:pb-6 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 bg-muted/30 pt-4">
+        <div className="px-3 pb-3 grid grid-cols-2 sm:grid-cols-4 gap-2 bg-muted/30 pt-2.5">
           {/* TURNOVER */}
-          <div className="bg-card p-4 rounded-lg border border-border shadow-sm space-y-1.5 min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground/70 truncate">Turnover</p>
-            <p className="text-base sm:text-lg xl:text-xl font-bold text-foreground tracking-tight tabular-nums whitespace-nowrap">{formatCurrency(turnover || 0)}</p>
+          <div className="bg-card p-2.5 rounded-md border border-border space-y-0.5 min-w-0">
+            <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/70 truncate">Turnover</p>
+            <p className="text-sm font-semibold text-foreground tracking-tight tabular-nums whitespace-nowrap">{formatCurrency(turnover || 0)}</p>
           </div>
 
           {/* NET PROFIT */}
-          <div className={`p-4 rounded-lg border shadow-sm space-y-1.5 min-w-0 ${netProfit >= 0 ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100'}`}>
-            <p className={`text-[10px] font-bold uppercase tracking-wide truncate ${netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>Net Profit</p>
-            <p className={`text-base sm:text-lg xl:text-xl font-bold tracking-tight tabular-nums whitespace-nowrap ${netProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
+          <div className={`p-2.5 rounded-md border space-y-0.5 min-w-0 ${netProfit >= 0 ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100'}`}>
+            <p className={`text-[10px] font-medium uppercase tracking-wide truncate ${netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>Net Profit</p>
+            <p className={`text-sm font-semibold tracking-tight tabular-nums whitespace-nowrap ${netProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
               {formatCurrency(netProfit || 0)}
             </p>
           </div>
 
           {/* PAYROLL */}
-          <div className="bg-card p-4 rounded-lg border border-border shadow-sm space-y-1.5 min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground/70 truncate">Payroll</p>
-            <p className="text-base sm:text-lg xl:text-xl font-bold text-foreground tracking-tight tabular-nums whitespace-nowrap">{formatCurrency(totalPayroll || 0)}</p>
+          <div className="bg-card p-2.5 rounded-md border border-border space-y-0.5 min-w-0">
+            <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/70 truncate">Payroll</p>
+            <p className="text-sm font-semibold text-foreground tracking-tight tabular-nums whitespace-nowrap">{formatCurrency(totalPayroll || 0)}</p>
           </div>
 
           {/* EXPENSES */}
-          <div className="bg-card p-4 rounded-lg border border-border shadow-sm space-y-1.5 min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground/70 truncate">Expenses</p>
-            <p className="text-base sm:text-lg xl:text-xl font-bold text-foreground tracking-tight tabular-nums whitespace-nowrap">{formatCurrency(totalExpenses || 0)}</p>
+          <div className="bg-card p-2.5 rounded-md border border-border space-y-0.5 min-w-0">
+            <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/70 truncate">Expenses</p>
+            <p className="text-sm font-semibold text-foreground tracking-tight tabular-nums whitespace-nowrap">{formatCurrency(totalExpenses || 0)}</p>
           </div>
         </div>
       </div>
 
-      <div className="p-5 sm:p-6 space-y-5">
+      <div className="p-3 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide">Budget Distribution</span>
           <div className="bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide rounded-lg shadow-sm flex items-center space-x-1.5 whitespace-nowrap">
@@ -84,7 +84,7 @@ const FinancialSummaryCard = ({ data, loading }) => {
           </div>
         </div>
         
-        <div className="h-6 w-full bg-muted/60 rounded-full p-1 flex">
+        <div className="h-4 w-full bg-muted/60 rounded-full p-0.5 flex">
           <div 
             style={{ width: `${payrollPct}%` }} 
             className="h-full bg-primary rounded-full transition-all duration-1000 ease-out flex items-center justify-center overflow-hidden shadow-sm"
@@ -99,8 +99,8 @@ const FinancialSummaryCard = ({ data, loading }) => {
           </div>
         </div>
         
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-5 border-t border-border/60">
-            <div className="flex flex-wrap items-center gap-4 sm:gap-8">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-2.5 border-t border-border/60">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-5">
                 <div className="flex items-center space-x-3">
                     <div className="w-2.5 h-2.5 rounded-full bg-primary"></div>
                     <span className="text-[11px] text-muted-foreground font-bold uppercase tracking-wide">{payrollPct.toFixed(0)}% Personnel</span>

@@ -101,10 +101,7 @@ const LeaveDashboard = ({ employeeId: propEmployeeId }) => {
           {/* 1. Header & Stats Component */}
           <div className="flex flex-col gap-8 mb-10">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-semibold text-foreground tracking-tight">My Leave Dashboard</h1>
-                <p className="text-sm text-muted-foreground font-medium">Manage and track your leave applications</p>
-              </div>
+              <p className="text-sm text-muted-foreground font-medium">Manage and track your leave applications</p>
               <div className="flex gap-2">
                 <div className="px-3 py-1.5 bg-muted rounded-md text-[10px] font-bold text-muted-foreground uppercase tracking-wide border border-border">
                   Active Session: {activeId.slice(0, 6)}

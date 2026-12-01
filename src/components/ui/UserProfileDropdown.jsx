@@ -91,73 +91,52 @@ const UserProfileDropdown = () => {
 
   return (
     <div className="relative" ref={dropdownRef}>
-      {/* Profile Button */}
       <button
         onClick={toggleDropdown}
-        className="flex items-center space-x-3 p-1.5 rounded-lg hover:bg-muted/50 transition-all duration-200 focus:outline-none"
+        className="flex items-center gap-1 h-8 px-1 rounded-md hover:bg-muted/50 transition-colors focus:outline-none"
+        title={userProfile?.name}
+        aria-label="Account menu"
       >
         <div className="relative">
-          {renderAvatar("w-9 h-9", "text-xs")}
-          <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full"></div>
+          {renderAvatar('w-7 h-7', 'text-[10px]')}
+          <div className="absolute -bottom-0.5 -right-0.5 w-2 h-2 bg-emerald-500 border border-white rounded-full" />
         </div>
-
-        <div className="hidden sm:block text-left">
-          <p className="text-xs font-bold text-foreground leading-none">{userProfile?.name}</p>
-          {/* <p className="text-[10px] text-muted-foreground/70 font-medium mt-1">{userProfile?.role}</p> */}
-        </div>
-
         <Icon
           name="ChevronDown"
-          size={14}
-          className={`hidden sm:block text-muted-foreground/70 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          size={12}
+          className={`hidden sm:block text-muted-foreground transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
 
-      {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute top-full right-0 mt-2 w-72 bg-card border border-border rounded-xl shadow-sm z-50 overflow-hidden">
-          {/* User Info Header */}
+        <div className="absolute top-full right-0 mt-1.5 w-64 bg-card border border-border rounded-lg shadow-sm z-50 overflow-hidden">
           <button
             onClick={() => handleNavigation('/profile')}
-            className="w-full text-left p-4 bg-muted/50 border-b border-border hover:bg-muted/60 transition-colors flex items-center justify-between outline-none group"
+            className="w-full text-left px-3 py-2.5 bg-muted/40 border-b border-border hover:bg-muted/60 transition-colors flex items-center gap-2.5 outline-none"
           >
-            <div className="flex items-center space-x-3">
-              {renderAvatar("w-12 h-12", "text-base")}
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-foreground truncate">{userProfile?.name}</p>
-                <p className="text-[11px] text-muted-foreground truncate font-medium">{userProfile?.email}</p>
-              </div>
+            {renderAvatar('w-9 h-9', 'text-xs')}
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-semibold text-foreground truncate">{userProfile?.name}</p>
+              <p className="text-[10px] text-muted-foreground truncate">{userProfile?.email}</p>
             </div>
-            <Icon name="ChevronRight" size={14} className="text-muted-foreground/70 group-hover:translate-x-0.5 transition-transform" />
+            <Icon name="ChevronRight" size={13} className="text-muted-foreground shrink-0" />
           </button>
 
-          {/* Menu Items */}
           <div className="py-1">
             {menuItems?.map((item, index) => (
               <button
                 key={index}
                 onClick={item?.action}
-                className={`w-full flex items-start space-x-3 px-4 py-3 text-left hover:bg-muted/60 transition-colors ${item?.variant === 'destructive' ? 'text-red-600' : 'text-foreground'
- }`}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 text-left hover:bg-muted/60 transition-colors ${item?.variant === 'destructive' ? 'text-red-600' : 'text-foreground'}`}
               >
                 <Icon
                   name={item?.icon}
-                  size={16}
-                  className={`mt-0.5 ${item?.variant === 'destructive' ? 'text-red-500' : 'text-muted-foreground/70'}`}
+                  size={14}
+                  className={item?.variant === 'destructive' ? 'text-red-500' : 'text-muted-foreground'}
                 />
-                <div className="flex-1">
-                  <p className="text-xs font-bold">{item?.label}</p>
-                  <p className="text-[10px] text-muted-foreground/70 font-medium">{item?.description}</p>
-                </div>
+                <span className="text-xs font-medium">{item?.label}</span>
               </button>
             ))}
-          </div>
-
-          {/* Footer */}
-          <div className="p-3 border-t border-border bg-muted/30">
-            <p className="text-[10px] text-muted-foreground/70 text-center font-bold uppercase tracking-wide">
-              CRM Systems • 2026
-            </p>
           </div>
         </div>
       )}

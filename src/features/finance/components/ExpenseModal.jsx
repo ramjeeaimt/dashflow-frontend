@@ -119,7 +119,7 @@ const ExpenseModal = ({ isOpen, onClose, onSuccess, expenseToEdit = null }) => {
                 ...formData,
                 companyId: user.company.id,
                 amount: parseFloat(formData.amount),
-                projectId: formData.category === 'Project' ? (formData.projectId || null) : null
+                projectId: formData.projectId || null
             };
 
             if (expenseToEdit?.id) {
@@ -149,8 +149,8 @@ const ExpenseModal = ({ isOpen, onClose, onSuccess, expenseToEdit = null }) => {
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6">
             <div className="absolute inset-0 bg-background/80 backdrop-blur-sm transition-opacity" onClick={onClose} />
 
-            <div className="relative w-full max-w-lg bg-card border border-border rounded-lg shadow-sm overflow-hidden animate-in fade-in zoom-in duration-200">
-                <div className="flex items-center justify-between p-6 border-b border-border">
+            <div className="relative w-full max-w-lg bg-card border border-border rounded-lg shadow-sm overflow-hidden max-h-[90vh] flex flex-col animate-in fade-in zoom-in duration-200">
+                <div className="flex items-center justify-between p-6 border-b border-border shrink-0">
                     <div>
                         <h2 className="text-xl font-bold">{isEditing ? 'Edit Expense' : 'Add New Expense'}</h2>
                         <p className="text-xs text-muted-foreground mt-0.5">
@@ -165,7 +165,7 @@ const ExpenseModal = ({ isOpen, onClose, onSuccess, expenseToEdit = null }) => {
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-6 space-y-5">
+                <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto">
                     {/* Row 1: Title and Amount */}
                     <div className="grid grid-cols-12 gap-4">
                         <div className="col-span-8 space-y-1.5">
@@ -240,27 +240,25 @@ const ExpenseModal = ({ isOpen, onClose, onSuccess, expenseToEdit = null }) => {
                         </div>
                     </div>
 
-                    {/* Row 3: Link to Project (Conditional) */}
-                    {formData.category === 'Project' && (
-                        <div className="space-y-1.5 animate-in fade-in duration-200">
-                            <label className="text-sm font-semibold flex items-center gap-2">
-                                <Briefcase size={14} className="text-primary" /> Link to Project (Optional)
-                            </label>
-                            <select
-                                name="projectId"
-                                value={formData.projectId || ''}
-                                onChange={handleChange}
-                                className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all cursor-pointer"
-                            >
-                                <option value="">No linked project</option>
-                                {projects.map(proj => (
-                                    <option key={proj.id} value={proj.id}>
-                                        {proj.projectName}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                    )}
+                    {/* Row 3: Link to Project (Optional, always available) */}
+                    <div className="space-y-1.5">
+                        <label className="text-sm font-semibold flex items-center gap-2">
+                            <Briefcase size={14} className="text-primary" /> Project (Optional)
+                        </label>
+                        <select
+                            name="projectId"
+                            value={formData.projectId || ''}
+                            onChange={handleChange}
+                            className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all cursor-pointer"
+                        >
+                            <option value="">General / No specific project</option>
+                            {projects.map(proj => (
+                                <option key={proj.id} value={proj.id}>
+                                    {proj.projectName || proj.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
 
                     {/* Row 4: Payment Type and Status */}
                     <div className="grid grid-cols-2 gap-4">

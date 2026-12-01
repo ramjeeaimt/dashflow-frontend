@@ -227,10 +227,9 @@ const Dashboard = () => {
         onMobileClose={() => setIsMobileSidebarOpen(false)}
       />
 
-      <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'
- } pt-16 pb-12`}>
+      <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-14 pb-6`}>
         <motion.div
-          className="px-4 sm:px-8 py-8 max-w-[1440px] mx-auto space-y-10"
+          className="px-3 sm:px-4 lg:px-5 py-4 max-w-[1440px] mx-auto space-y-3"
           initial="hidden"
           animate="show"
           variants={{
@@ -243,13 +242,13 @@ const Dashboard = () => {
           <motion.div
             id="tour-greeting"
             variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }}
-            className="flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2"
           >
             <div>
-              <p className="text-xs text-muted-foreground mb-1.5">
+              <p className="text-[11px] text-muted-foreground">
                 {currentTime.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
               </p>
-              <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+              <h1 className="text-xl font-semibold tracking-tight text-foreground">
                 {currentTime.getHours() < 12 ? 'Good morning' : currentTime.getHours() < 17 ? 'Good afternoon' : 'Good evening'}
                 {user?.firstName ? `, ${user.firstName}` : ''}
               </h1>
@@ -258,9 +257,9 @@ const Dashboard = () => {
               <button
                 id="tour-add-employee"
                 onClick={() => setIsEmployeeModalOpen(true)}
-                className="inline-flex items-center gap-2 h-9 px-4 bg-primary text-primary-foreground text-sm font-medium rounded-lg shadow-sm shadow-primary/25 hover:bg-primary/90 transition-colors self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-primary-foreground text-xs font-medium rounded-md hover:bg-primary/90 transition-colors self-start sm:self-auto"
               >
-                <Icon name="UserPlus" size={15} />
+                <Icon name="UserPlus" size={14} />
                 Add employee
               </button>
             )}
@@ -280,7 +279,7 @@ const Dashboard = () => {
             <motion.div
               id="tour-metrics"
               variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }}
-              className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+              className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5"
             >
               {adminMetricsData?.map((metric, index) => (
                 <MetricsCard
@@ -301,33 +300,33 @@ const Dashboard = () => {
           {/* ── Bento: main chart + quick-actions rail ────────────────── */}
           <motion.div
             variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }}
-            className="grid grid-cols-1 lg:grid-cols-3 gap-4"
+            className="grid grid-cols-1 lg:grid-cols-3 gap-2.5"
           >
             {(isManagement || isTechnical) && (
-              <div id="tour-attendance" className="lg:col-span-2 bg-card p-6 rounded-lg border border-border card-shadow">
+              <div id="tour-attendance" className="lg:col-span-2 bg-card p-3 rounded-lg border border-border">
                 <AttendanceChart data={charts?.attendance} loading={loading} />
               </div>
             )}
 
             {filteredQuickActions.length > 0 && (
               <div className={(isManagement || isTechnical) ? '' : 'lg:col-span-3'}>
-                <div id="tour-quick-actions" className="bg-card rounded-lg border border-border card-shadow p-5 h-full">
-                  <h2 className="font-display text-sm font-semibold tracking-tight text-foreground mb-4">
+                <div id="tour-quick-actions" className="bg-card rounded-lg border border-border p-3 h-full">
+                  <h2 className="text-sm font-semibold tracking-tight text-foreground mb-2">
                     Quick actions
                   </h2>
-                  <div className={`grid gap-2 ${(isManagement || isTechnical) ? 'grid-cols-1' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
+                  <div className={`grid gap-1 ${(isManagement || isTechnical) ? 'grid-cols-1' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
                     {filteredQuickActions?.map((action, index) => (
                       <button
                         key={index}
                         onClick={action?.onClick}
-                        className="w-full flex items-center gap-3 p-3 rounded-md border border-transparent hover:border-border hover:bg-muted/60 text-left transition-colors group"
+                        className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md border border-transparent hover:border-border hover:bg-muted/60 text-left transition-colors group"
                       >
-                        <span className="w-8 h-8 rounded-md bg-muted text-muted-foreground flex items-center justify-center shrink-0">
-                          <Icon name={action?.icon} size={16} />
+                        <span className="w-7 h-7 rounded-md bg-muted text-muted-foreground flex items-center justify-center shrink-0">
+                          <Icon name={action?.icon} size={14} />
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-sm font-medium text-foreground truncate">{action?.title}</span>
-                          <span className="block text-xs text-muted-foreground truncate">{action?.description}</span>
+                          <span className="block text-xs font-medium text-foreground truncate">{action?.title}</span>
+                          <span className="block text-[11px] text-muted-foreground truncate">{action?.description}</span>
                         </span>
                         <Icon
                           name="ArrowRight"
@@ -346,15 +345,15 @@ const Dashboard = () => {
           {((isManagement || isTechnical) || (isFinance && financials)) && (
             <motion.div
               variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }}
-              className="grid grid-cols-1 lg:grid-cols-3 gap-4"
+              className="grid grid-cols-1 lg:grid-cols-3 gap-2.5"
             >
               {(isManagement || isTechnical) && (
-                <div className="bg-card p-6 rounded-lg border border-border card-shadow">
+                <div className="bg-card p-3 rounded-lg border border-border">
                   <ProductivityChart data={charts?.productivity} loading={loading} />
                 </div>
               )}
               {isFinance && financials && (
-                <div className={`bg-card rounded-lg border border-border card-shadow overflow-hidden ${(isManagement || isTechnical) ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
+                <div className={`bg-card rounded-lg border border-border overflow-hidden ${(isManagement || isTechnical) ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
                   <FinancialSummaryCard data={financials} loading={loading} />
                 </div>
               )}
@@ -365,17 +364,17 @@ const Dashboard = () => {
           {isManagement && feed?.recentActivity && (
             <motion.div
               variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }}
-              className="space-y-4"
+              className="space-y-2"
             >
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-semibold tracking-tight text-foreground">Recent activity</h2>
-                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <h2 className="text-xs font-semibold tracking-tight text-foreground">Recent activity</h2>
+                <span className="inline-flex items-center gap-1.5 text-[10px] text-muted-foreground">
                   <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                   Live
                 </span>
               </div>
 
-              <div className="bg-card border border-border rounded-xl card-shadow p-6">
+              <div className="bg-card border border-border rounded-lg p-3">
                 {loading ? (
                   <div className="space-y-4">
                     {Array.from({ length: 4 }).map((_, i) => (
@@ -387,30 +386,30 @@ const Dashboard = () => {
                     ))}
                   </div>
                 ) : feed.recentActivity.length > 0 ? (
-                  <ol className="relative border-l border-border ml-3 space-y-6">
+                  <ol className="relative border-l border-border ml-2 space-y-2">
                     {feed.recentActivity.map((log) => {
                       let iconName = 'Info';
                       if (log.type === 'task') iconName = 'CheckSquare';
                       else if (log.type === 'leave') iconName = 'Calendar';
 
                       return (
-                        <li key={log.id} className="relative pl-8">
-                          <span className="absolute -left-[13px] top-0 w-[26px] h-[26px] rounded-full bg-muted border border-border text-muted-foreground flex items-center justify-center">
-                            <Icon name={iconName} size={13} />
+                        <li key={log.id} className="relative pl-5">
+                          <span className="absolute -left-[9px] top-0.5 w-4 h-4 rounded-full bg-muted border border-border text-muted-foreground flex items-center justify-center">
+                            <Icon name={iconName} size={10} />
                           </span>
-                          <div className="flex items-start justify-between gap-4">
-                            <p className="text-sm text-foreground leading-snug">{log.message}</p>
-                            <span className="text-xs text-muted-foreground shrink-0 font-data">{log.time}</span>
+                          <div className="flex items-start justify-between gap-3">
+                            <p className="text-xs text-foreground leading-snug">{log.message}</p>
+                            <span className="text-[10px] text-muted-foreground shrink-0 font-data">{log.time}</span>
                           </div>
-                          <span className="text-xs text-muted-foreground/80 capitalize">{log.type}</span>
+                          <span className="text-[10px] text-muted-foreground/80 capitalize">{log.type}</span>
                         </li>
                       );
                     })}
                   </ol>
                 ) : (
-                  <div className="py-12 text-center text-muted-foreground flex flex-col items-center gap-2">
+                  <div className="py-6 text-center text-muted-foreground flex flex-col items-center gap-1.5">
                     <Icon name="Inbox" size={28} />
-                    <p className="text-sm">Nothing yet — activity will appear here.</p>
+                    <p className="text-xs">Nothing yet — activity will appear here.</p>
                   </div>
                 )}
               </div>

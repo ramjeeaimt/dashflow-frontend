@@ -60,94 +60,92 @@ const WorkFromHomeRequestManager = () => {
     };
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-                <div className="flex bg-muted p-1 rounded-lg w-fit border border-border shadow-inner">
+                <div className="flex bg-muted/60 p-0.5 rounded-md w-fit border border-border">
                     <button 
                         onClick={() => setActiveTab('pending')}
-                        className={`px-6 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-wide transition-all ${
+                        className={`px-3 py-1 rounded text-[11px] font-medium transition-colors ${
  activeTab === 'pending' 
- ? 'bg-card text-primary shadow-md' 
+ ? 'bg-card text-primary shadow-sm' 
  : 'text-muted-foreground hover:text-foreground'
  }`}
                     >
-                        Pending Requests
+                        Pending
                     </button>
                     <button 
                         onClick={() => setActiveTab('history')}
-                        className={`px-6 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-wide transition-all ${
+                        className={`px-3 py-1 rounded text-[11px] font-medium transition-colors ${
  activeTab === 'history' 
- ? 'bg-card text-primary shadow-md' 
+ ? 'bg-card text-primary shadow-sm' 
  : 'text-muted-foreground hover:text-foreground'
  }`}
                     >
-                        All History
+                        History
                     </button>
                 </div>
             </div>
 
             {activeTab === 'pending' ? (
                 loading ? (
-                    <div className="p-8 text-center text-muted-foreground/70 font-bold uppercase tracking-wide text-xs animate-pulse">
-                        Scanning for new requests...
+                    <div className="py-6 text-center text-muted-foreground text-xs">
+                        Loading requests…
                     </div>
                 ) : requests.length === 0 ? (
-                    <div className="p-12 text-center bg-muted/50 border border-dashed border-border rounded-lg">
-                        <div className="w-12 h-12 bg-card rounded-lg flex items-center justify-center text-muted-foreground/70 mx-auto mb-4 border border-border shadow-sm">
-                            <Icon name="Wind" size={24} />
-                        </div>
-                        <p className="text-sm font-bold text-muted-foreground/70">No pending Work From Home requests</p>
+                    <div className="py-6 text-center bg-muted/40 border border-dashed border-border rounded-lg">
+                        <p className="text-xs font-medium text-muted-foreground">No pending work-from-home requests</p>
                     </div>
                 ) : (
-                    <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm">
-                        <div className="px-8 py-5 border-b border-slate-50 bg-muted/50 flex justify-between items-center">
-                            <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-2">
-                                <Icon name="Home" size={16} className="text-primary" /> Pending Work From Home Approvals
+                    <div className="bg-card border border-border rounded-lg overflow-hidden">
+                        <div className="px-3 py-2 border-b border-border bg-muted/40 flex justify-between items-center">
+                            <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+                                <Icon name="Home" size={13} className="text-primary" /> Work from home
                             </h3>
-                            <span className="bg-primary text-white text-[9px] font-semibold px-2.5 py-1 rounded-lg">
-                                {requests.length} NEW
+                            <span className="bg-primary text-white text-[9px] font-semibold px-1.5 py-0.5 rounded">
+                                {requests.length}
                             </span>
                         </div>
                         
-                        <div className="divide-y divide-slate-50">
+                        <div className="divide-y divide-border/60">
                             {requests.map(req => (
-                                <div key={req.id} className="p-6 hover:bg-muted/30 transition-all flex items-center justify-between group">
-                                    <div className="flex items-center space-x-5">
-                                        <div className="w-12 h-12 rounded-lg bg-primary/10 border border-border flex items-center justify-center text-primary font-semibold shadow-sm transition-transform">
+                                <div key={req.id} className="px-3 py-2.5 hover:bg-muted/30 transition-colors flex items-center justify-between gap-3">
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                        <div className="w-8 h-8 rounded-full bg-primary/10 border border-border flex items-center justify-center text-primary text-xs font-semibold shrink-0">
                                             {req.employee?.user?.firstName?.[0] || 'E'}
                                         </div>
-                                        <div>
-                                            <p className="text-sm font-bold text-foreground leading-none">
+                                        <div className="min-w-0">
+                                            <p className="text-xs font-semibold text-foreground leading-tight truncate">
                                                 {req.employee?.user?.firstName} {req.employee?.user?.lastName}
                                             </p>
-                                            <p className="text-[10px] font-bold text-muted-foreground/70 mt-2 uppercase tracking-tighter flex items-center gap-1.5">
+                                            <p className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-1">
                                                 <Icon name="Calendar" size={10} /> {req.startDate} → {req.endDate}
                                             </p>
-                                            <p className="text-xs text-muted-foreground mt-3 font-medium bg-muted/60 px-3 py-2 rounded-xl border border-border inline-block italic">
-                                                "{req.reason}"
-                                            </p>
+                                            {req.reason && (
+                                              <p className="text-[11px] text-muted-foreground mt-1 truncate">
+                                                {req.reason}
+                                              </p>
+                                            )}
                                         </div>
                                     </div>
                                     
                                     <div className="flex items-center space-x-2">
                                         <button 
                                             onClick={() => handleDelete(req.id)}
-                                            className="p-3 text-muted-foreground/70 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all"
+                                            className="p-1.5 text-muted-foreground hover:text-rose-500 hover:bg-rose-50 rounded-md transition-colors"
                                             title="Delete permanently"
                                         >
-                                            <Icon name="Trash2" size={18} />
+                                            <Icon name="Trash2" size={14} />
                                         </button>
-                                        <div className="h-6 w-[1px] bg-muted mx-1" />
                                         <button 
                                             onClick={() => handleAction(req.id, 'REJECTED')}
-                                            className="p-3 bg-rose-50 text-rose-500 hover:bg-rose-100 rounded-xl transition-all"
+                                            className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-md transition-colors"
                                             title="Reject"
                                         >
-                                            <Icon name="X" size={18} />
+                                            <Icon name="X" size={14} />
                                         </button>
                                         <button 
                                             onClick={() => handleAction(req.id, 'APPROVED')}
-                                            className={`px-6 py-2.5 bg-primary text-white text-[11px] font-semibold rounded-xl hover:bg-primary/90 transition-all shadow-sm flex items-center gap-2 ${actionLoadingId === req.id ? 'opacity-60 cursor-not-allowed' : ''}`}
+                                            className={`h-7 px-2.5 bg-primary text-white text-[11px] font-medium rounded-md hover:bg-primary/90 transition-colors inline-flex items-center gap-1 ${actionLoadingId === req.id ? 'opacity-60 cursor-not-allowed' : ''}`}
                                             disabled={actionLoadingId === req.id}
                                         >
                                             {actionLoadingId === req.id ? (

@@ -4,7 +4,6 @@ import Sidebar from "../../../components/ui/Sidebar";
 import { useNavigate } from "react-router-dom";
 import { useProjectStore } from "features/projects";
 import useAuthStore from "../../../store/useAuthStore";
-import BreadcrumbNavigation from "../../../components/ui/BreadcrumbNavigation";
 import apiClient from "../../../api/client";
 import {
   FolderPlus, User, CreditCard, FileText, ChevronRight, ChevronLeft,
@@ -179,21 +178,12 @@ const AddProject = () => {
         onMobileClose={() => setIsMobileSidebarOpen(false)}
       />
 
-      <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-16 pb-8`}>
-        <div className="p-4 sm:p-6 md:p-8">
-          <BreadcrumbNavigation items={[{ label: "Dashboard", path: "/dashboard" }, { label: "Projects", path: "/projects" }, { label: "Add Project" }]} />
-
-          {/* Page Header */}
-          <div className="mb-8">
-            <div className="flex items-center gap-2 mb-1 text-primary font-bold text-xs uppercase tracking-wide">
-              <Sparkles size={14} /> New Project
-            </div>
-            <h1 className="text-3xl font-semibold text-foreground tracking-tight">Create Project</h1>
-            <p className="text-sm text-muted-foreground font-medium mt-1">Fill in the details to set up a new project</p>
-          </div>
+      <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-14 pb-6`}>
+        <div className="p-3 sm:p-4 md:p-5 max-w-[1100px] mx-auto">
+          <p className="text-xs text-muted-foreground mb-4">Fill in the details to set up a new project</p>
 
           {/* Modern Stepper */}
-          <div className="mb-10 bg-card border border-border rounded-lg p-6">
+          <div className="mb-4 bg-card border border-border rounded-lg p-3">
             <div className="flex items-center justify-between">
               {steps.map((s, i) => {
                 const StepIcon = s.icon;
@@ -204,20 +194,20 @@ const AddProject = () => {
                     <button
                       type="button"
                       onClick={() => setStep(s.num)}
-                      className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${isActive
+                      className={`flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-all ${isActive
  ? "bg-primary text-white shadow-sm "
  : isCompleted
  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
  : "bg-muted/60 text-muted-foreground/70 border border-border"
  }`}
                     >
-                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${isActive ? "bg-white/20" : isCompleted ? "bg-emerald-100" : "bg-muted"
+                      <div className={`w-7 h-7 rounded-md flex items-center justify-center ${isActive ? "bg-white/20" : isCompleted ? "bg-emerald-100" : "bg-muted"
  }`}>
                         {isCompleted ? <Check size={16} className="text-emerald-600" /> : <StepIcon size={16} />}
                       </div>
                       <div className="hidden md:block text-left">
                         <p className={`text-xs font-bold ${isActive ? "text-white/80" : ""}`}>Step {s.num}</p>
-                        <p className={`text-sm font-bold ${isActive ? "text-white" : ""}`}>{s.label}</p>
+                        <p className={`text-xs font-semibold ${isActive ? "text-white" : ""}`}>{s.label}</p>
                       </div>
                     </button>
                     {i < steps.length - 1 && (
@@ -241,12 +231,12 @@ const AddProject = () => {
           </div>
 
           {/* Form Card */}
-          <form onSubmit={handleSubmit} className="bg-card border border-border rounded-lg p-8 shadow-sm">
+          <form onSubmit={handleSubmit} className="bg-card border border-border rounded-lg p-4 sm:p-5 shadow-sm">
             {/* STEP 1 */}
             {step === 1 && (
-              <div className="space-y-6 animate-in fade-in">
+              <div className="space-y-4 animate-in fade-in">
                 <SectionHeader title="Project Information" icon={<FolderPlus size={16} className="text-primary" />} />
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid md:grid-cols-2 gap-3">
                   <InputField label="Project Name" name="projectName" value={formData.projectName} onChange={handleChange} placeholder="Enter project name" icon={<FolderPlus size={14} />} required />
                   <SelectField label="Phase" name="phase" value={formData.phase} onChange={handleChange} options={["Planning", "Development", "Testing", "Deployment", "Completed"]} />
                   <div className="flex items-center space-x-3 mt-1.5 md:col-span-2">
@@ -272,7 +262,7 @@ const AddProject = () => {
                       <div className="relative">
                         <div
                           onClick={() => setShowEmployeeDropdown(!showEmployeeDropdown)}
-                          className="w-full border border-border rounded-xl px-4 py-3 bg-card text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all cursor-pointer hover:border-border"
+                          className="w-full border border-border rounded-md px-3 py-2 bg-card text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all cursor-pointer hover:border-border"
                         >
                           {selectedEmployeeIds.length > 0 ? (
                             <div className="flex flex-wrap gap-2">
@@ -354,10 +344,10 @@ const AddProject = () => {
 
             {/* STEP 2: CLIENT WITH AUTO-SUGGEST */}
             {step === 2 && (
-              <div className="space-y-6 animate-in fade-in">
+              <div className="space-y-4 animate-in fade-in">
                 <SectionHeader title="Client Details" icon={<User size={16} className="text-primary" />} />
                 
-                <div className="flex items-center gap-6 mb-2">
+                <div className="flex items-center gap-3 mb-2">
                   <label className="flex items-center gap-2 text-sm font-medium text-foreground cursor-pointer">
                     <input 
                       type="radio" 
@@ -391,7 +381,7 @@ const AddProject = () => {
                   </label>
                 </div>
 
-                <div className="grid md:grid-cols-3 gap-6">
+                <div className="grid md:grid-cols-3 gap-3">
                   {clientMode === 'existing' ? (
                     <div className="flex flex-col gap-1.5">
                       <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
@@ -419,7 +409,7 @@ const AddProject = () => {
                             });
                           }
                         }}
-                        className="w-full border border-border rounded-xl px-4 py-3 bg-card text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all cursor-pointer"
+                        className="w-full border border-border rounded-md px-3 py-2 bg-card text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all cursor-pointer"
                       >
                         <option value="">-- Select a Client --</option>
                         {clientSuggestions.map((client, i) => (
@@ -437,7 +427,7 @@ const AddProject = () => {
                 </div>
 
                 <SectionHeader title="Company Info" icon={<Building2 size={16} className="text-primary" />} />
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid md:grid-cols-2 gap-3">
                   <InputField label="Company Name" value={formData.clientDetails.companyName} onChange={(e) => handleNestedChange("clientDetails", "companyName", e.target.value)} placeholder="Client's company name" icon={<Building2 size={14} />} disabled={clientMode === 'existing'} />
                   <InputField label="Website" value={formData.clientDetails.clientWebsite} onChange={(e) => handleNestedChange("clientDetails", "clientWebsite", e.target.value)} placeholder="https://..." icon={<Globe size={14} />} disabled={clientMode === 'existing'} />
                 </div>
@@ -447,9 +437,9 @@ const AddProject = () => {
 
             {/* STEP 3 */}
             {step === 3 && (
-              <div className="space-y-6 animate-in fade-in">
+              <div className="space-y-4 animate-in fade-in">
                 <SectionHeader title="Project Links" icon={<Link size={16} className="text-primary" />} />
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid md:grid-cols-2 gap-3">
                   <InputField label="GitHub Repository" value={formData.links.github} onChange={(e) => handleNestedChange("links", "github", e.target.value)} placeholder="https://github.com/..." icon={<Github size={14} />} />
                   <InputField label="Deployment URL" value={formData.links.deployment} onChange={(e) => handleNestedChange("links", "deployment", e.target.value)} placeholder="https://..." icon={<Globe size={14} />} />
                   <InputField label="Figma" value={formData.links.figma} onChange={(e) => handleNestedChange("links", "figma", e.target.value)} placeholder="https://figma.com/..." icon={<Palette size={14} />} />
@@ -457,13 +447,13 @@ const AddProject = () => {
                 </div>
 
                 <SectionHeader title="Finance" icon={<CreditCard size={16} className="text-primary" />} />
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid md:grid-cols-2 gap-3">
                   <InputField label="Total Budget (₹)" type="number" name="totalPayment" value={formData.totalPayment} onChange={handleChange} placeholder="0" icon={<CreditCard size={14} />} />
                   <InputField label="Received (₹)" type="number" name="paymentReceived" value={formData.paymentReceived} onChange={handleChange} placeholder="0" icon={<CreditCard size={14} />} />
                 </div>
 
                 {formData.totalPayment > 0 && (
-                  <div className="bg-muted/60 border border-border rounded-xl p-4">
+                  <div className="bg-muted/60 border border-border rounded-md p-3">
                     <div className="flex items-center justify-between text-xs font-bold text-muted-foreground mb-2">
                       <span>Payment Progress</span>
                       <span>{Math.round((Number(formData.paymentReceived || 0) / Number(formData.totalPayment)) * 100)}%</span>
@@ -483,17 +473,17 @@ const AddProject = () => {
 
             {/* STEP 4 */}
             {step === 4 && (
-              <div className="space-y-6 animate-in fade-in">
+              <div className="space-y-4 animate-in fade-in">
                 <SectionHeader title="Final Notes" icon={<FileText size={16} className="text-primary" />} />
                 <textarea
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                  className="w-full border border-border rounded-xl p-4 bg-card min-h-[180px] outline-none focus:border-primary focus:ring-2 focus:ring-ring/20 transition-all text-sm resize-none"
+                  className="w-full border border-border rounded-md p-3 bg-card min-h-[180px] outline-none focus:border-primary focus:ring-2 focus:ring-ring/20 transition-all text-sm resize-none"
                   placeholder="Additional instructions, special requirements, or notes about this project..."
                 />
 
                 {/* Summary Preview */}
-                <div className="bg-primary/10 border border-border rounded-xl p-6">
+                <div className="bg-primary/10 border border-border rounded-lg p-4">
                   <h4 className="text-xs font-bold text-primary uppercase tracking-wider mb-4 flex items-center gap-2">
                     <Sparkles size={14} /> Project Summary
                   </h4>
@@ -516,7 +506,7 @@ const AddProject = () => {
               <button
                 type="button"
                 onClick={step === 1 ? () => navigate("/projects") : () => setStep(step - 1)}
-                className="flex items-center gap-2 px-6 py-3 border border-border rounded-xl text-muted-foreground hover:bg-muted/60 hover:border-border transition-all font-bold text-sm"
+                className="flex items-center gap-1.5 h-8 px-3 border border-border rounded-md text-muted-foreground hover:bg-muted/60 hover:border-border transition-all font-medium text-xs"
               >
                 <ChevronLeft size={16} />
                 {step === 1 ? "Cancel" : "Back"}
@@ -527,7 +517,7 @@ const AddProject = () => {
               <button
                 type="button"
                 onClick={step === 4 ? handleSubmit : () => setStep(step + 1)}
-                className={`flex items-center gap-2 px-8 py-3 rounded-xl text-sm font-bold transition-all shadow-sm ${step === 4
+                className={`flex items-center gap-1.5 h-8 px-3 rounded-md text-xs font-medium transition-all ${step === 4
  ? "bg-emerald-500 text-white "
  : "bg-primary text-white "
  }`}
@@ -567,7 +557,7 @@ const InputField = ({ label, icon, ...props }) => (
     </label>
     <input
       {...props}
-      className="w-full border border-border rounded-xl px-4 py-3 bg-card text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all placeholder:text-muted-foreground/70"
+      className="w-full border border-border rounded-md px-3 py-2 bg-card text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all placeholder:text-muted-foreground/70"
     />
   </div>
 );
@@ -577,7 +567,7 @@ const SelectField = ({ label, options, ...props }) => (
     <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{label}</label>
     <select
       {...props}
-      className="w-full border border-border rounded-xl px-4 py-3 bg-card text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none appearance-none"
+      className="w-full border border-border rounded-md px-3 py-2 bg-card text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none appearance-none"
     >
       {options.map((o, i) => <option key={i} value={o}>{o}</option>)}
     </select>
@@ -587,7 +577,7 @@ const SelectField = ({ label, options, ...props }) => (
 const DynamicInputsArea = ({ step, fields, onAdd, onChange, onRemove }) => (
   <div className="pt-4 mt-4">
     {fields.length > 0 && (
-      <div className="grid md:grid-cols-2 gap-6 mb-4">
+      <div className="grid md:grid-cols-2 gap-3 mb-4">
         {fields.map((field) => (
           <div key={field.id} className="flex items-end gap-2 group">
             <div className="flex-1">

@@ -138,42 +138,40 @@ export default function JobsTab({ setActiveTab }) {
   return (
     <div className="w-full">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4 animate-in fade-in slide-in-from-top-4 duration-700">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 gap-2">
         <div>
-          <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">Job Postings</h2>
-          <p className="text-gray-500 text-sm mt-0.5">Manage and track all active job listings</p>
+          <h2 className="text-sm font-semibold text-foreground">Job postings</h2>
+          <p className="text-muted-foreground text-xs mt-0.5">Manage and track active listings</p>
         </div>
         <button
           onClick={() => { setEditingJob(null); setForm(EMPTY_FORM); setIsOpen(true); }}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors shadow-sm"
+          className="inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-white rounded-md text-xs font-medium hover:bg-primary/90 transition-colors"
         >
-          <Icon name="Plus" size="16" />
-          Post New Job
+          <Icon name="Plus" size="14" />
+          Post job
         </button>
       </div>
 
-      {/* Stats Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-3">
         {[
           { label: 'Total Postings', value: stats.total, icon: 'Briefcase', color: 'text-primary', bg: 'bg-primary/10' },
           { label: 'Active Jobs', value: stats.active, icon: 'CheckCircle', color: 'text-emerald-600', bg: 'bg-emerald-50' },
           { label: 'Paused Jobs', value: stats.paused, icon: 'PauseCircle', color: 'text-amber-600', bg: 'bg-amber-50' },
           { label: 'Total Applicants', value: stats.totalApplicants, icon: 'Users', color: 'text-primary', bg: 'bg-primary/10' },
         ].map((s, i) => (
-          <div key={i} className="bg-card border border-gray-200 rounded-lg p-4 flex items-center gap-3 transition-all duration-300">
-            <div className={`w-10 h-10 rounded-lg ${s.bg} flex items-center justify-center flex-shrink-0`}>
-              <Icon name={s.icon} size="18" className={s.color} />
+          <div key={i} className="bg-card border border-border rounded-lg px-3 py-2.5 flex items-center gap-2.5">
+            <div className={`w-8 h-8 rounded-md ${s.bg} flex items-center justify-center flex-shrink-0`}>
+              <Icon name={s.icon} size="15" className={s.color} />
             </div>
             <div>
-              <p className="text-xl font-semibold text-gray-800">{s.value}</p>
-              <p className="text-xs text-gray-500">{s.label}</p>
+              <p className="text-lg font-semibold text-foreground leading-tight">{s.value}</p>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wide">{s.label}</p>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Filters Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-6 animate-in fade-in duration-700">
+      <div className="flex flex-col sm:flex-row gap-2 mb-3">
         <div className="relative flex-1">
           <Icon name="Search" size="14" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
@@ -181,13 +179,13 @@ export default function JobsTab({ setActiveTab }) {
             placeholder="Search job title or department..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-card border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-ring"
+            className="w-full h-8 pl-8 pr-3 bg-card border border-border rounded-md text-xs focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring"
           />
         </div>
         <select
           value={filterStatus}
           onChange={e => setFilterStatus(e.target.value)}
-          className="px-3 py-2 bg-card border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-ring cursor-pointer"
+          className="h-8 px-2.5 bg-card border border-border rounded-md text-xs focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring cursor-pointer"
         >
           <option>All Status</option>
           <option>Active</option>
@@ -197,7 +195,7 @@ export default function JobsTab({ setActiveTab }) {
         <select
           value={filterType}
           onChange={e => setFilterType(e.target.value)}
-          className="px-3 py-2 bg-card border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-ring cursor-pointer"
+          className="h-8 px-2.5 bg-card border border-border rounded-md text-xs focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring cursor-pointer"
         >
           <option>All Types</option>
           <option>Full-time</option>
@@ -218,14 +216,14 @@ export default function JobsTab({ setActiveTab }) {
           <p className="text-gray-500 text-sm">No jobs match your filters</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 animate-in fade-in duration-500">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
           {filtered.map((job, idx) => {
             const sc = STATUS_CONFIG[job.status] || STATUS_CONFIG.Active;
             const tc = TYPE_COLORS[job.type] || TYPE_COLORS['Full-time'];
             return (
               <div
                 key={job.id || job._id}
-                className="bg-card border border-gray-200 rounded-lg p-4 hover:border-blue-300 hover:shadow-md transition-all duration-200 group"
+                className="bg-card border border-border rounded-lg p-3 hover:border-primary/40 transition-colors group"
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0 group-hover:bg-primary/10 transition-colors">

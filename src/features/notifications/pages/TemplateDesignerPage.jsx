@@ -237,52 +237,44 @@ const TemplateDesignerPage = () => {
         onMobileClose={() => setIsMobileSidebarOpen(false)}
       />
 
-      <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-16 pb-8`}>
-        <div className="mx-auto max-w-7xl p-4 sm:p-6">
-          {/* Top Bar */}
-          <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center gap-4">
+      <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-14 pb-6`}>
+        <div className="mx-auto max-w-7xl p-3 sm:p-4">
+          <div className="mb-3 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center gap-2">
               <button
                 onClick={() => navigate('/notifications/templates')}
-                className="p-2 bg-card rounded-lg border border-border text-muted-foreground hover:text-foreground transition-colors shadow-sm"
+                className="h-8 w-8 inline-flex items-center justify-center bg-card rounded-md border border-border text-muted-foreground hover:text-foreground transition-colors"
               >
-                <ChevronLeft size={20} />
+                <ChevronLeft size={16} />
               </button>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/70">
-                  Email Templates
-                </p>
-                <h1 className="mt-1 text-2xl font-semibold text-foreground">
-                  {id ? 'Edit Template' : 'Design Template'}
-                </h1>
-              </div>
+              <p className="text-[11px] text-muted-foreground">Email layout</p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <button
                 onClick={() => setShowForm(!showForm)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all shadow-md ${showForm ? 'bg-card border border-border text-muted-foreground hover:bg-muted/60' : 'bg-primary text-white hover:bg-primary/90'}`}
+                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-xs font-medium transition-colors ${showForm ? 'bg-card border border-border text-muted-foreground hover:bg-muted/60' : 'bg-primary text-white hover:bg-primary/90'}`}
               >
-                {showForm ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
-                {showForm ? 'Hide Editor' : 'Show Editor'}
+                {showForm ? <PanelLeftClose size={14} /> : <PanelLeftOpen size={14} />}
+                {showForm ? 'Hide editor' : 'Show editor'}
               </button>
               <button
                 onClick={handleSave}
-                className="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-lg text-sm font-bold shadow-sm hover:bg-primary/90 transition-all "
+                className="inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-white rounded-md text-xs font-medium hover:bg-primary/90 transition-colors"
               >
-                <Save size={18} /> Save Template
+                <Save size={14} /> Save
               </button>
             </div>
           </div>
 
           {feedback && (
-            <div className={`mb-6 p-4 rounded-xl border flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-300 ${feedback.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-rose-50 border-rose-200 text-rose-700'}`}>
+            <div className={`mb-3 px-3 py-2 rounded-md border flex items-center gap-2 ${feedback.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-rose-50 border-rose-200 text-rose-700'}`}>
               {feedback.type === 'success' ? <CheckCircle2 size={20} /> : <AlertCircle size={20} />}
               <p className="text-sm font-medium">{feedback.message}</p>
             </div>
           )}
 
-          <div className={`flex gap-8 items-start transition-all duration-500 relative`}>
+          <div className={`flex gap-3 items-start relative`}>
             {/* Floating Restore Button */}
             {!showForm && (
               <button
@@ -296,9 +288,9 @@ const TemplateDesignerPage = () => {
 
             {/* Editor Side */}
             {showForm && (
-              <div className="w-full lg:w-1/2 space-y-6 animate-in slide-in-from-left duration-500">
+              <div className="w-full lg:w-1/2 space-y-3">
                 <div className="bg-card rounded-lg border border-border shadow-sm overflow-hidden">
-                  <div className="border-b border-border bg-muted/50 px-6 py-4 flex items-center justify-between">
+                  <div className="border-b border-border bg-muted/50 px-3 py-2 flex items-center justify-between">
                     <h2 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
                       <Type size={16} className="text-primary" /> Content Editor
                     </h2>
@@ -310,29 +302,29 @@ const TemplateDesignerPage = () => {
                       <PanelLeftClose size={18} />
                     </button>
                   </div>
-                  <div className="p-6 space-y-6">
+                  <div className="p-3 space-y-3">
                     <div>
-                      <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wide mb-2">Template Name</label>
+                      <label className="block text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-1">Template Name</label>
                       <input
                         value={template.name}
                         onChange={(e) => setTemplate({ ...template, name: e.target.value })}
                         placeholder="e.g., Monthly Salary Release"
-                        className="w-full px-4 py-3 rounded-xl border border-border focus:border-primary focus:ring-4 focus:ring-ring transition-all outline-none text-foreground"
+                        className="w-full px-2.5 py-1.5 rounded-md border border-border focus:border-primary focus:ring-1 focus:ring-ring outline-none text-xs text-foreground"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wide mb-2">Subject Title</label>
+                      <label className="block text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-1">Subject Title</label>
                       <input
                         value={template.title}
                         onChange={(e) => setTemplate({ ...template, title: e.target.value })}
                         placeholder="Subject of the email"
-                        className="w-full px-4 py-3 rounded-xl border border-border focus:border-primary focus:ring-4 focus:ring-ring transition-all outline-none text-foreground font-medium"
+                        className="w-full px-2.5 py-1.5 rounded-md border border-border focus:border-primary focus:ring-1 focus:ring-ring outline-none text-xs text-foreground"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wide mb-2">Message Body (Rich Text)</label>
+                      <label className="block text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-1">Message Body</label>
 
                       <div className="flex flex-wrap items-center gap-1 mb-2 p-1 bg-muted/60 border border-border rounded-t-xl">
                         <button type="button" onClick={() => execCommand('bold')} className="p-2 hover:bg-card hover:shadow-sm rounded transition-all text-muted-foreground" title="Bold">
@@ -361,24 +353,24 @@ const TemplateDesignerPage = () => {
                         ref={editorRef}
                         contentEditable
                         onInput={handleEditorChange}
-                        className="w-full min-h-[400px] px-4 py-3 rounded-b-xl border border-t-0 border-border focus:border-primary focus:ring-4 focus:ring-ring transition-all outline-none text-foreground bg-card overflow-auto rich-editor"
+                        className="w-full min-h-[240px] px-2.5 py-2 rounded-b-md border border-t-0 border-border focus:border-primary focus:ring-1 focus:ring-ring outline-none text-xs text-foreground bg-card overflow-auto rich-editor"
                         data-placeholder="Type your message here..."
                       />
                     </div>
 
                     {/* Signature Settings Section */}
-                    <div className="pt-6 border-t border-border">
-                      <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <div className="pt-3 border-t border-border">
+                      <h3 className="text-[11px] font-semibold text-foreground uppercase tracking-wide mb-2 flex items-center gap-2">
                         ✍️ Edit Signature Details
                       </h3>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                         <div>
                           <label className="block text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide mb-1.5">Signature Team</label>
                           <input
                             value={template.signatureTeam || 'Team DIFMO'}
                             onChange={(e) => setTemplate({ ...template, signatureTeam: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-border focus:border-primary focus:ring-2 focus:ring-ring transition-all outline-none text-foreground text-sm animate-all"
+                            className="w-full px-2.5 py-1.5 rounded-md border border-border focus:border-primary focus:ring-1 focus:ring-ring outline-none text-foreground text-xs"
                           />
                         </div>
 
@@ -387,7 +379,7 @@ const TemplateDesignerPage = () => {
                           <input
                             value={template.signatureDept || 'Corporate Support'}
                             onChange={(e) => setTemplate({ ...template, signatureDept: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-border focus:border-primary focus:ring-2 focus:ring-ring transition-all outline-none text-foreground text-sm animate-all"
+                            className="w-full px-2.5 py-1.5 rounded-md border border-border focus:border-primary focus:ring-1 focus:ring-ring outline-none text-foreground text-xs"
                           />
                         </div>
 
@@ -396,7 +388,7 @@ const TemplateDesignerPage = () => {
                           <input
                             value={template.signatureRole || 'Communications & Experience'}
                             onChange={(e) => setTemplate({ ...template, signatureRole: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-border focus:border-primary focus:ring-2 focus:ring-ring transition-all outline-none text-foreground text-sm animate-all"
+                            className="w-full px-2.5 py-1.5 rounded-md border border-border focus:border-primary focus:ring-1 focus:ring-ring outline-none text-foreground text-xs"
                           />
                         </div>
 
@@ -405,7 +397,7 @@ const TemplateDesignerPage = () => {
                           <input
                             value={template.signatureCompany || 'DIFMO Pvt Ltd'}
                             onChange={(e) => setTemplate({ ...template, signatureCompany: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-border focus:border-primary focus:ring-2 focus:ring-ring transition-all outline-none text-foreground text-sm animate-all"
+                            className="w-full px-2.5 py-1.5 rounded-md border border-border focus:border-primary focus:ring-1 focus:ring-ring outline-none text-foreground text-xs"
                           />
                         </div>
 
@@ -414,7 +406,7 @@ const TemplateDesignerPage = () => {
                           <input
                             value={template.signatureMeetText || "Let's meet"}
                             onChange={(e) => setTemplate({ ...template, signatureMeetText: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-border focus:border-primary focus:ring-2 focus:ring-ring transition-all outline-none text-foreground text-sm animate-all"
+                            className="w-full px-2.5 py-1.5 rounded-md border border-border focus:border-primary focus:ring-1 focus:ring-ring outline-none text-foreground text-xs"
                           />
                         </div>
 
@@ -423,7 +415,7 @@ const TemplateDesignerPage = () => {
                           <input
                             value={template.signatureMeetLink || 'https://www.difmo.com/contact'}
                             onChange={(e) => setTemplate({ ...template, signatureMeetLink: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-border focus:border-primary focus:ring-2 focus:ring-ring transition-all outline-none text-foreground text-sm animate-all"
+                            className="w-full px-2.5 py-1.5 rounded-md border border-border focus:border-primary focus:ring-1 focus:ring-ring outline-none text-foreground text-xs"
                           />
                         </div>
 
@@ -432,7 +424,7 @@ const TemplateDesignerPage = () => {
                           <input
                             value={template.signatureEmail || 'info@difmo.com'}
                             onChange={(e) => setTemplate({ ...template, signatureEmail: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-border focus:border-primary focus:ring-2 focus:ring-ring transition-all outline-none text-foreground text-sm animate-all"
+                            className="w-full px-2.5 py-1.5 rounded-md border border-border focus:border-primary focus:ring-1 focus:ring-ring outline-none text-foreground text-xs"
                           />
                         </div>
 
@@ -441,7 +433,7 @@ const TemplateDesignerPage = () => {
                           <input
                             value={template.signatureWebsite || 'difmo.com'}
                             onChange={(e) => setTemplate({ ...template, signatureWebsite: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-border focus:border-primary focus:ring-2 focus:ring-ring transition-all outline-none text-foreground text-sm animate-all"
+                            className="w-full px-2.5 py-1.5 rounded-md border border-border focus:border-primary focus:ring-1 focus:ring-ring outline-none text-foreground text-xs"
                           />
                         </div>
 
@@ -450,7 +442,7 @@ const TemplateDesignerPage = () => {
                           <input
                             value={template.signatureWebsiteLink || 'https://www.difmo.com'}
                             onChange={(e) => setTemplate({ ...template, signatureWebsiteLink: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-border focus:border-primary focus:ring-2 focus:ring-ring transition-all outline-none text-foreground text-sm animate-all"
+                            className="w-full px-2.5 py-1.5 rounded-md border border-border focus:border-primary focus:ring-1 focus:ring-ring outline-none text-foreground text-xs"
                           />
                         </div>
                       </div>
@@ -461,7 +453,7 @@ const TemplateDesignerPage = () => {
                           value={template.signatureAddress || '4/37 Vibhav Khand, Gomtinagr Lucknow, Uttar Pradesh 226016, India'}
                           onChange={(e) => setTemplate({ ...template, signatureAddress: e.target.value })}
                           rows={2}
-                          className="w-full px-3 py-2 rounded-lg border border-border focus:border-primary focus:ring-2 focus:ring-ring transition-all outline-none text-foreground text-sm resize-none"
+                          className="w-full px-2.5 py-1.5 rounded-md border border-border focus:border-primary focus:ring-1 focus:ring-ring outline-none text-foreground text-xs resize-none"
                         />
                       </div>
                     </div>
@@ -472,8 +464,8 @@ const TemplateDesignerPage = () => {
 
             {/* Preview Side */}
             <div className={`transition-all duration-500 ${showForm ? 'w-full lg:w-1/2' : 'w-full'}`}>
-              <div className="bg-card rounded-lg border border-border shadow-sm overflow-hidden min-h-[800px] flex flex-col relative">
-                <div className="border-b border-border bg-muted/50 px-6 py-4 flex items-center justify-between">
+              <div className="bg-card rounded-lg border border-border overflow-hidden min-h-[480px] flex flex-col relative">
+                <div className="border-b border-border bg-muted/50 px-3 py-2 flex items-center justify-between">
                   <h2 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
                     <Palette size={16} className="text-purple-500" /> Live Preview
                   </h2>

@@ -4,7 +4,6 @@ import {
 } from 'lucide-react';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
-import BreadcrumbNavigation from '../../../components/ui/BreadcrumbNavigation';
 import TimerWidget from '../components/TimerWidget';
 import ManualTimeEntry from '../components/ManualTimeEntry';
 import timeTrackingService from '../../../services/time-tracking.service';
@@ -202,12 +201,8 @@ const TimeTrackingPage = () => {
     URL.revokeObjectURL(url);
   };
 
-  const breadcrumbItems = [
-    { label: 'Dashboard', path: '/dashboard' },
-    { label: 'Time Tracking', path: '/time-tracking' },
-  ];
   const selectClass =
-    'px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-ring outline-none transition-colors';
+    'h-8 px-2.5 bg-card border border-border rounded-md text-xs text-foreground focus:border-primary focus:ring-1 focus:ring-ring outline-none transition-colors';
 
   return (
     <div className="min-h-screen bg-background">
@@ -218,25 +213,19 @@ const TimeTrackingPage = () => {
         isMobileOpen={isMobileSidebarOpen}
         onMobileClose={() => setIsMobileSidebarOpen(false)}
       />
-      <main className={`pt-16 pb-10 transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'}`}>
-        <div className="p-4 sm:p-6 max-w-[1500px] mx-auto space-y-5">
-          <BreadcrumbNavigation items={breadcrumbItems} />
-
-          {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold text-foreground tracking-tight">Time Tracking</h1>
-              <p className="text-sm text-muted-foreground mt-0.5">Track work hours against tasks and review timesheets.</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <button onClick={() => setShowManualEntry(true)} className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-foreground bg-card border border-border rounded-lg hover:bg-muted transition-colors">
-                <Plus size={16} /> <span className="hidden sm:inline">Manual entry</span>
+      <main className={`pt-14 pb-6 transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'}`}>
+        <div className="p-3 sm:p-4 md:p-5 max-w-[1500px] mx-auto space-y-3">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+            <p className="text-xs text-muted-foreground">Track work hours against tasks and review timesheets.</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <button onClick={() => setShowManualEntry(true)} className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-foreground bg-card border border-border rounded-md hover:bg-muted transition-colors">
+                <Plus size={14} /> <span className="hidden sm:inline">Manual entry</span>
               </button>
-              <button onClick={handleExport} disabled={!entries.length} className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-foreground bg-card border border-border rounded-lg hover:bg-muted transition-colors disabled:opacity-50">
-                <Download size={16} /> <span className="hidden sm:inline">Export</span>
+              <button onClick={handleExport} disabled={!entries.length} className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-foreground bg-card border border-border rounded-md hover:bg-muted transition-colors disabled:opacity-50">
+                <Download size={14} /> <span className="hidden sm:inline">Export</span>
               </button>
-              <button onClick={loadData} className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-colors">
-                <RefreshCw size={16} /> <span className="hidden sm:inline">Refresh</span>
+              <button onClick={loadData} className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-primary-foreground bg-primary rounded-md hover:bg-primary/90 transition-colors">
+                <RefreshCw size={14} /> <span className="hidden sm:inline">Refresh</span>
               </button>
             </div>
           </div>
@@ -260,23 +249,23 @@ const TimeTrackingPage = () => {
           </div>
 
           {/* Real stat tiles */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatTile icon={<Clock size={18} />} label="Hours today" value={fmtHours(summary?.todayHours)} tone="primary" />
-            <StatTile icon={<BarChart3 size={18} />} label="Hours this week" value={fmtHours(summary?.weekHours)} tone="success" />
-            <StatTile icon={<Timer size={18} />} label="Entries logged" value={summary?.totalEntries ?? 0} tone="muted" />
-            <StatTile icon={<Users size={18} />} label="Tasks tracked" value={summary?.tasksTracked ?? 0} tone="warning" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-3">
+            <StatTile icon={<Clock size={16} />} label="Hours today" value={fmtHours(summary?.todayHours)} tone="primary" />
+            <StatTile icon={<BarChart3 size={16} />} label="Hours this week" value={fmtHours(summary?.weekHours)} tone="success" />
+            <StatTile icon={<Timer size={16} />} label="Entries logged" value={summary?.totalEntries ?? 0} tone="muted" />
+            <StatTile icon={<Users size={16} />} label="Tasks tracked" value={summary?.tasksTracked ?? 0} tone="warning" />
           </div>
 
           {/* Tabs */}
-          <div className="flex gap-1 border-b border-border">
+          <div className="flex gap-0.5 border-b border-border">
             {TABS.map((t) => {
               const Icon = t.icon;
               return (
                 <button key={t.id} onClick={() => setActiveTab(t.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium border-b-2 -mb-px transition-colors ${
                     activeTab === t.id ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'
                   }`}>
-                  <Icon size={15} /> {t.label}
+                  <Icon size={13} /> {t.label}
                 </button>
               );
             })}
@@ -284,7 +273,7 @@ const TimeTrackingPage = () => {
 
           {/* Tab content */}
           {activeTab === 'timer' && (
-            <div className="space-y-5">
+            <div className="space-y-3">
               {activeTimer && (
                 <div className="flex items-center gap-2 text-sm text-success bg-success/10 border border-success/20 rounded-lg px-4 py-2.5">
                   <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
@@ -330,12 +319,12 @@ const TONES = {
   muted: 'bg-muted text-muted-foreground',
 };
 const StatTile = ({ icon, label, value, tone }) => (
-  <div className="bg-card border border-border rounded-xl p-5">
-    <div className="flex items-center gap-2.5 mb-3">
-      <span className={`w-8 h-8 rounded-lg flex items-center justify-center ${TONES[tone]}`}>{icon}</span>
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+  <div className="bg-card border border-border rounded-lg px-3.5 py-3 flex items-center justify-between gap-2">
+    <div className="min-w-0">
+      <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">{label}</p>
+      <p className="text-lg font-semibold text-foreground tracking-tight tabular-nums leading-tight mt-0.5">{value}</p>
     </div>
-    <p className="text-2xl font-semibold text-foreground tracking-tight">{value}</p>
+    <span className={`w-8 h-8 shrink-0 rounded-md flex items-center justify-center ${TONES[tone]}`}>{icon}</span>
   </div>
 );
 
@@ -343,7 +332,7 @@ const TimesheetView = ({ entries, loading, canViewOthers, onDelete }) => {
   if (loading) return <Loading />;
   if (!entries.length) return <Empty icon={<Clock size={22} />} title="No time entries" hint="Start a timer or add a manual entry to see it here." />;
   return (
-    <div className="bg-card border border-border rounded-xl overflow-hidden">
+    <div className="bg-card border border-border rounded-lg overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[720px]">
           <thead>
@@ -356,21 +345,21 @@ const TimesheetView = ({ entries, loading, canViewOthers, onDelete }) => {
           <tbody className="divide-y divide-border">
             {entries.map((e) => (
               <tr key={e.id} className="hover:bg-muted/40 transition-colors">
-                <td className="px-4 py-3 text-sm text-foreground">{fmtDate(e.startTime)}</td>
+                <td className="px-3 py-2 text-xs text-foreground">{fmtDate(e.startTime)}</td>
                 {canViewOthers && (
-                  <td className="px-4 py-3 text-sm text-foreground">
+                  <td className="px-3 py-2 text-xs text-foreground">
                     {e.employee?.user ? `${e.employee.user.firstName || ''} ${e.employee.user.lastName || ''}`.trim() : '—'}
                   </td>
                 )}
-                <td className="px-4 py-3 text-sm text-foreground max-w-[280px] truncate">{e.task?.title || e.description || '—'}</td>
-                <td className="px-4 py-3 text-sm text-muted-foreground tabular-nums">{fmtTime(e.startTime)}</td>
-                <td className="px-4 py-3 text-sm text-muted-foreground tabular-nums">
+                <td className="px-3 py-2 text-xs text-foreground max-w-[280px] truncate">{e.task?.title || e.description || '—'}</td>
+                <td className="px-3 py-2 text-xs text-muted-foreground tabular-nums">{fmtTime(e.startTime)}</td>
+                <td className="px-3 py-2 text-xs text-muted-foreground tabular-nums">
                   {e.endTime ? fmtTime(e.endTime) : <span className="text-success">running</span>}
                 </td>
-                <td className="px-4 py-3 text-sm font-medium text-foreground tabular-nums">
+                <td className="px-3 py-2 text-xs font-medium text-foreground tabular-nums">
                   {e.endTime ? fmtDuration(e.durationMinutes) : '—'}
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td className="px-3 py-2 text-right">
                   <button onClick={() => onDelete(e.id)} className="p-1.5 text-muted-foreground hover:text-error hover:bg-error/10 rounded-lg transition-colors" aria-label="Delete">
                     <Trash2 size={15} />
                   </button>
@@ -399,10 +388,10 @@ const AnalyticsView = ({ summary, entries, loading }) => {
   const maxTask = Math.max(0.1, ...byTask.map((t) => t.hours));
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <div className="bg-card border border-border rounded-xl p-5">
-        <h3 className="text-sm font-semibold text-foreground mb-4">Hours per day (last 7 days)</h3>
-        <div className="flex items-end gap-2 h-44">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="bg-card border border-border rounded-lg p-3.5">
+        <h3 className="text-sm font-semibold text-foreground mb-3">Hours per day (last 7 days)</h3>
+        <div className="flex items-end gap-2 h-32">
           {(summary?.byDay || []).map((d) => (
             <div key={d.date} className="flex-1 flex flex-col items-center gap-2">
               <div className="w-full flex-1 flex items-end">
@@ -415,8 +404,8 @@ const AnalyticsView = ({ summary, entries, loading }) => {
         <p className="text-xs text-muted-foreground mt-3">Total this week: <span className="font-medium text-foreground">{fmtHours(summary?.weekHours)}</span></p>
       </div>
 
-      <div className="bg-card border border-border rounded-xl p-5">
-        <h3 className="text-sm font-semibold text-foreground mb-4">Top tasks by time</h3>
+      <div className="bg-card border border-border rounded-lg p-3.5">
+        <h3 className="text-sm font-semibold text-foreground mb-3">Top tasks by time</h3>
         {byTask.length === 0 ? (
           <p className="text-sm text-muted-foreground">No tracked time in this range.</p>
         ) : (
@@ -450,7 +439,7 @@ const TeamView = ({ team, employees, loading }) => {
   if (!rows.length) return <Empty icon={<Users size={22} />} title="No employees" hint="Add employees to see team tracking." />;
 
   return (
-    <div className="bg-card border border-border rounded-xl overflow-hidden">
+    <div className="bg-card border border-border rounded-lg overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px]">
           <thead>
@@ -463,17 +452,17 @@ const TeamView = ({ team, employees, loading }) => {
           <tbody className="divide-y divide-border">
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-muted/40 transition-colors">
-                <td className="px-4 py-3 text-sm font-medium text-foreground">{r.name}</td>
-                <td className="px-4 py-3">
+                <td className="px-3 py-2 text-xs font-medium text-foreground">{r.name}</td>
+                <td className="px-3 py-2">
                   {r.active ? (
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success"><span className="w-2 h-2 rounded-full bg-success animate-pulse" /> Tracking</span>
                   ) : (
                     <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><span className="w-2 h-2 rounded-full bg-muted-foreground/40" /> Idle</span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-sm text-muted-foreground max-w-[240px] truncate">{r.currentTask || '—'}</td>
-                <td className="px-4 py-3 text-sm font-medium text-foreground tabular-nums">{fmtHours(r.todayHours)}</td>
-                <td className="px-4 py-3 text-sm text-muted-foreground">{r.lastActivity ? fmtDate(r.lastActivity) + ' ' + fmtTime(r.lastActivity) : '—'}</td>
+                <td className="px-3 py-2 text-xs text-muted-foreground max-w-[240px] truncate">{r.currentTask || '—'}</td>
+                <td className="px-3 py-2 text-xs font-medium text-foreground tabular-nums">{fmtHours(r.todayHours)}</td>
+                <td className="px-3 py-2 text-xs text-muted-foreground">{r.lastActivity ? fmtDate(r.lastActivity) + ' ' + fmtTime(r.lastActivity) : '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -484,10 +473,10 @@ const TeamView = ({ team, employees, loading }) => {
 };
 
 const Loading = () => (
-  <div className="flex items-center justify-center py-20"><Loader2 size={26} className="text-primary animate-spin" /></div>
+  <div className="flex items-center justify-center py-12"><Loader2 size={22} className="text-primary animate-spin" /></div>
 );
 const Empty = ({ icon, title, hint }) => (
-  <div className="flex flex-col items-center justify-center py-20 text-center">
+  <div className="flex flex-col items-center justify-center py-12 text-center">
     <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center mb-4 text-muted-foreground">{icon}</div>
     <h3 className="text-base font-medium text-foreground mb-1">{title}</h3>
     <p className="text-sm text-muted-foreground max-w-sm">{hint}</p>

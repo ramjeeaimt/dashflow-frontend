@@ -12,7 +12,6 @@ import {
 } from 'features/employee';
 import { useAttendanceStore } from 'features/attendance';
 import useAuthStore from '../../../store/useAuthStore';
-import BreadcrumbNavigation from '../../../components/ui/BreadcrumbNavigation';
 import Pagination from '../../../components/ui/Pagination';
 import toast from 'react-hot-toast';
 import { isSystemAdmin as isSystemAdminUser } from '../../../config/roles';
@@ -53,18 +52,14 @@ const EmployeeManagement = () => {
   } = useEmployeeStore();
   const { bulkCheckIn } = useAttendanceStore();
 
-  const breadcrumbItems = [
-    { label: 'Dashboard', path: '/dashboard' },
-    { label: 'Employee Management', path: '/employee-management' }
-  ];
-
   const isSystemAdmin = isSystemAdminUser(user);
 
   useEffect(() => {
     if (isAuthenticated && user?.company?.id) {
-      fetchEmployees(user.company.id);
+      const status = filters.status === '' ? 'all' : filters.status;
+      fetchEmployees(user.company.id, status ? { status } : {}, true);
     }
-  }, [user, isAuthenticated, fetchEmployees]);
+  }, [user, isAuthenticated, fetchEmployees, filters.status]);
 
   const isAdminEmployee = (employee) => {
     const adminNames = new Set(['admin', 'administration', 'super admin', 'superadmin']);
@@ -302,8 +297,8 @@ const EmployeeManagement = () => {
           isMobileOpen={isMobileSidebarOpen}
           onMobileClose={() => setIsMobileSidebarOpen(false)}
         />
-        <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-16 pb-8`}>
-          <div className="p-4 sm:p-6">
+        <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-14 pb-6`}>
+          <div className="p-3 sm:p-4">
             <PageSkeleton />
           </div>
         </main>
@@ -321,27 +316,16 @@ const EmployeeManagement = () => {
         onMobileClose={() => setIsMobileSidebarOpen(false)}
       />
 
-      <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-16 pb-8 bg-muted/60 min-h-screen`}>
-        <div className="p-4 sm:p-8 max-w-[1600px] mx-auto">
-          <div className="mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-            <div>
-              <BreadcrumbNavigation items={breadcrumbItems} />
-              <div className="mt-4">
-                <h1 className="text-3xl font-bold text-foreground tracking-tight mb-2">
-                  {isSystemAdmin ? 'Global Founder Directory' : 'Employee Management'}
-                </h1>
-                <p className="text-muted-foreground max-w-2xl text-sm font-medium">
-                  {isSystemAdmin
-                    ? 'Directory of all company administrators and founders across the DIFMO platform.'
-                    : 'Efficiently manage your workforce, departments, and employee details in one place.'}
-                </p>
-              </div>
-            </div>
-            {/* Optional: Add a quick stat or a primary action button here if needed */}
-          </div>
+      <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-14 pb-6 bg-muted/40 min-h-screen`}>
+        <div className="p-3 sm:p-4 md:p-5 max-w-[1600px] mx-auto space-y-3">
+          <p className="text-muted-foreground text-xs">
+              {isSystemAdmin
+                ? 'Company administrators and founders across the platform.'
+                : 'Workforce, departments, and employee records.'}
+            </p>
 
           {error && (
-            <div className="my-6 p-4 bg-red-50 border border-red-100 text-red-800 rounded-xl shadow-sm flex items-center justify-between">
+            <div className="p-3 bg-red-50 border border-red-100 text-red-800 rounded-lg flex items-center justify-between">
               <div className="flex items-center space-x-3">
                 <div className="bg-red-500 p-1.5 rounded-lg text-white">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
@@ -357,7 +341,7 @@ const EmployeeManagement = () => {
             </div>
           )}
 
-          <div className="mt-4 overflow-hidden bg-card rounded-lg border border-border shadow-sm transition-all duration-300 hover:shadow-md">
+          <div className="bg-card rounded-lg border border-border shadow-sm">
             <EmployeeActions
               employees={employees}
               selectedEmployees={selectedEmployees}
