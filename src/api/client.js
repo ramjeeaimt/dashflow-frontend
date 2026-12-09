@@ -9,10 +9,13 @@ import axios from 'axios';
  */
 export const LONG_TIMEOUT = 180000; // 3 minutes
 
+const PRODUCTION_API_URL = 'https://api.dashflow.difmo.com/api';
+
 // Create an Axios instance with the base URL of the backend API
 const apiClient = axios.create({
-
-    baseURL: import.meta.env.VITE_BACKEND_URL || 'http://localhost:5002/api',
+    baseURL: import.meta.env.DEV
+        ? (import.meta.env.VITE_BACKEND_URL || 'http://localhost:5002/api')
+        : PRODUCTION_API_URL,
     timeout: 60000, // 60s to allow server cold-starts or complex queries without premature client aborts
     headers: {
         'Content-Type': 'application/json',
