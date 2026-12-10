@@ -10,6 +10,7 @@ import { leaveService } from "services/leaveService";
 import Sidebar from "components/ui/Sidebar";
 import Header from "components/ui/Header";
 import useAuthStore from "store/useAuthStore";
+import ModalBehavior from '../../../components/ui/ModalBehavior';
 
 const AdminLeaveManagement = () => {
     const { user } = useAuthStore();
@@ -267,6 +268,7 @@ const AdminLeaveManagement = () => {
             </main>
 
             {/* Decision Modal */}
+            {decisionModal.isOpen  && <ModalBehavior onClose={() => setDecisionModal({ isOpen: false, type: null, leaveId: null, note: '' })} />}
             {decisionModal.isOpen && (
                 <div className="fixed inset-0 bg-sidebar/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
                     <div className="bg-card rounded-lg w-full max-w-md shadow-sm overflow-hidden animate-in fade-in zoom-in duration-200">
@@ -351,6 +353,7 @@ const AdminLeaveManagement = () => {
 
 
             {/* Add Leave Modal */}
+            {isAddLeaveModalOpen  && <ModalBehavior onClose={() => setIsAddLeaveModalOpen(false)} />}
             {isAddLeaveModalOpen && (
                 <div className="fixed inset-0 bg-sidebar/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
                     <div className="bg-card rounded-2xl w-full max-w-lg shadow-sm border border-border overflow-hidden animate-in fade-in zoom-in duration-200">

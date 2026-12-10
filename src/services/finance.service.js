@@ -8,9 +8,11 @@ const financeService = {
         });
         return response.data;
     },
-    getPayroll: async (companyId, month, year) => {
+    // includeExited: also return payslips of employees who have left, so a
+    // leaver's final month stays visible (and can be held / released).
+    getPayroll: async (companyId, month, year, { includeExited = true } = {}) => {
         const response = await apiClient.get(`${API_ENDPOINTS.FINANCE.BASE}/payroll`, {
-            params: { companyId, month, year }
+            params: { companyId, month, year, includeExited }
         });
         const data = response.data.data || response.data;
         return Array.isArray(data) ? data : [];
@@ -104,6 +106,21 @@ const financeService = {
     getPayrollById: async (id) => {
         const res = await apiClient.get(`${API_ENDPOINTS.FINANCE.BASE}/payroll/${id}`);
         return res.data?.data || res.data;
+    },
+
+    // Salaries held back (exit final month, joining security, manual) with
+    // their release dates. state: open | due | waiting | until_exit | released | all
+    getSalaryHolds: async (companyId, { state = 'open', employeeId } = {}) => {
+        const res = await apiClient.get(`${API_ENDPOINTS.FINANCE.BASE}/salary-holds`, {
+            params: { companyId, state, employeeId }
+        });
+        return res.data.data || res.data;
+    },
+
+    // Pay out a held salary. force: true releases before the release date.
+    releaseHold: async (id, { status = 'draft', notes, force = false } = {}) => {
+        const res = await apiClient.post(`${API_ENDPOINTS.FINANCE.BASE}/payroll/${id}/release-hold`, { status, notes, force });
+        return res.data.data || res.data;
     },
 
     updatePayroll: async (id, data) => {

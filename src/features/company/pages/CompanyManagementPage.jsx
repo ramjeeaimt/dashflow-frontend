@@ -15,6 +15,7 @@ import apiClient from '../../../api/client';
 import useAuthStore from '../../../store/useAuthStore';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
+import ModalBehavior from '../../../components/ui/ModalBehavior';
 
 const CompanyManagementPage = () => {
   const [companies, setCompanies] = useState([]);
@@ -204,7 +205,7 @@ const CompanyManagementPage = () => {
               <PlanChip company={company} />
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t border-slate-50 pt-4 text-[12px] text-muted-foreground">
+            <div className="mt-4 flex items-center justify-between border-t border-border pt-4 text-[12px] text-muted-foreground">
               <div className="flex items-center gap-1">
                 <Users size={14} />
                 <span>{company.users?.length || 0} Users</span>
@@ -275,6 +276,7 @@ const CompanyManagementPage = () => {
         </div>
       </main>
 
+      {planCompany  && <ModalBehavior onClose={() => setPlanCompany(null)} />}
       {planCompany && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
           <div className="bg-card border border-border rounded-xl w-full max-w-md p-5">

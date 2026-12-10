@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { X, Mail, User, Building2 } from 'lucide-react';
+import useModalBehavior from '../hooks/useModalBehavior';
 
 const AddClientModal = ({ isOpen, onClose, onAdd }) => {
+  useModalBehavior(isOpen, onClose);
   const [formData, setFormData] = useState({ name: '', email: '', company: '' });
   const [errors, setErrors] = useState({});
 
@@ -33,23 +35,23 @@ const AddClientModal = ({ isOpen, onClose, onAdd }) => {
       <div className="bg-card w-full max-w-md rounded-lg shadow-sm p-8 animate-in fade-in zoom-in duration-300">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">Add New Client</h2>
-            <p className="text-sm text-gray-500 mt-1">Enter client details to get started</p>
+            <h2 className="text-2xl font-bold text-foreground">Add New Client</h2>
+            <p className="text-sm text-muted-foreground mt-1">Enter client details to get started</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full transition duration-200">
-            <X size={24} className="text-gray-500" />
+          <button onClick={onClose} className="p-2 hover:bg-muted rounded-full transition duration-200">
+            <X size={24} className="text-muted-foreground" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
+            <label className="block text-sm font-semibold text-foreground/80 mb-2">Full Name</label>
             <div className="relative">
-              <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/70" />
               <input 
                 type="text"
                 placeholder="John Doe"
-                className={`w-full pl-10 pr-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-ring transition ${errors.name ? 'border-red-500' : 'border-gray-300'}`}
+                className={`w-full pl-10 pr-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-ring transition ${errors.name ? 'border-red-500' : 'border-border'}`}
                 value={formData.name}
                 onChange={(e) => {
                   setFormData({...formData, name: e.target.value});
@@ -61,13 +63,13 @@ const AddClientModal = ({ isOpen, onClose, onAdd }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+            <label className="block text-sm font-semibold text-foreground/80 mb-2">Email Address</label>
             <div className="relative">
-              <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/70" />
               <input 
                 type="email"
                 placeholder="john@example.com"
-                className={`w-full pl-10 pr-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-ring transition ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
+                className={`w-full pl-10 pr-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-ring transition ${errors.email ? 'border-red-500' : 'border-border'}`}
                 value={formData.email}
                 onChange={(e) => {
                   setFormData({...formData, email: e.target.value});
@@ -79,13 +81,13 @@ const AddClientModal = ({ isOpen, onClose, onAdd }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Company (Optional)</label>
+            <label className="block text-sm font-semibold text-foreground/80 mb-2">Company (Optional)</label>
             <div className="relative">
-              <Building2 size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Building2 size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/70" />
               <input 
                 type="text"
                 placeholder="Company Name"
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-ring transition"
+                className="w-full pl-10 pr-4 py-3 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-ring transition"
                 value={formData.company}
                 onChange={(e) => setFormData({...formData, company: e.target.value})}
               />
@@ -100,7 +102,7 @@ const AddClientModal = ({ isOpen, onClose, onAdd }) => {
           </button>
         </form>
 
-        <p className="text-xs text-gray-500 text-center mt-6">You can add more details after creating the client</p>
+        <p className="text-xs text-muted-foreground text-center mt-6">You can add more details after creating the client</p>
       </div>
     </div>
   );

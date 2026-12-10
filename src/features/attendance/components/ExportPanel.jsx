@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Icon from '../../../components/AppIcon';
+import ModalBehavior from '../../../components/ui/ModalBehavior';
 
 const ExportPanel = ({ onExport }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -81,6 +82,7 @@ const ExportPanel = ({ onExport }) => {
       )}
 
       {/* Overlay to close dropdown */}
+      {isOpen  && <ModalBehavior onClose={() => setIsOpen(false)} />}
       {isOpen && (
         <div
           className="fixed inset-0 z-40"

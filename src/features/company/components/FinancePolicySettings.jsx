@@ -28,6 +28,9 @@ const FinancePolicySettings = () => {
     overtimePolicy: 'fixed',
     overtimeRatePerHour: 0,
     overtimeMultiplier: 100.0,
+    exitHoldMonths: 0,
+    joiningHoldDays: 0,
+    holdReleaseDays: 45,
   });
 
   const [newEmailInput, setNewEmailInput] = useState('');
@@ -104,6 +107,9 @@ const FinancePolicySettings = () => {
             overtimePolicy: c.overtimePolicy || 'fixed',
             overtimeRatePerHour: c.overtimeRatePerHour ?? 0,
             overtimeMultiplier: c.overtimeMultiplier ?? 100.0,
+            exitHoldMonths: c.exitHoldMonths ?? 0,
+            joiningHoldDays: c.joiningHoldDays ?? 0,
+            holdReleaseDays: c.holdReleaseDays ?? 45,
           });
           setLogoUrl(c.logo || '');
           setSignatureUrl(c.payslipSignature || '');
@@ -132,6 +138,9 @@ const FinancePolicySettings = () => {
         overtimeMultiplier: form.overtimeMultiplier === '' ? 0 : form.overtimeMultiplier,
         allowanceAmount: form.allowanceAmount === '' ? 0 : form.allowanceAmount,
         overtimeRatePerHour: form.overtimeRatePerHour === '' ? 0 : form.overtimeRatePerHour,
+        exitHoldMonths: Number(form.exitHoldMonths) || 0,
+        joiningHoldDays: form.joiningHoldDays === '' ? 0 : Number(form.joiningHoldDays),
+        holdReleaseDays: form.holdReleaseDays === '' ? 45 : Number(form.holdReleaseDays),
         logo: logoUrl,
         payslipSignature: signatureUrl,
         payslipEmailTemplate: emailTemplate,
@@ -273,7 +282,7 @@ const FinancePolicySettings = () => {
                     value={newEmailInput}
                     onChange={(e) => setNewEmailInput(e.target.value)}
                     placeholder="Enter email to add..."
-                    className="w-full pl-9 pr-3 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring placeholder-slate-400 text-foreground"
+                    className="w-full pl-9 pr-3 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring placeholder-muted-foreground text-foreground"
                   />
                 </div>
                 <button
@@ -417,6 +426,78 @@ const FinancePolicySettings = () => {
         </div>
       </div>
 
+      {/* Salary Hold Policy */}
+      <div className="bg-card border border-border rounded-lg overflow-hidden mb-2.5">
+        <div className="px-3 py-2 border-b border-border flex items-center gap-3">
+          <div className="w-6 h-6 rounded-md bg-orange-500/10 flex items-center justify-center">
+            <Icon name="PauseCircle" size={16} className="text-orange-500" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-foreground">Salary Hold Policy</p>
+            <p className="text-[11px] text-muted-foreground/70">
+              Keep part of the salary back and pay it with the full &amp; final settlement. Held salaries are listed under Payroll → Hold Count.
+            </p>
+          </div>
+        </div>
+        <div className="px-3 py-1">
+          <FieldGroup
+            label="Hold on exit"
+            hint="When someone leaves, their final payslip(s) are put on hold automatically."
+          >
+            <div className="max-w-sm">
+              <select
+                value={form.exitHoldMonths}
+                onChange={(e) => set('exitHoldMonths', parseInt(e.target.value) || 0)}
+                className="w-full px-3 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-foreground bg-card"
+              >
+                <option value={0}>Off</option>
+                <option value={1}>Hold the last month's salary</option>
+                <option value={2}>Hold the last 2 months' salary</option>
+                <option value={3}>Hold the last 3 months' salary</option>
+              </select>
+            </div>
+          </FieldGroup>
+          <FieldGroup
+            label="Security at joining"
+            hint="Days of salary kept back from the joining month, paid back after the employee leaves. 0 = off."
+          >
+              <div className="relative max-w-sm">
+                <input
+                  type="number"
+                  min="0"
+                  max="31"
+                  value={form.joiningHoldDays}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    set('joiningHoldDays', v === '' ? '' : Math.min(31, Math.max(0, parseInt(v) || 0)));
+                  }}
+                  className="w-full pl-3 pr-14 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-foreground bg-card"
+                />
+                <span className="absolute inset-y-0 right-0 pr-3 flex items-center text-muted-foreground/70 pointer-events-none text-xs">days</span>
+              </div>
+          </FieldGroup>
+          <FieldGroup
+            label="Pay held salary after"
+            hint="Days after the last working day when held salary becomes payable."
+          >
+              <div className="relative max-w-sm">
+                <input
+                  type="number"
+                  min="0"
+                  max="180"
+                  value={form.holdReleaseDays}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    set('holdReleaseDays', v === '' ? '' : Math.min(180, Math.max(0, parseInt(v) || 0)));
+                  }}
+                  className="w-full pl-3 pr-14 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-foreground bg-card"
+                />
+                <span className="absolute inset-y-0 right-0 pr-3 flex items-center text-muted-foreground/70 pointer-events-none text-xs">days</span>
+              </div>
+          </FieldGroup>
+        </div>
+      </div>
+
       {/* Payslip Email Template */}
       <div className="bg-card border border-border rounded-lg overflow-hidden mb-2.5">
         <div className="px-3 py-2 border-b border-border flex items-center justify-between">
@@ -462,7 +543,7 @@ const FinancePolicySettings = () => {
                                     <button 
                                         type="button"
                                         onClick={() => copyToClipboard(logoUrl)}
-                                        className="bg-border hover:bg-slate-300 px-3 rounded text-xs font-medium transition-colors"
+                                        className="bg-border hover:bg-border px-3 rounded text-xs font-medium transition-colors"
                                     >
                                         Copy
                                     </button>
@@ -505,7 +586,7 @@ const FinancePolicySettings = () => {
                                     <button 
                                         type="button"
                                         onClick={() => copyToClipboard(signatureUrl)}
-                                        className="bg-border hover:bg-slate-300 px-3 rounded text-xs font-medium transition-colors"
+                                        className="bg-border hover:bg-border px-3 rounded text-xs font-medium transition-colors"
                                     >
                                         Copy
                                     </button>

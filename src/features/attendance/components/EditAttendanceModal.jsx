@@ -2,8 +2,10 @@ import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { X } from 'lucide-react';
 import Icon from '../../../components/AppIcon';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const EditAttendanceModal = ({ isOpen, onClose, onSave, attendance }) => {
+  useModalBehavior(isOpen, onClose);
   const { register, handleSubmit, reset, watch, formState: { errors } } = useForm();
   const status = watch('status');
 
@@ -35,7 +37,7 @@ const EditAttendanceModal = ({ isOpen, onClose, onSave, attendance }) => {
       <div className="bg-card w-full max-w-lg rounded-none shadow-sm border border-border flex flex-col animate-in fade-in zoom-in-95 duration-200">
         
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-50">
+        <div className="flex items-center justify-between p-6 border-b border-border">
            <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-amber-50 rounded-none flex items-center justify-center text-amber-600">
                 <Icon name="Edit" size={20} />

@@ -62,7 +62,7 @@ const TaskNotifications = ({ notifications, onMarkAsRead, onTaskClick }) => {
  notification.type === 'TASK_ASSIGNED' ? 'text-primary' :
  notification.type === 'NEW_COMMENT' ? 'text-purple-500' :
  notification.type === 'TASK_UPDATED' ? 'text-green-500' :
- 'text-gray-500'
+ 'text-muted-foreground'
  }`}>
                       <Icon
                         name={

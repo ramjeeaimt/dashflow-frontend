@@ -60,7 +60,7 @@ const WorkFromHomeRequestList = ({ employeeId }) => {
 
     return (
         <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm">
-            <div className="px-8 py-4 border-b border-slate-50 bg-muted/50">
+            <div className="px-8 py-4 border-b border-border bg-muted/50">
                 <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-2">
                     <Icon name="History" size={14} className="text-indigo-400" /> Work From Home Request History
                 </h3>
@@ -69,7 +69,7 @@ const WorkFromHomeRequestList = ({ employeeId }) => {
             <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                     <thead>
-                        <tr className="bg-muted/30 border-b border-slate-50 text-[9px] font-bold text-muted-foreground/70 uppercase tracking-wide">
+                        <tr className="bg-muted/30 border-b border-border text-[9px] font-bold text-muted-foreground/70 uppercase tracking-wide">
                             <th className="px-8 py-4">Dates</th>
                             <th className="px-8 py-4">Employee</th>
                             <th className="px-8 py-4">Reason</th>
@@ -78,7 +78,7 @@ const WorkFromHomeRequestList = ({ employeeId }) => {
                             <th className="px-8 py-4 text-right">Action</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-50">
+                    <tbody className="divide-y divide-border">
                         {requests.map(req => (
                             <tr key={req.id} className="hover:bg-muted/30 transition-colors">
                                 <td className="px-8 py-5">

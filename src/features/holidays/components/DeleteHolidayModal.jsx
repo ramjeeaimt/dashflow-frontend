@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const DeleteHolidayModal = ({
   isOpen,
@@ -7,6 +8,7 @@ const DeleteHolidayModal = ({
   holiday,
   onConfirm,
 }) => {
+  useModalBehavior(isOpen, onClose);
   const [deleting, setDeleting] = useState(false);
 
   if (!isOpen || !holiday) return null;

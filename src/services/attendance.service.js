@@ -37,6 +37,30 @@ export const attendanceService = {
         return resData?.data !== undefined ? resData.data : resData;
     },
 
+    // Step out mid-day ("Going Out") with a reason
+    async stepOut(attendanceId, reason, description = '', latitude = null, longitude = null) {
+        const response = await apiClient.post(API_ENDPOINTS.ATTENDANCE.STEP_OUT, {
+            attendanceId,
+            reason,
+            description,
+            latitude,
+            longitude
+        });
+        const resData = response.data;
+        return resData?.data !== undefined ? resData.data : resData;
+    },
+
+    // Come back from an outing ("I'm Back")
+    async stepIn(attendanceId, latitude = null, longitude = null) {
+        const response = await apiClient.post(API_ENDPOINTS.ATTENDANCE.STEP_IN, {
+            attendanceId,
+            latitude,
+            longitude
+        });
+        const resData = response.data;
+        return resData?.data !== undefined ? resData.data : resData;
+    },
+
     // Get all attendance records with filters
     async getAll(filters = {}) {
         const response = await apiClient.get(API_ENDPOINTS.ATTENDANCE.BASE, { params: filters });

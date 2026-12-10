@@ -54,7 +54,7 @@ const TaskTimeline = ({ tasks, activities, onTaskClick }) => {
         case 'completed': return 'text-green-500';
         case 'in-progress': return 'text-primary';
         case 'pending': return 'text-yellow-500';
-        default: return 'text-gray-500';
+        default: return 'text-muted-foreground';
       }
     }
     return 'text-purple-500';

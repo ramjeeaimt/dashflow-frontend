@@ -1,8 +1,10 @@
 import React from 'react';
 import Icon from '../AppIcon';
 import { motion, AnimatePresence } from 'framer-motion';
+import useModalBehavior from '../../hooks/useModalBehavior';
 
 const ComingSoonModal = ({ isOpen, onClose }) => {
+  useModalBehavior(isOpen, onClose);
     if (!isOpen) return null;
 
     return (

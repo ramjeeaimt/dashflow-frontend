@@ -4,8 +4,10 @@ import Button from '../../../components/ui/Button';
 import useAuthStore from '../../../store/useAuthStore';
 import api from '../../../api/client';
 import { getPayrollPlaceholderData, interpolatePayrollTemplate } from '../../../utils/payrollInterpolate';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const PayrollReviewModal = ({ isOpen, onClose, payroll, onSend, onSave, mode = 'send' }) => {
+  useModalBehavior(isOpen, onClose);
     const { user } = useAuthStore();
     const payslipRef = useRef(null);
     const emailBodyRef = useRef(null);
@@ -265,7 +267,7 @@ const PayrollReviewModal = ({ isOpen, onClose, payroll, onSend, onSave, mode = '
                     </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-6 bg-gray-100">
+                <div className="flex-1 overflow-y-auto p-6 bg-muted">
                     <div className={`bg-card shadow-sm p-4 rounded-lg mx-auto overflow-hidden ${activeTab === 'payslip' ? 'block' : 'hidden'} ${mode === 'view' ? 'pointer-events-none' : ''}`} style={{ minHeight: '600px' }}>
                         {/* We render the HTML and let users click into any inputs or contenteditable fields it contains */}
                         <div

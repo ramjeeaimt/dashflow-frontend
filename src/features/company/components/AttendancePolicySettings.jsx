@@ -4,6 +4,7 @@ import useAuthStore from '../../../store/useAuthStore';
 import api from '../../../api/client';
 import Icon from '../../../components/AppIcon';
 import { FormSkeleton } from '../../../components/ui/Skeleton';
+import ModalBehavior from '../../../components/ui/ModalBehavior';
 
 const FieldGroup = ({ label, hint, children }) => (
   <div className="py-2 border-b border-border last:border-0">
@@ -303,7 +304,7 @@ const AttendancePolicySettings = () => {
                     value={newEmailInput}
                     onChange={(e) => setNewEmailInput(e.target.value)}
                     placeholder="Enter email to add..."
-                    className="w-full pl-9 pr-3 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring placeholder-slate-400 text-foreground"
+                    className="w-full pl-9 pr-3 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring placeholder-muted-foreground text-foreground"
                   />
                 </div>
                 <button
@@ -788,6 +789,7 @@ const AttendancePolicySettings = () => {
       </div>
 
       {/* Add Holiday Modal */}
+      {showHolidayModal  && <ModalBehavior onClose={() => setShowHolidayModal(false)} />}
       {showHolidayModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
           <div className="bg-card border border-border rounded-2xl shadow-2xl max-w-md w-full overflow-hidden animate-in fade-in zoom-in-95 duration-200">
@@ -819,7 +821,7 @@ const AttendancePolicySettings = () => {
                   placeholder="e.g. Diwali, Eid al-Fitr, Independence Day"
                   value={holidayInput.name}
                   onChange={(e) => setHolidayInput({ ...holidayInput, name: e.target.value })}
-                  className="w-full px-3.5 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring placeholder-slate-400 bg-background text-foreground"
+                  className="w-full px-3.5 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring placeholder-muted-foreground bg-background text-foreground"
                 />
               </div>
 
@@ -871,7 +873,7 @@ const AttendancePolicySettings = () => {
                   placeholder="e.g. Office closed for festival celebration"
                   value={holidayInput.description}
                   onChange={(e) => setHolidayInput({ ...holidayInput, description: e.target.value })}
-                  className="w-full px-3.5 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring placeholder-slate-400 bg-background text-foreground"
+                  className="w-full px-3.5 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring placeholder-muted-foreground bg-background text-foreground"
                 />
               </div>
 

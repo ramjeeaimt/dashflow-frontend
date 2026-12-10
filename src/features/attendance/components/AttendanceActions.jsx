@@ -141,7 +141,7 @@ const AttendanceActions = ({
 
       {/* {showExportMenu && (
               <div className="absolute right-0 top-full mt-3 w-72 bg-card border border-border shadow-sm rounded-lg z-50 p-2 animate-in fade-in zoom-in-95 duration-200">
-                <div className="px-3 py-2.5 border-b border-slate-50 mb-1">
+                <div className="px-3 py-2.5 border-b border-border mb-1">
                   <p className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">Available Formats</p>
                 </div>
                 {exportFormats?.map((format) => (

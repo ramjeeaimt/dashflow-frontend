@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../AppIcon';
 import useAuthStore from '../../store/useAuthStore';
 import BrandMark, { BrandGlyph } from '../BrandMark';
+import hr from '../../services/hr.service';
 import { ROLES, isGlobalOwner as isGlobalOwnerUser, isSystemAdmin as isSystemAdminUser, isPlatformSuperAdmin, hasRole, hasNonEmployeeRole } from '../../config/roles';
 
 // Persist sidebar scroll position across route navigations so clicking an item never jumps to the top
@@ -15,6 +16,23 @@ let savedDesktopScroll = (() => {
 })();
 
 const COLLAPSE_KEY = 'dashflow_sidebar_collapsed';
+
+// Whether the signed-in person has direct reports (shows "Team approvals"). Asked once per user per session.
+const managerCache = { userId: null, value: false, promise: null };
+const useIsManager = (userId) => {
+  const [isManager, setIsManager] = useState(managerCache.userId === userId ? managerCache.value : false);
+  useEffect(() => {
+    if (!userId) return undefined;
+    let alive = true;
+    if (managerCache.userId !== userId || !managerCache.promise) {
+      managerCache.userId = userId;
+      managerCache.promise = hr.me().then((r) => Boolean(r?.isManager)).catch(() => false);
+    }
+    managerCache.promise.then((v) => { managerCache.value = v; if (alive) setIsManager(v); });
+    return () => { alive = false; };
+  }, [userId]);
+  return isManager;
+};
 
 const readCollapsed = () => {
   try {
@@ -46,6 +64,7 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
   const activePath = location.pathname;
   const { user, can } = useAuthStore();
   const [openGroups, setOpenGroups] = useState({});
+  const isManager = useIsManager(user?.id);
   const desktopNavRef = useRef(null);
   const mobileNavRef = useRef(null);
 
@@ -111,8 +130,16 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
             { key: 'my-leaves', label: 'My Leaves', icon: 'CalendarDays', path: '/employee/leaves', alwaysShow: true },
             { key: 'holiday-calendar', label: 'Holiday Calendar', icon: 'Calendar', path: '/holiday-calendar', alwaysShow: true },
             { key: 'my-payroll', label: 'My Payroll', icon: 'ReceiptText', path: '/employee/payroll', alwaysShow: true },
+            { key: 'my-requests', label: 'My Requests', icon: 'ClipboardList', path: '/my/requests', alwaysShow: true },
+            { key: 'my-documents', label: 'My Documents', icon: 'FolderOpen', path: '/employee/documents', alwaysShow: true },
+            { key: 'my-hr', label: 'My HR Profile', icon: 'IdCard', path: '/my/hr', alwaysShow: true },
+            { key: 'my-performance', label: 'My Performance', icon: 'Target', path: '/my/performance', alwaysShow: true },
+            { key: 'engage', label: 'Engage', icon: 'Megaphone', path: '/engage', alwaysShow: true },
+            { key: 'org-chart', label: 'Org Chart', icon: 'Network', path: '/org-chart', alwaysShow: true },
+            isManager && { key: 'team-approvals', label: 'Team Approvals', icon: 'Inbox', path: '/hr/approvals', alwaysShow: true },
+            { key: 'resignation', label: 'Resignation', icon: 'LogOut', path: '/employee/resignation', alwaysShow: true },
             { key: 'profile', label: 'Profile', icon: 'UserCircle2', path: '/profile', alwaysShow: true },
-          ]
+          ].filter(Boolean)
         }
       ];
     }
@@ -133,8 +160,26 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
         items: [
           { key: 'employee-directory', label: 'Directory', icon: 'Users', path: '/employee-management', permission: { action: 'read', resource: 'employee' } },
           { key: 'employee-leaves', label: 'Leave Requests', icon: 'CalendarOff', path: '/employee-leave', permission: { action: 'manage', resource: 'leave' } },
+          { key: 'offboarding', label: 'Exits', icon: 'DoorOpen', path: '/offboarding', permission: { action: 'update', resource: 'employee' } },
+          { key: 'documents', label: 'Documents', icon: 'FileText', path: '/documents', permission: { action: 'update', resource: 'employee' } },
           { key: 'attendance', label: 'Attendance', icon: 'CalendarCheck', path: '/attendance-management', permission: { action: 'manage', resource: 'attendance' } },
           { key: 'holiday-calendar', label: 'Holiday Calendar', icon: 'Calendar', path: '/holiday-calendar', permission: { action: 'manage', resource: 'attendance' } },
+          { key: 'org-chart', label: 'Org Chart', icon: 'Network', path: '/org-chart', alwaysShow: true },
+        ]
+      },
+      {
+        key: 'hr',
+        label: 'HR',
+        items: [
+          { key: 'hr-approvals', label: 'Approvals', icon: 'Inbox', path: '/hr/approvals', permission: { action: 'update', resource: 'employee' } },
+          { key: 'hr-onboarding', label: 'Onboarding', icon: 'UserPlus', path: '/hr/onboarding', permission: { action: 'update', resource: 'employee' } },
+          { key: 'hr-leave-policy', label: 'Leave Policy', icon: 'CalendarCog', path: '/hr/leave-policy', permission: { action: 'update', resource: 'employee' } },
+          { key: 'hr-shifts', label: 'Shifts & Roster', icon: 'Clock', path: '/hr/shifts', permission: { action: 'update', resource: 'employee' } },
+          { key: 'hr-performance', label: 'Performance', icon: 'Target', path: '/hr/performance', permission: { action: 'update', resource: 'employee' } },
+          { key: 'hr-hiring', label: 'Hiring', icon: 'UserSearch', path: '/hr/hiring', permission: { action: 'update', resource: 'employee' } },
+          { key: 'hr-assets', label: 'Assets', icon: 'Laptop', path: '/hr/assets', permission: { action: 'update', resource: 'employee' } },
+          { key: 'hr-engagement', label: 'Engagement', icon: 'Megaphone', path: '/hr/engagement', permission: { action: 'update', resource: 'employee' } },
+          { key: 'hr-reports', label: 'HR Reports', icon: 'BarChart3', path: '/hr/reports', permission: { action: 'update', resource: 'employee' } },
         ]
       },
       !user?.roles?.some(r => r.name === 'Admin' || r.name === 'Super Admin') && {
@@ -144,7 +189,14 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
           { key: 'my-attendance', label: 'My Attendance', icon: 'CalendarCheck', path: '/employee-attendance', alwaysShow: true },
           { key: 'my-leaves', label: 'My Leaves', icon: 'CalendarDays', path: '/employee/leaves', alwaysShow: true },
           { key: 'my-payroll', label: 'My Payroll', icon: 'ReceiptText', path: '/employee/payroll', alwaysShow: true },
-        ]
+          { key: 'my-requests', label: 'My Requests', icon: 'ClipboardList', path: '/my/requests', alwaysShow: true },
+          { key: 'my-documents', label: 'My Documents', icon: 'FolderOpen', path: '/employee/documents', alwaysShow: true },
+          { key: 'my-hr', label: 'My HR Profile', icon: 'IdCard', path: '/my/hr', alwaysShow: true },
+          { key: 'my-performance', label: 'My Performance', icon: 'Target', path: '/my/performance', alwaysShow: true },
+          { key: 'engage', label: 'Engage', icon: 'Megaphone', path: '/engage', alwaysShow: true },
+          isManager && !can('update', 'employee') && { key: 'team-approvals', label: 'Team Approvals', icon: 'Inbox', path: '/hr/approvals', alwaysShow: true },
+          { key: 'resignation', label: 'Resignation', icon: 'LogOut', path: '/employee/resignation', alwaysShow: true },
+        ].filter(Boolean)
       },
       {
         key: 'work',
@@ -163,6 +215,7 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
         label: 'Finance',
         items: [
           { key: 'payroll', label: 'Payroll', icon: 'Receipt', path: '/payroll', permission: { action: 'manage', resource: 'payroll' } },
+          { key: 'payroll-compliance', label: 'Payroll Compliance', icon: 'Landmark', path: '/hr/payroll-compliance', permission: { action: 'update', resource: 'employee' } },
           { key: 'finance', label: 'Finance Dashboard', icon: 'Wallet', path: '/finance', permission: { action: 'manage', resource: 'expense' } },
         ]
       },
@@ -184,7 +237,7 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
     // must see the full company sidebar, not the cross-company platform tools
     // (which the backend restricts to the super owner anyway).
     return adminSections;
-  }, [user, isAdmin, isSystemAdmin, isPlatformAdmin, isGlobalOwner, can]);
+  }, [user, isAdmin, isSystemAdmin, isPlatformAdmin, isGlobalOwner, can, isManager]);
 
   const normalizedSections = useMemo(() => {
     return sections
@@ -235,6 +288,21 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
     }
   }, [activePath, openGroups]);
 
+  // Mobile drawer: close on Escape and stop the page behind it from scrolling
+  useEffect(() => {
+    if (!isMobileOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onMobileClose?.();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isMobileOpen, onMobileClose]);
+
   const handleScroll = (e) => {
     savedDesktopScroll = e.currentTarget.scrollTop;
     try {
@@ -256,7 +324,9 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
 
     // Don't re-navigate to the page we're already on — that would remount the
     // whole page (and this sidebar) for nothing, which reads as a jump.
-    if (path && !isPathActive(path)) {
+    // Only skip exact matches: from a sub-route (e.g. /payroll/123) clicking
+    // the parent item must still navigate back to it.
+    if (path && activePath !== path) {
       navigate(path);
     }
     onMobileClose?.();
@@ -371,13 +441,14 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
         className={`lg:hidden fixed inset-0 bg-black/50 z-40 transition-opacity duration-300 ${isMobileOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
  }`}
         onClick={onMobileClose}
+        aria-hidden="true"
       />
 
       <aside className={`lg:hidden fixed inset-y-0 left-0 z-50 w-72 bg-sidebar text-sidebar-foreground border-r border-sidebar-border transform transition-transform duration-300 ease-in-out overflow-hidden flex flex-col ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'
  }`}>
-        <div className="flex items-center justify-between px-4 border-b border-sidebar-border/80 h-16 shrink-0">
+        <div className="flex items-center justify-between px-4 border-b border-sidebar-border/80 h-14 shrink-0">
           <BrandMark />
-          <button onClick={onMobileClose} className="p-2 text-sidebar-muted hover:bg-muted hover:text-sidebar-foreground rounded-lg">
+          <button type="button" onClick={onMobileClose} aria-label="Close menu" className="p-2 text-sidebar-muted hover:bg-muted hover:text-sidebar-foreground rounded-lg">
             <Icon name="X" size={20} />
           </button>
         </div>

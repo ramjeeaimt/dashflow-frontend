@@ -8,6 +8,7 @@ import Input from '../../../components/ui/Input';
 import Select from '../../../components/ui/Select';
 import useAuthStore from '../../../store/useAuthStore';
 import axios from 'axios';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const EmployeeModal = ({
   isOpen,
@@ -16,6 +17,7 @@ const EmployeeModal = ({
   mode, // 'view', 'edit', 'add'
   onSave
 }) => {
+  useModalBehavior(isOpen, onClose);
   const [formData, setFormData] = useState({
     employeeCode: '',
     firstName: '',
@@ -357,17 +359,14 @@ const EmployeeModal = ({
 
 
   const handleInputChange = (field, value) => {
-    let finalValue = typeof value === 'function' ? value(prev[field]) : value;
-
-    // Force employeeCode to be uppercase
-    if (field === 'employeeCode' && typeof finalValue === 'string') {
-      finalValue = finalValue.toUpperCase();
-    }
-
-    setFormData(prev => ({
-      ...prev,
-      [field]: finalValue
-    }));
+    setFormData(prev => {
+      let finalValue = typeof value === 'function' ? value(prev[field]) : value;
+      // Force employeeCode to be uppercase
+      if (field === 'employeeCode' && typeof finalValue === 'string') {
+        finalValue = finalValue.toUpperCase();
+      }
+      return { ...prev, [field]: finalValue };
+    });
     if (errors?.[field]) {
       setErrors(prev => ({ ...prev, [field]: '' }));
     }
@@ -871,7 +870,7 @@ const EmployeeModal = ({
  'bg-card border-border text-muted-foreground/70 hover:border-border hover:text-muted-foreground'
  }`}
                                 >
-                                  <div className={`w-1.5 h-1.5 rounded-full ${isInherited ? 'bg-emerald-500' : isDirect ? 'bg-card' : 'bg-slate-300'}`}></div>
+                                  <div className={`w-1.5 h-1.5 rounded-full ${isInherited ? 'bg-emerald-500' : isDirect ? 'bg-card' : 'bg-border'}`}></div>
                                   <span className="text-[10px] font-bold capitalize">{perm.action}</span>
                                   {isInherited && <Icon name="Shield" size={10} className="ml-auto opacity-40 text-emerald-600" />}
                                 </button>

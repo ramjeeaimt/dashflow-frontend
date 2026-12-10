@@ -7,8 +7,10 @@ import useAuthStore from '../../../store/useAuthStore';
 import useProjectStore from '../../../store/useProjectStore';
 import uploadService from '../../upload/uploadService';
 import { toast } from 'react-hot-toast';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const ExpenseModal = ({ isOpen, onClose, onSuccess, expenseToEdit = null }) => {
+  useModalBehavior(isOpen, onClose);
     const { user } = useAuthStore();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isUploading, setIsUploading] = useState(false);

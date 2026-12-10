@@ -5,6 +5,7 @@ import { attendanceService } from '../../../services/attendance.service';
 import useAuthStore from '../../../store/useAuthStore';
 import api from '../../../api/client';
 import { toast } from 'react-hot-toast';
+import ModalBehavior from '../../../components/ui/ModalBehavior';
 
 /**
  * Day-by-day attendance for one employee.
@@ -381,6 +382,7 @@ const AttendanceTimeline = ({ employeeId }) => {
       )}
 
       {/* Declare Holiday Modal */}
+      {showHolidayModal  && <ModalBehavior onClose={() => setShowHolidayModal(false)} />}
       {showHolidayModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
           <div className="bg-card border border-border rounded-2xl shadow-2xl max-w-md w-full overflow-hidden animate-in fade-in zoom-in-95 duration-200">
@@ -423,7 +425,7 @@ const AttendanceTimeline = ({ employeeId }) => {
                   placeholder="e.g. Gandhi Jayanti, Diwali, Eid al-Fitr"
                   value={holidayForm.name}
                   onChange={(e) => setHolidayForm({ ...holidayForm, name: e.target.value })}
-                  className="w-full px-3.5 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring placeholder-slate-400 bg-background text-foreground"
+                  className="w-full px-3.5 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring placeholder-muted-foreground bg-background text-foreground"
                 />
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {[
@@ -485,7 +487,7 @@ const AttendanceTimeline = ({ employeeId }) => {
                   placeholder="e.g. National holiday celebration"
                   value={holidayForm.description}
                   onChange={(e) => setHolidayForm({ ...holidayForm, description: e.target.value })}
-                  className="w-full px-3.5 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring placeholder-slate-400 bg-background text-foreground"
+                  className="w-full px-3.5 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring placeholder-muted-foreground bg-background text-foreground"
                 />
               </div>
 
@@ -623,7 +625,7 @@ const DayRow = ({ day, isAdminOrManager, onOpenHolidayModal, onRemoveHoliday, on
                   onToggleWaiveLate?.(day, false);
                 }}
                 title={`Waived by ${day.lateDeductionWaivedBy || 'Admin'}. Click to re-apply 50% half-day deduction.`}
-                className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 flex items-center gap-1 transition-all"
+                className="px-2 py-0.5 rounded text-[10px] font-semibold bg-muted hover:bg-muted text-foreground/80 border border-border flex items-center gap-1 transition-all"
               >
                 <Icon name="RotateCcw" size={10} />
                 <span>Re-apply Deduction</span>

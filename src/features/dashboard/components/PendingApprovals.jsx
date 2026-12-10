@@ -68,7 +68,7 @@ const PendingApprovals = ({ approvals, loading }) => {
               </div>
 
               <div className="flex items-center gap-2 mb-6 text-xs text-muted-foreground/70 font-bold px-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-slate-300"></div>
+                <div className="w-1.5 h-1.5 rounded-full bg-border"></div>
                 <span>Submitted Oct 18, 2026</span>
               </div>
 

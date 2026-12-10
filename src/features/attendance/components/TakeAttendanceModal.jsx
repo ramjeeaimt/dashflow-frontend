@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Save, Check } from 'lucide-react';
 import Icon from '../../../components/AppIcon';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const todayStr = () => new Date().toISOString().split('T')[0];
 
@@ -20,6 +21,7 @@ const Avatar = ({ name }) => {
 };
 
 const TakeAttendanceModal = ({ isOpen, onClose, onSave, employees, existingAttendance }) => {
+  useModalBehavior(isOpen, onClose);
   const [attendanceMap, setAttendanceMap] = useState({});
   const [loading, setLoading] = useState(false);
   // Admins may record attendance for a past day (e.g. a missed check-in).

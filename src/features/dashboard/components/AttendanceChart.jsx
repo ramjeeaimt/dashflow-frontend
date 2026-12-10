@@ -103,7 +103,7 @@ const AttendanceChart = ({ data, loading }) => {
         </ResponsiveContainer>
       </div>
 
-      <div className="flex items-center justify-between mt-8 pt-6 border-t border-slate-50">
+      <div className="flex items-center justify-between mt-8 pt-6 border-t border-border">
         <div className="flex items-center space-x-2">
           <div className="w-3 h-3 rounded-full bg-primary shadow-sm "></div>
           <span className="text-xs font-bold text-muted-foreground">Live Personnel Stream</span>

@@ -1,3 +1,24 @@
+/**
+ * Theme colours are CSS variables (so dark mode can swap them), which Tailwind
+ * cannot add opacity to: `bg-primary/10`, `text-muted-foreground/70` etc.
+ * used to generate no CSS at all. This lets `/NN` modifiers mix the variable
+ * with transparent, while plain classes keep exactly the CSS they had.
+ */
+const withAlpha = (value) => {
+  if (typeof value === 'string' && value.startsWith('var(')) {
+    return ({ opacityValue }) => {
+      const n = parseFloat(opacityValue);
+      if (opacityValue === undefined || Number.isNaN(n) || String(opacityValue).startsWith('var(')) return value;
+      if (n >= 1) return value;
+      return `color-mix(in srgb, ${value} ${Math.round(n * 1000) / 10}%, transparent)`;
+    };
+  }
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withAlpha(v)]));
+  }
+  return value;
+};
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ["class"],
@@ -17,7 +38,7 @@ module.exports = {
       },
     },
     extend: {
-      colors: {
+      colors: withAlpha({
         border: "var(--color-border)", /* slate-400 with opacity */
         input: "var(--color-input)", /* white */
         ring: "var(--color-ring)", /* blue-800 */
@@ -70,7 +91,7 @@ module.exports = {
           border: "var(--color-sidebar-border)",
           active: "var(--color-sidebar-active)",
         },
-      },
+      }),
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",

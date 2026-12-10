@@ -27,11 +27,11 @@ const ImageUpload = ({ initialImage, onUploadSuccess, initials = "??", size = "w
 
   return (
     <div className={`relative group ${size}`}>
-      <div className="w-full h-full rounded-full overflow-hidden bg-gray-200 border-2 border-white shadow-md flex items-center justify-center">
+      <div className="w-full h-full rounded-full overflow-hidden bg-muted border-2 border-white shadow-md flex items-center justify-center">
         {preview ? (
           <img src={preview} alt="Avatar" className="w-full h-full object-cover" />
         ) : (
-          <span className="text-2xl font-bold text-gray-500 uppercase">{initials}</span>
+          <span className="text-2xl font-bold text-muted-foreground uppercase">{initials}</span>
         )}
       </div>
 

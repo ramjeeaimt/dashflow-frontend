@@ -3,8 +3,10 @@ import { X, Save, UserPlus, Calendar, DollarSign, Github, ExternalLink, Loader2 
 import apiClient from "../../../api/client";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import { toast } from "react-hot-toast";
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const ProjectEditModal = ({ projectId, onClose, onSaveSuccess }) => {
+  useModalBehavior(!!projectId, onClose);
     const [project, setProject] = useState({
         projectName: "",
         githubLink: "",
@@ -141,9 +143,9 @@ const ProjectEditModal = ({ projectId, onClose, onSaveSuccess }) => {
                                          name="isCompanyProject"
                                          checked={project.isCompanyProject || false}
                                          onChange={(e) => setProject(prev => ({ ...prev, isCompanyProject: e.target.checked }))}
-                                         className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+                                         className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                                      />
-                                     <label htmlFor="isCompanyProjectModal" className="text-sm font-semibold text-gray-700 cursor-pointer">
+                                     <label htmlFor="isCompanyProjectModal" className="text-sm font-semibold text-foreground/80 cursor-pointer">
                                          Internal Company Project (No Client)
                                      </label>
                                  </div>

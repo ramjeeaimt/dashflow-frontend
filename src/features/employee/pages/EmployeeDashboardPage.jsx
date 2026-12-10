@@ -23,6 +23,7 @@ import AttendanceHistoryModal from '../../attendance/components/AttendanceHistor
 import EmployeePayrollPage from 'features/payroll/pages/EmployeePayrollPage';
 import LeaveForm from './LeaveForm';
 import LocationVerification from '../components/LocationVerification';
+import OutingPanel from '../../attendance/components/OutingPanel';
 
 const EmployeeDashboard = () => {
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -304,14 +305,18 @@ const EmployeeDashboard = () => {
                                         Quick Attendance
                                     </h2>
                                     <div className={`px-3 py-1 rounded-full text-sm font-medium ${todayAttendance?.checkOutTime
- ? 'bg-gray-100 text-gray-600'
+ ? 'bg-muted text-muted-foreground'
+ : todayAttendance?.isOut
+ ? 'bg-amber-100 text-amber-700'
  : todayAttendance
  ? 'bg-green-100 text-green-700'
  : 'bg-primary/10 text-primary'
  }`}>
                                         {todayAttendance?.checkOutTime
                                             ? 'Completed'
-                                            : todayAttendance
+                                            : todayAttendance?.isOut
+                                                ? 'Out of Office'
+                                                : todayAttendance
                                                 ? 'Checked In'
                                                 : 'Not Started'}
                                     </div>
@@ -319,8 +324,8 @@ const EmployeeDashboard = () => {
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     {/* Status Display */}
-                                    <div className="bg-gray-50 rounded-lg p-5 border border-gray-100">
-                                        <h3 className="text-sm font-medium text-gray-500 mb-4 uppercase tracking-wider">Today's Session</h3>
+                                    <div className="bg-muted/50 rounded-lg p-5 border border-border">
+                                        <h3 className="text-sm font-medium text-muted-foreground mb-4 uppercase tracking-wider">Today's Session</h3>
 
                                         <div className="space-y-4">
                                             <div className="flex items-center justify-between">
@@ -330,12 +335,12 @@ const EmployeeDashboard = () => {
                                                     </div>
                                                     <span className="text-sm font-medium">Check In</span>
                                                 </div>
-                                                <span className={`text-sm ${todayAttendance ? 'font-semibold text-gray-900' : 'text-gray-400 italic'}`}>
+                                                <span className={`text-sm ${todayAttendance ? 'font-semibold text-foreground' : 'text-muted-foreground/70 italic'}`}>
                                                     {formatTime12h(todayAttendance?.checkInTime)}
                                                 </span>
                                             </div>
 
-                                            <div className="w-px h-4 bg-gray-200 ml-4"></div>
+                                            <div className="w-px h-4 bg-muted ml-4"></div>
 
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center">
@@ -344,14 +349,14 @@ const EmployeeDashboard = () => {
                                                     </div>
                                                     <span className="text-sm font-medium">Check Out</span>
                                                 </div>
-                                                <span className={`text-sm ${todayAttendance?.checkOutTime ? 'font-semibold text-gray-900' : 'text-gray-400 italic'}`}>
+                                                <span className={`text-sm ${todayAttendance?.checkOutTime ? 'font-semibold text-foreground' : 'text-muted-foreground/70 italic'}`}>
                                                     {formatTime12h(todayAttendance?.checkOutTime)}
                                                 </span>
                                             </div>
                                         </div>
 
                                         {todayAttendance && !todayAttendance.checkOutTime && (
-                                            <div className="mt-6 pt-4 border-t border-gray-100">
+                                            <div className="mt-6 pt-4 border-t border-border">
                                                 <p className="text-xs text-center text-green-600 font-medium">
                                                     You are currently active since {formatTime12h(todayAttendance.checkInTime)}
                                                 </p>
@@ -363,7 +368,7 @@ const EmployeeDashboard = () => {
                                     <div className="flex flex-col justify-between">
                                         <div className="space-y-4">
                                             <div>
-                                                <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5 pl-1">
+                                                <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1.5 pl-1">
                                                     Location
                                                 </label>
                                                 <div className="relative">
@@ -372,15 +377,15 @@ const EmployeeDashboard = () => {
                                                         value={location}
                                                         onChange={(e) => setLocation(e.target.value)}
                                                         placeholder="Enter location..."
-                                                        className="w-full pl-9 pr-24 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                                        className="w-full pl-9 pr-24 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                                                         disabled={loading || (todayAttendance && todayAttendance.checkOutTime)}
                                                     />
-                                                    <MapPin className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+                                                    <MapPin className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground/70" />
 
                                                     <button
                                                         onClick={getUserLocation}
                                                         disabled={geoLoading || (todayAttendance && todayAttendance.checkOutTime)}
-                                                        className="absolute right-1 top-1 bottom-1 px-3 bg-gray-100 hover:bg-gray-200 text-xs font-medium text-gray-600 rounded-md transition-colors"
+                                                        className="absolute right-1 top-1 bottom-1 px-3 bg-muted hover:bg-muted text-xs font-medium text-muted-foreground rounded-md transition-colors"
                                                     >
                                                         {geoLoading ? '...' : 'Get GPS'}
                                                     </button>
@@ -388,7 +393,7 @@ const EmployeeDashboard = () => {
                                             </div>
 
                                             <div>
-                                                <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5 pl-1">
+                                                <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1.5 pl-1">
                                                     Notes
                                                 </label>
                                                 <textarea
@@ -396,7 +401,7 @@ const EmployeeDashboard = () => {
                                                     onChange={(e) => setNotes(e.target.value)}
                                                     placeholder="Add optional notes..."
                                                     rows={2}
-                                                    className="w-full px-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none"
+                                                    className="w-full px-4 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none"
                                                     disabled={loading || (todayAttendance && todayAttendance.checkOutTime)}
                                                 />
                                             </div>
@@ -464,6 +469,14 @@ const EmployeeDashboard = () => {
                                     </div>
                                 </div>
                             </div>
+
+                            {/* Mid-day outings: Going Out / I'm Back */}
+                            {todayAttendance && (
+                                <OutingPanel
+                                    attendance={todayAttendance}
+                                    onChange={(updated) => setTodayAttendance(updated)}
+                                />
+                            )}
 
                             {/* Location Verification & Details */}
                             <LocationVerification
@@ -580,28 +593,28 @@ const EmployeeDashboard = () => {
                                         View All
                                     </button>
                                 </div>
-                                <div className="divide-y divide-gray-100">
+                                <div className="divide-y divide-border">
                                     {attendanceHistory.length === 0 ? (
                                         <div className="p-8 text-center text-muted-foreground text-sm">
                                             No recent records found.
                                         </div>
                                     ) : (
                                         attendanceHistory.map((record, index) => (
-                                            <div key={record.id || index} className="p-4 hover:bg-gray-50 transition-colors">
+                                            <div key={record.id || index} className="p-4 hover:bg-muted/50 transition-colors">
                                                 <div className="flex items-center justify-between mb-2">
-                                                    <div className="text-sm font-medium text-gray-900">
+                                                    <div className="text-sm font-medium text-foreground">
                                                         {new Date(record.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                                                     </div>
                                                     <div className={`text-xs px-2 py-0.5 rounded-full ${record.status === 'present' ? 'bg-green-100 text-green-700' :
  record.status === 'late' ? 'bg-yellow-100 text-yellow-700' :
  record.status === 'early_departure' ? 'bg-orange-100 text-orange-700' :
  record.status === 'absent' ? 'bg-red-100 text-red-700' :
- 'bg-gray-100 text-gray-700'
+ 'bg-muted text-foreground/80'
  }`}>
                                                         {record.status?.replace('_', ' ').toUpperCase() || 'PRESENT'}
                                                     </div>
                                                 </div>
-                                                <div className="flex items-center justify-between text-xs text-gray-500">
+                                                <div className="flex items-center justify-between text-xs text-muted-foreground">
                                                     <div className="flex items-center">
                                                         <Icon name="LogIn" size={12} className="mr-1" />
                                                         <span className="font-medium mr-1">In:</span>
@@ -616,7 +629,7 @@ const EmployeeDashboard = () => {
                                                     )}
                                                 </div>
                                                 {record.workHours && (
-                                                    <div className="mt-2 text-xs text-gray-400 flex items-center">
+                                                    <div className="mt-2 text-xs text-muted-foreground/70 flex items-center">
                                                         <Clock size={12} className="mr-1" />
                                                         {record.workHours} hrs
                                                     </div>

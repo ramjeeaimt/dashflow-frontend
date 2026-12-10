@@ -173,9 +173,9 @@ const ProjectEdit = () => {
                                              name="isCompanyProject"
                                              checked={project.isCompanyProject || false}
                                              onChange={(e) => setProject({ ...project, isCompanyProject: e.target.checked })}
-                                             className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+                                             className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                                          />
-                                         <label htmlFor="isCompanyProject" className="text-sm font-semibold text-gray-700 cursor-pointer">
+                                         <label htmlFor="isCompanyProject" className="text-sm font-semibold text-foreground/80 cursor-pointer">
                                              Internal Company Project (No Client)
                                          </label>
                                      </div>
@@ -276,7 +276,7 @@ const ProjectEdit = () => {
                                         <button
                                             type="button"
                                             onClick={() => setShowEmployeeDropdown(!showEmployeeDropdown)}
-                                            className="w-full p-3 bg-background border border-input rounded-lg text-left font-medium text-foreground hover:bg-muted/50 transition flex justify-between items-center"
+                                            className="w-full p-3 bg-background border border-border rounded-lg text-left font-medium text-foreground hover:bg-muted/50 transition flex justify-between items-center"
                                         >
                                             <span>{selectedEmployees.length > 0 ? `${selectedEmployees.length} selected` : 'Select employees...'}</span>
                                             <span className="text-xl">{showEmployeeDropdown ? '▲' : '▼'}</span>
@@ -340,7 +340,7 @@ const InputField = ({ label, name, value, onChange, type = "text", placeholder }
             value={value || ""}
             placeholder={placeholder}
             onChange={onChange}
-            className="p-2 bg-background border border-input rounded-md focus:ring-2 focus:ring-ring focus:border-ring text-foreground text-sm"
+            className="p-2 bg-background border border-border rounded-md focus:ring-2 focus:ring-ring focus:border-ring text-foreground text-sm"
         />
     </div>
 );

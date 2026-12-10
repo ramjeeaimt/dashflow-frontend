@@ -16,6 +16,7 @@ import accessControlService from '../../../services/access-control.service';
 import useAuthStore from '../../../store/useAuthStore';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
+import ModalBehavior from '../../../components/ui/ModalBehavior';
 
 const RolesManagement = () => {
     const [roles, setRoles] = useState([]);
@@ -235,6 +236,7 @@ const RolesManagement = () => {
                 </div>
 
                 {/* Role Editor Modal */}
+                {isModalOpen  && <ModalBehavior onClose={() => setIsModalOpen(false)} />}
                 {isModalOpen && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                         <div className="absolute inset-0 bg-sidebar/60 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />

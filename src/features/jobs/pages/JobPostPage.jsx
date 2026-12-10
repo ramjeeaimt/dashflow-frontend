@@ -21,7 +21,7 @@ export default function JobPostPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-muted/50 flex flex-col">
       <Header onToggleSidebar={() => setIsMobileSidebarOpen(true)} />
       <Sidebar 
         isCollapsed={sidebarCollapsed} 

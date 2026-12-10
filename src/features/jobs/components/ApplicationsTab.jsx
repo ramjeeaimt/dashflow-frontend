@@ -3,6 +3,7 @@ import Icon from 'components/AppIcon';
 import apiClient from 'api/client';
 import { API_ENDPOINTS } from 'api/endpoints';
 import DataLoader from 'components/ui/DataLoader';
+import ModalBehavior from '../../../components/ui/ModalBehavior';
 
 const ALL_STATUSES = ['ALL', 'PENDING', 'REVIEWED', 'SHORTLISTED', 'CALL DONE', 'INTERVIEW DONE', 'GOOGLE MEET DONE', 'SELECTED', 'REJECTED'];
 
@@ -171,7 +172,7 @@ export default function ApplicationsTab() {
 
       <div className="flex flex-col sm:flex-row gap-2 mb-3">
         <div className="relative flex-1">
-          <Icon name="Search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Icon name="Search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/70" />
           <input
             type="text"
             placeholder="Search by name, role, or email..."
@@ -211,38 +212,38 @@ export default function ApplicationsTab() {
             <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
+                <tr className="border-b border-border bg-muted/50">
                   {['Candidate', 'Applied For', 'Contact', 'Status', 'Date', 'Actions'].map(h => (
-                    <th key={h} className="text-left px-5 py-3.5 text-xs font-bold text-gray-500 uppercase tracking-wider">{h}</th>
+                    <th key={h} className="text-left px-5 py-3.5 text-xs font-bold text-muted-foreground uppercase tracking-wider">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-border">
                 {filtered.length === 0 ? (
-                  <tr><td colSpan={6} className="text-center py-16 text-gray-500">No applications found</td></tr>
+                  <tr><td colSpan={6} className="text-center py-16 text-muted-foreground">No applications found</td></tr>
                 ) : filtered.map((app, idx) => {
                   const statusUp = (app.status || 'PENDING').toUpperCase();
                   const sc = STATUS_CONFIG[statusUp] || STATUS_CONFIG.PENDING;
                   const avatarColor = AVATAR_COLORS[idx % AVATAR_COLORS.length];
                   return (
-                    <tr key={app.id || app._id} className="hover:bg-gray-50 transition-colors group">
+                    <tr key={app.id || app._id} className="hover:bg-muted/50 transition-colors group">
                       <td className="px-3 py-2">
                         <div className="flex items-center gap-3">
                           <div className={`w-9 h-9 rounded-full ${avatarColor} flex items-center justify-center text-white text-xs font-bold flex-shrink-0`}>
                             {app.avatar || app.name?.[0]?.toUpperCase() || 'C'}
                           </div>
                           <div>
-                            <p className="font-semibold text-gray-900 group-hover:text-primary transition-colors">{app.fullName || app.name}</p>
-                            <p className="text-xs text-gray-500">{app.experience} exp · {app.location}</p>
+                            <p className="font-semibold text-foreground group-hover:text-primary transition-colors">{app.fullName || app.name}</p>
+                            <p className="text-xs text-muted-foreground">{app.experience} exp · {app.location}</p>
                           </div>
                         </div>
                       </td>
                       <td className="px-3 py-2">
-                        <span className="text-sm font-medium text-gray-900">{app.job?.title || app.jobTitle || 'N/A'}</span>
+                        <span className="text-sm font-medium text-foreground">{app.job?.title || app.jobTitle || 'N/A'}</span>
                       </td>
                       <td className="px-3 py-2">
-                        <p className="text-xs text-gray-500">{app.email}</p>
-                        <p className="text-xs text-gray-500">{app.phone}</p>
+                        <p className="text-xs text-muted-foreground">{app.email}</p>
+                        <p className="text-xs text-muted-foreground">{app.phone}</p>
                       </td>
                       <td className="px-3 py-2">
                         <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border ${sc.cls}`}>
@@ -251,13 +252,13 @@ export default function ApplicationsTab() {
                         </span>
                       </td>
                       <td className="px-3 py-2">
-                        <span className="text-xs text-gray-500">{app.createdAt ? new Date(app.createdAt).toLocaleDateString() : (app.date || 'N/A')}</span>
+                        <span className="text-xs text-muted-foreground">{app.createdAt ? new Date(app.createdAt).toLocaleDateString() : (app.date || 'N/A')}</span>
                       </td>
                       <td className="px-3 py-2">
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => setSelected(app)}
-                            className="p-1.5 text-gray-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-all"
+                            className="p-1.5 text-muted-foreground/70 hover:text-primary hover:bg-primary/10 rounded-lg transition-all"
                             title="View Details"
                           >
                             <Icon name="Eye" size={15} />
@@ -265,7 +266,7 @@ export default function ApplicationsTab() {
                           <select
                             value={statusUp}
                             onChange={e => changeStatus(app.id || app._id, e.target.value)}
-                            className="text-xs px-2 py-1 border border-gray-200 rounded-lg bg-card focus:outline-none focus:ring-1 focus:ring-blue-300 cursor-pointer text-gray-700"
+                            className="text-xs px-2 py-1 border border-border rounded-lg bg-card focus:outline-none focus:ring-1 focus:ring-blue-300 cursor-pointer text-foreground/80"
                           >
                             {ALL_STATUSES.filter(s => s !== 'ALL').map(s => <option key={s}>{s}</option>)}
                           </select>
@@ -281,15 +282,15 @@ export default function ApplicationsTab() {
 
           {/* Pagination Controls */}
           {pagination.totalPages > 1 && (
-            <div className="px-5 py-4 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
-              <p className="text-xs text-gray-500">
-                Showing <span className="font-semibold text-gray-900">{apps.length}</span> of <span className="font-semibold text-gray-900">{pagination.total}</span> applications
+            <div className="px-5 py-4 border-t border-border flex items-center justify-between bg-gray-50/50">
+              <p className="text-xs text-muted-foreground">
+                Showing <span className="font-semibold text-foreground">{apps.length}</span> of <span className="font-semibold text-foreground">{pagination.total}</span> applications
               </p>
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => fetchApps(pagination.page - 1)}
                   disabled={pagination.page === 1}
-                  className="p-1.5 rounded-lg border border-gray-200 bg-card text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  className="p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                 >
                   <Icon name="ChevronLeft" size={16} />
                 </button>
@@ -299,7 +300,7 @@ export default function ApplicationsTab() {
                     onClick={() => fetchApps(i + 1)}
                     className={`min-w-[32px] h-8 flex items-center justify-center rounded-lg text-xs font-medium transition-all ${pagination.page === i + 1
  ? 'bg-primary text-white shadow-sm '
- : 'border border-gray-200 bg-card text-gray-600 hover:bg-gray-50'
+ : 'border border-border bg-card text-muted-foreground hover:bg-muted/50'
  }`}
                   >
                     {i + 1}
@@ -308,7 +309,7 @@ export default function ApplicationsTab() {
                 <button
                   onClick={() => fetchApps(pagination.page + 1)}
                   disabled={pagination.page === pagination.totalPages}
-                  className="p-1.5 rounded-lg border border-gray-200 bg-card text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  className="p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                 >
                   <Icon name="ChevronRight" size={16} />
                 </button>
@@ -337,20 +338,20 @@ export default function ApplicationsTab() {
                   </div>
                   <div className="space-y-3">
                     {colApps.length === 0 ? (
-                      <div className="bg-card border border-dashed border-gray-200 rounded-xl p-4 text-center text-xs text-gray-400">Empty</div>
+                      <div className="bg-card border border-dashed border-border rounded-xl p-4 text-center text-xs text-muted-foreground/70">Empty</div>
                     ) : colApps.map((app, idx) => {
                       const avatarColor = AVATAR_COLORS[apps.indexOf(app) % AVATAR_COLORS.length];
                       return (
-                        <div key={app.id || app._id} className="bg-card border border-gray-200 rounded-xl p-4 hover:border-blue-300 hover:shadow-md transition-all duration-200 cursor-pointer" onClick={() => setSelected(app)}>
+                        <div key={app.id || app._id} className="bg-card border border-border rounded-xl p-4 hover:border-blue-300 hover:shadow-md transition-all duration-200 cursor-pointer" onClick={() => setSelected(app)}>
                           <div className="flex items-center gap-2.5 mb-2">
                             <div className={`w-8 h-8 rounded-full ${avatarColor} flex items-center justify-center text-white text-xs font-bold`}>{app.avatar || app.name?.[0]?.toUpperCase() || 'C'}</div>
                             <div>
-                              <p className="text-sm font-semibold text-gray-900 line-clamp-1">{app.fullName || app.name}</p>
-                              <p className="text-xs text-gray-500">{app.experience}</p>
+                              <p className="text-sm font-semibold text-foreground line-clamp-1">{app.fullName || app.name}</p>
+                              <p className="text-xs text-muted-foreground">{app.experience}</p>
                             </div>
                           </div>
                           <p className="text-xs font-medium text-primary mb-1">{app.job?.title || app.jobTitle || 'N/A'}</p>
-                          <p className="text-xs text-gray-400">{app.createdAt ? new Date(app.createdAt).toLocaleDateString() : (app.date || 'N/A')}</p>
+                          <p className="text-xs text-muted-foreground/70">{app.createdAt ? new Date(app.createdAt).toLocaleDateString() : (app.date || 'N/A')}</p>
                         </div>
                       );
                     })}
@@ -364,14 +365,15 @@ export default function ApplicationsTab() {
       )}
 
       {/* ── Candidate Detail Drawer ── */}
+      {selected  && <ModalBehavior onClose={() => setSelected(null)} />}
       {selected && (
         <div className="fixed inset-0 z-[200] flex justify-end animate-in fade-in duration-200">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setSelected(null)} />
-          <div className="relative bg-card w-full max-w-md h-full shadow-sm overflow-y-auto animate-in slide-in-from-right-full duration-300 border-l border-gray-200">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-card z-10">
-              <h3 className="font-bold text-lg text-gray-900">Candidate Profile</h3>
-              <button onClick={() => setSelected(null)} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-                <Icon name="X" size={18} className="text-gray-500" />
+          <div className="relative bg-card w-full max-w-md h-full shadow-sm overflow-y-auto animate-in slide-in-from-right-full duration-300 border-l border-border">
+            <div className="p-6 border-b border-border flex items-center justify-between sticky top-0 bg-card z-10">
+              <h3 className="font-bold text-lg text-foreground">Candidate Profile</h3>
+              <button onClick={() => setSelected(null)} className="p-2 hover:bg-muted rounded-xl transition-colors">
+                <Icon name="X" size={18} className="text-muted-foreground" />
               </button>
             </div>
             <div className="p-6">
@@ -381,8 +383,8 @@ export default function ApplicationsTab() {
                   {selected.avatar || selected.name?.[0]?.toUpperCase() || 'C'}
                 </div>
                 <div>
-                  <h4 className="text-xl font-bold text-gray-900">{selected.fullName || selected.name}</h4>
-                  <p className="text-sm text-gray-500 font-medium">{selected.job?.title || selected.jobTitle || 'N/A'}</p>
+                  <h4 className="text-xl font-bold text-foreground">{selected.fullName || selected.name}</h4>
+                  <p className="text-sm text-muted-foreground font-medium">{selected.job?.title || selected.jobTitle || 'N/A'}</p>
                   <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 mt-2 rounded-full border ${(STATUS_CONFIG[(selected.status || '').toUpperCase()] || STATUS_CONFIG.PENDING).cls}`}>
                     {(selected.status || 'PENDING').toUpperCase()}
                   </span>
@@ -398,13 +400,13 @@ export default function ApplicationsTab() {
                   { icon: 'Briefcase', label: 'Experience', value: selected.experience || 'N/A' },
                   { icon: 'CalendarDays', label: 'Applied On', value: selected.createdAt ? new Date(selected.createdAt).toLocaleDateString() : (selected.date || 'N/A') },
                 ].map(item => (
-                  <div key={item.label} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-gray-100">
-                    <div className="w-8 h-8 rounded-lg bg-card shadow-sm border border-gray-200 flex items-center justify-center flex-shrink-0">
+                  <div key={item.label} className="flex items-center gap-3 p-3 bg-muted/50 rounded-xl border border-border">
+                    <div className="w-8 h-8 rounded-lg bg-card shadow-sm border border-border flex items-center justify-center flex-shrink-0">
                       <Icon name={item.icon} size={15} className="text-primary" />
                     </div>
                     <div>
-                      <p className="text-xs text-gray-500 font-medium">{item.label}</p>
-                      <p className="text-sm font-semibold text-gray-900">{item.value}</p>
+                      <p className="text-xs text-muted-foreground font-medium">{item.label}</p>
+                      <p className="text-sm font-semibold text-foreground">{item.value}</p>
                     </div>
                   </div>
                 ))}
@@ -412,7 +414,7 @@ export default function ApplicationsTab() {
 
               {/* Update Status */}
               <div>
-                <label className="block text-sm font-bold text-gray-900 mb-3">Update Status</label>
+                <label className="block text-sm font-bold text-foreground mb-3">Update Status</label>
                 <div className="grid grid-cols-2 gap-2">
                   {ALL_STATUSES.filter(s => s !== 'ALL').map(s => {
                     const sc = STATUS_CONFIG[s] || STATUS_CONFIG.PENDING;
@@ -421,7 +423,7 @@ export default function ApplicationsTab() {
                       <button
                         key={s}
                         onClick={() => changeStatus(selected.id || selected._id, s)}
-                        className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-semibold transition-all ${isActive ? sc.cls + ' ring-2 ring-offset-2 ring-ring' : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100 hover:border-gray-300'}`}
+                        className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-semibold transition-all ${isActive ? sc.cls + ' ring-2 ring-offset-2 ring-ring' : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted hover:border-border'}`}
                       >
                         <Icon name={sc.icon} size={12} className={isActive ? '' : 'opacity-70'} />
                         {s}
@@ -436,27 +438,28 @@ export default function ApplicationsTab() {
       )}
 
       {/* ── Add Candidate Modal ── */}
+      {isAddOpen  && <ModalBehavior onClose={() => { setIsAddOpen(false); setCandidate(EMPTY_CANDIDATE); }} />}
       {isAddOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] p-4 animate-in fade-in duration-200">
-          <div className="bg-card border border-gray-200 rounded-lg w-full max-w-lg shadow-sm animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-6 border-b border-gray-100 sticky top-0 bg-card z-10">
+          <div className="bg-card border border-border rounded-lg w-full max-w-lg shadow-sm animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-6 border-b border-border sticky top-0 bg-card z-10">
               <div>
-                <h3 className="text-xl font-bold text-gray-900">Add Candidate</h3>
-                <p className="text-sm text-gray-500">Manually add a new application</p>
+                <h3 className="text-xl font-bold text-foreground">Add Candidate</h3>
+                <p className="text-sm text-muted-foreground">Manually add a new application</p>
               </div>
-              <button onClick={() => { setIsAddOpen(false); setCandidate(EMPTY_CANDIDATE); }} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-                <Icon name="X" size={20} className="text-gray-500" />
+              <button onClick={() => { setIsAddOpen(false); setCandidate(EMPTY_CANDIDATE); }} className="p-2 hover:bg-muted rounded-xl transition-colors">
+                <Icon name="X" size={20} className="text-muted-foreground" />
               </button>
             </div>
             <form onSubmit={addCandidate} className="p-6 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-semibold text-gray-800 mb-1.5">Job Role *</label>
+                  <label className="block text-sm font-semibold text-foreground mb-1.5">Job Role *</label>
                   <select
                     required
                     value={candidate.job}
                     onChange={e => setCandidate(c => ({ ...c, job: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-card border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 transition-all cursor-pointer shadow-sm"
+                    className="w-full px-4 py-2.5 bg-card border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 transition-all cursor-pointer shadow-sm"
                   >
                     <option value="">Select a Job Posting</option>
                     {jobs.map(j => (
@@ -465,56 +468,56 @@ export default function ApplicationsTab() {
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-semibold text-gray-800 mb-1.5">Candidate Full Name *</label>
+                  <label className="block text-sm font-semibold text-foreground mb-1.5">Candidate Full Name *</label>
                   <input
                     required
                     placeholder="e.g. Alice Smith"
                     value={candidate.name}
                     onChange={e => setCandidate(c => ({ ...c, name: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-card border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 transition-all shadow-sm"
+                    className="w-full px-4 py-2.5 bg-card border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 transition-all shadow-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-800 mb-1.5">Email *</label>
+                  <label className="block text-sm font-semibold text-foreground mb-1.5">Email *</label>
                   <input
                     required
                     type="email"
                     placeholder="candidate@email.com"
                     value={candidate.email}
                     onChange={e => setCandidate(c => ({ ...c, email: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-card border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 transition-all shadow-sm"
+                    className="w-full px-4 py-2.5 bg-card border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 transition-all shadow-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-800 mb-1.5">Phone Number</label>
+                  <label className="block text-sm font-semibold text-foreground mb-1.5">Phone Number</label>
                   <input
                     placeholder="+91 98765 43210"
                     value={candidate.phone}
                     onChange={e => setCandidate(c => ({ ...c, phone: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-card border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 transition-all shadow-sm"
+                    className="w-full px-4 py-2.5 bg-card border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 transition-all shadow-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-800 mb-1.5">Experience</label>
+                  <label className="block text-sm font-semibold text-foreground mb-1.5">Experience</label>
                   <input
                     placeholder="e.g. 2.5 years"
                     value={candidate.experience}
                     onChange={e => setCandidate(c => ({ ...c, experience: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-card border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 transition-all shadow-sm"
+                    className="w-full px-4 py-2.5 bg-card border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 transition-all shadow-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-800 mb-1.5">Current Location</label>
+                  <label className="block text-sm font-semibold text-foreground mb-1.5">Current Location</label>
                   <input
                     placeholder="e.g. Pune, Remote"
                     value={candidate.location}
                     onChange={e => setCandidate(c => ({ ...c, location: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-card border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 transition-all shadow-sm"
+                    className="w-full px-4 py-2.5 bg-card border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-blue-400 transition-all shadow-sm"
                   />
                 </div>
               </div>
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 mt-2">
-                <button type="button" onClick={() => { setIsAddOpen(false); setCandidate(EMPTY_CANDIDATE); }} className="px-5 py-2.5 bg-card border border-gray-200 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm">Cancel</button>
+              <div className="flex justify-end gap-3 pt-4 border-t border-border mt-2">
+                <button type="button" onClick={() => { setIsAddOpen(false); setCandidate(EMPTY_CANDIDATE); }} className="px-5 py-2.5 bg-card border border-border rounded-xl text-sm font-semibold hover:bg-muted/50 transition-all shadow-sm">Cancel</button>
                 <button 
                   type="submit" 
                   disabled={isSubmitting}

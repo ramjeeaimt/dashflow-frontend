@@ -19,6 +19,7 @@ import ImageUpload from './ui/ImageUpload';
 import uploadService from '../features/upload/uploadService';
 import ProjectDetailsModal from '../features/projects/components/ProjectDetailsModal';
 import ProjectEditModal from '../features/projects/components/ProjectEditModal';
+import ModalBehavior from './ui/ModalBehavior';
 
 const ClientAdmin = () => {
   const { clients, fetchClients, processInvoice, addClient, updateClient } = useClientStore();
@@ -690,7 +691,7 @@ const ClientAdmin = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50 font-sans text-gray-900 overflow-hidden">
+    <div className="flex min-h-screen bg-muted/50 font-sans text-foreground overflow-hidden">
       <Sidebar
         isCollapsed={sidebarCollapsed}
         onToggleCollapse={handleToggleSidebar}
@@ -761,11 +762,11 @@ const ClientAdmin = () => {
           {/* List Section with Enhanced Cards */}
           {combinedData.length === 0 ? (
             <div className="bg-card border border-border rounded-lg p-8 text-center">
-              <div className="w-16 h-16 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                <Users size={32} className="text-gray-400" />
+              <div className="w-16 h-16 mx-auto bg-muted rounded-full flex items-center justify-center mb-4">
+                <Users size={32} className="text-muted-foreground/70" />
               </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">No Entities Found</h3>
-              <p className="text-gray-500 mb-6">Get started by adding your first client or project</p>
+              <h3 className="text-lg font-semibold text-foreground mb-2">No Entities Found</h3>
+              <p className="text-muted-foreground mb-6">Get started by adding your first client or project</p>
               <button
                 onClick={() => { setStep(1); setIsClientModalOpen(true); }}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors"
@@ -849,7 +850,7 @@ const ClientAdmin = () => {
                         <p className="text-[9px] font-bold text-muted-foreground/70 uppercase tracking-wide leading-none mb-1">Projects</p>
                         <p className="text-xs font-semibold text-foreground leading-none tabular-nums">{item.clientProjects?.length || 0}</p>
                       </div>
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-gray-400 group-hover:text-primary`}>
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground/70 group-hover:text-primary`}>
                         <ChevronRight size={16} />
                       </div>
                     </div>
@@ -875,24 +876,25 @@ const ClientAdmin = () => {
       )}
 
       {/* EDIT PROJECT MODAL */}
+      {isEditing && editData.id  && <ModalBehavior onClose={() => { setIsEditing(false); setEditData({}); }} />}
       {isEditing && editData.id && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto">
           <div className="bg-card w-full max-w-3xl rounded-lg shadow-sm overflow-hidden">
-            <div className="px-5 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+            <div className="px-5 py-4 bg-muted/50 border-b border-border flex justify-between items-center">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Edit Project</h3>
-                <p className="text-xs text-gray-500 mt-0.5">Update complete project details</p>
+                <h3 className="text-lg font-bold text-foreground">Edit Project</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">Update complete project details</p>
               </div>
-              <button onClick={() => { setIsEditing(false); setEditData({}); }} className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg">
+              <button onClick={() => { setIsEditing(false); setEditData({}); }} className="p-1.5 text-muted-foreground/70 hover:text-muted-foreground rounded-lg">
                 <X size={18} />
               </button>
             </div>
 
             <div className="p-5 max-h-[70vh] overflow-y-auto space-y-4">
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Select Project</label>
+                <label className="block text-xs font-medium text-foreground/80 mb-1">Select Project</label>
                 <select
-                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   onChange={(e) => handleProjectSelect(e.target.value)}
                   value={editData.id || ""}
                 >
@@ -905,22 +907,22 @@ const ClientAdmin = () => {
                 </select>
               </div>
 
-              <div className="border-t border-gray-100 my-2"></div>
+              <div className="border-t border-border my-2"></div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Project Name</label>
+                <label className="block text-xs font-medium text-foreground/80 mb-1">Project Name</label>
                 <input
                   type="text"
-                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   value={editData.projectName || ''}
                   onChange={(e) => handleEditChange('projectName', e.target.value)}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Description</label>
+                <label className="block text-xs font-medium text-foreground/80 mb-1">Description</label>
                 <textarea
-                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   rows="3"
                   value={editData.description || ''}
                   onChange={(e) => handleEditChange('description', e.target.value)}
@@ -929,19 +931,19 @@ const ClientAdmin = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Start Date</label>
+                  <label className="block text-xs font-medium text-foreground/80 mb-1">Start Date</label>
                   <input
                     type="date"
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     value={editData.assigningDate ? editData.assigningDate.split('T')[0] : ''}
                     onChange={(e) => handleEditChange('assigningDate', e.target.value)}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Deadline</label>
+                  <label className="block text-xs font-medium text-foreground/80 mb-1">Deadline</label>
                   <input
                     type="date"
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     value={editData.deadline ? editData.deadline.split('T')[0] : ''}
                     onChange={(e) => handleEditChange('deadline', e.target.value)}
                   />
@@ -950,9 +952,9 @@ const ClientAdmin = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Phase</label>
+                  <label className="block text-xs font-medium text-foreground/80 mb-1">Phase</label>
                   <select
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     value={editData.phase || 'Planning'}
                     onChange={(e) => handleEditChange('phase', e.target.value)}
                   >
@@ -964,9 +966,9 @@ const ClientAdmin = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>
+                  <label className="block text-xs font-medium text-foreground/80 mb-1">Status</label>
                   <select
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     value={editData.status || 'active'}
                     onChange={(e) => handleEditChange('status', e.target.value)}
                   >
@@ -980,19 +982,19 @@ const ClientAdmin = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Budget (₹)</label>
+                  <label className="block text-xs font-medium text-foreground/80 mb-1">Budget (₹)</label>
                   <input
                     type="number"
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     value={editData.budget || 0}
                     onChange={(e) => handleEditChange('budget', parseInt(e.target.value) || 0)}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Total Payment (₹)</label>
+                  <label className="block text-xs font-medium text-foreground/80 mb-1">Total Payment (₹)</label>
                   <input
                     type="number"
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     value={editData.totalPayment || 0}
                     onChange={(e) => handleEditChange('totalPayment', parseInt(e.target.value) || 0)}
                   />
@@ -1001,19 +1003,19 @@ const ClientAdmin = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Payment Received (₹)</label>
+                  <label className="block text-xs font-medium text-foreground/80 mb-1">Payment Received (₹)</label>
                   <input
                     type="number"
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     value={editData.paymentReceived || 0}
                     onChange={(e) => handleEditChange('paymentReceived', parseInt(e.target.value) || 0)}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Contact Info</label>
+                  <label className="block text-xs font-medium text-foreground/80 mb-1">Contact Info</label>
                   <input
                     type="text"
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     value={editData.contactInfo || ''}
                     onChange={(e) => handleEditChange('contactInfo', e.target.value)}
                   />
@@ -1021,10 +1023,10 @@ const ClientAdmin = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">GitHub Link</label>
+                <label className="block text-xs font-medium text-foreground/80 mb-1">GitHub Link</label>
                 <input
                   type="url"
-                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   value={editData.githubLink || ''}
                   onChange={(e) => handleEditChange('githubLink', e.target.value)}
                   placeholder="https://github.com/..."
@@ -1032,10 +1034,10 @@ const ClientAdmin = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Deployment Link</label>
+                <label className="block text-xs font-medium text-foreground/80 mb-1">Deployment Link</label>
                 <input
                   type="url"
-                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   value={editData.deploymentLink || ''}
                   onChange={(e) => handleEditChange('deploymentLink', e.target.value)}
                   placeholder="https://..."
@@ -1043,9 +1045,9 @@ const ClientAdmin = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Additional Notes</label>
+                <label className="block text-xs font-medium text-foreground/80 mb-1">Additional Notes</label>
                 <textarea
-                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   rows="2"
                   value={editData.notes || ''}
                   onChange={(e) => handleEditChange('notes', e.target.value)}
@@ -1054,10 +1056,10 @@ const ClientAdmin = () => {
               </div>
             </div>
 
-            <div className="px-5 py-3 bg-gray-50 border-t border-gray-200 flex justify-end gap-3">
+            <div className="px-5 py-3 bg-muted/50 border-t border-border flex justify-end gap-3">
               <button
                 onClick={() => { setIsEditing(false); setEditData({}); }}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
+                className="px-3 py-1.5 text-sm border border-border rounded-lg text-foreground/80 hover:bg-muted transition-colors"
               >
                 Cancel
               </button>
@@ -1075,24 +1077,25 @@ const ClientAdmin = () => {
       )}
 
       {/* EDIT CLIENT MODAL */}
+      {isEditingClient && editClientData.id  && <ModalBehavior onClose={() => { setIsEditingClient(false); setEditClientData({}); }} />}
       {isEditingClient && editClientData.id && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto">
           <div className="bg-card w-full max-w-2xl rounded-lg shadow-sm overflow-hidden">
-            <div className="px-5 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+            <div className="px-5 py-4 bg-muted/50 border-b border-border flex justify-between items-center">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Edit Client</h3>
-                <p className="text-xs text-gray-500 mt-0.5">Update client details</p>
+                <h3 className="text-lg font-bold text-foreground">Edit Client</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">Update client details</p>
               </div>
-              <button onClick={() => { setIsEditingClient(false); setEditClientData({}); }} className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg">
+              <button onClick={() => { setIsEditingClient(false); setEditClientData({}); }} className="p-1.5 text-muted-foreground/70 hover:text-muted-foreground rounded-lg">
                 <X size={18} />
               </button>
             </div>
 
             <div className="p-5 max-h-[60vh] overflow-y-auto space-y-4">
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Select Client</label>
+                <label className="block text-xs font-medium text-foreground/80 mb-1">Select Client</label>
                 <select
-                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   onChange={(e) => handleClientEditSelect(e.target.value)}
                   value={editClientData.id || ""}
                 >
@@ -1105,62 +1108,62 @@ const ClientAdmin = () => {
                 </select>
               </div>
 
-              <div className="border-t border-gray-100 my-2"></div>
+              <div className="border-t border-border my-2"></div>
 
-              <div className="flex flex-col items-center gap-3 p-4 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-                <p className="text-xs font-bold text-gray-500 uppercase tracking-wide">Company Logo</p>
+              <div className="flex flex-col items-center gap-3 p-4 bg-muted/50 rounded-xl border border-dashed border-border">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">Company Logo</p>
                 <ImageUpload
                   initialImage={editClientData.logo}
                   initials={editClientData.name?.charAt(0)}
                   onUploadSuccess={(url) => setEditClientData(prev => ({ ...prev, logo: url }))}
                 />
-                <p className="text-[10px] text-gray-400 italic text-center">Change your client's branding logo here</p>
+                <p className="text-[10px] text-muted-foreground/70 italic text-center">Change your client's branding logo here</p>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Full Name *</label>
+                <label className="block text-xs font-medium text-foreground/80 mb-1">Full Name *</label>
                 <input
                   type="text"
-                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   value={editClientData.name || ''}
                   onChange={(e) => handleClientEditChange('name', e.target.value)}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Email *</label>
+                <label className="block text-xs font-medium text-foreground/80 mb-1">Email *</label>
                 <input
                   type="email"
-                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   value={editClientData.email || ''}
                   onChange={(e) => handleClientEditChange('email', e.target.value)}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Phone</label>
+                <label className="block text-xs font-medium text-foreground/80 mb-1">Phone</label>
                 <input
                   type="tel"
-                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   value={editClientData.phone || ''}
                   onChange={(e) => handleClientEditChange('phone', e.target.value)}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Company</label>
+                <label className="block text-xs font-medium text-foreground/80 mb-1">Company</label>
                 <input
                   type="text"
-                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   value={editClientData.company || ''}
                   onChange={(e) => handleClientEditChange('company', e.target.value)}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Address</label>
+                <label className="block text-xs font-medium text-foreground/80 mb-1">Address</label>
                 <textarea
-                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   rows="2"
                   value={editClientData.address || ''}
                   onChange={(e) => handleClientEditChange('address', e.target.value)}
@@ -1169,19 +1172,19 @@ const ClientAdmin = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">City</label>
+                  <label className="block text-xs font-medium text-foreground/80 mb-1">City</label>
                   <input
                     type="text"
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     value={editClientData.city || ''}
                     onChange={(e) => handleClientEditChange('city', e.target.value)}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">State</label>
+                  <label className="block text-xs font-medium text-foreground/80 mb-1">State</label>
                   <input
                     type="text"
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     value={editClientData.state || ''}
                     onChange={(e) => handleClientEditChange('state', e.target.value)}
                   />
@@ -1190,19 +1193,19 @@ const ClientAdmin = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Pincode</label>
+                  <label className="block text-xs font-medium text-foreground/80 mb-1">Pincode</label>
                   <input
                     type="text"
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     value={editClientData.pincode || ''}
                     onChange={(e) => handleClientEditChange('pincode', e.target.value)}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Country</label>
+                  <label className="block text-xs font-medium text-foreground/80 mb-1">Country</label>
                   <input
                     type="text"
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     value={editClientData.country || 'India'}
                     onChange={(e) => handleClientEditChange('country', e.target.value)}
                   />
@@ -1211,9 +1214,9 @@ const ClientAdmin = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>
+                  <label className="block text-xs font-medium text-foreground/80 mb-1">Status</label>
                   <select
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     value={editClientData.status || 'Lead'}
                     onChange={(e) => handleClientEditChange('status', e.target.value)}
                   >
@@ -1223,9 +1226,9 @@ const ClientAdmin = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Priority</label>
+                  <label className="block text-xs font-medium text-foreground/80 mb-1">Priority</label>
                   <select
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     value={editClientData.priority || 'Medium'}
                     onChange={(e) => handleClientEditChange('priority', e.target.value)}
                   >
@@ -1237,19 +1240,19 @@ const ClientAdmin = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Budget</label>
+                <label className="block text-xs font-medium text-foreground/80 mb-1">Budget</label>
                 <input
                   type="text"
-                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   value={editClientData.budget || ''}
                   onChange={(e) => handleClientEditChange('budget', e.target.value)}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Currency</label>
+                <label className="block text-xs font-medium text-foreground/80 mb-1">Currency</label>
                 <select
-                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   value={editClientData.currency || 'INR'}
                   onChange={(e) => handleClientEditChange('currency', e.target.value)}
                 >
@@ -1260,9 +1263,9 @@ const ClientAdmin = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Notes</label>
+                <label className="block text-xs font-medium text-foreground/80 mb-1">Notes</label>
                 <textarea
-                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   rows="2"
                   value={editClientData.notes || ''}
                   onChange={(e) => handleClientEditChange('notes', e.target.value)}
@@ -1271,10 +1274,10 @@ const ClientAdmin = () => {
               </div>
             </div>
 
-            <div className="px-5 py-3 bg-gray-50 border-t border-gray-200 flex justify-end gap-3">
+            <div className="px-5 py-3 bg-muted/50 border-t border-border flex justify-end gap-3">
               <button
                 onClick={() => { setIsEditingClient(false); setEditClientData({}); }}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
+                className="px-3 py-1.5 text-sm border border-border rounded-lg text-foreground/80 hover:bg-muted transition-colors"
               >
                 Cancel
               </button>
@@ -1292,16 +1295,17 @@ const ClientAdmin = () => {
       )}
 
       {/* REGISTER CLIENT MODAL */}
+      {isClientModalOpen  && <ModalBehavior onClose={() => setIsClientModalOpen(false)} />}
       {isClientModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto">
           <div className="bg-card w-full max-w-2xl rounded-lg shadow-sm overflow-hidden">
-            <div className="px-5 py-4 bg-gray-50 border-b border-gray-200">
+            <div className="px-5 py-4 bg-muted/50 border-b border-border">
               <div className="flex justify-between items-center">
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">Register Client & Project</h3>
-                  <p className="text-xs text-gray-500 mt-0.5">4-step registration process</p>
+                  <h3 className="text-lg font-bold text-foreground">Register Client & Project</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">4-step registration process</p>
                 </div>
-                <button onClick={() => setIsClientModalOpen(false)} className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg">
+                <button onClick={() => setIsClientModalOpen(false)} className="p-1.5 text-muted-foreground/70 hover:text-muted-foreground rounded-lg">
                   <X size={18} />
                 </button>
               </div>
@@ -1310,16 +1314,16 @@ const ClientAdmin = () => {
                 {[1, 2, 3, 4].map((s) => (
                   <React.Fragment key={s}>
                     <div className="flex flex-col items-center">
-                      <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold ${step >= s ? 'bg-primary text-white' : 'bg-gray-200 text-gray-500'
+                      <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold ${step >= s ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'
  }`}>
                         {step > s ? <CheckCircle2 size={14} /> : s}
                       </div>
-                      <span className="text-xs text-gray-500 mt-1">
+                      <span className="text-xs text-muted-foreground mt-1">
                         {s === 1 ? 'Identity' : s === 2 ? 'Business' : s === 3 ? 'Address' : 'Project'}
                       </span>
                     </div>
                     {s < 4 && (
-                      <div className={`flex-1 h-0.5 mx-2 ${step > s ? 'bg-primary' : 'bg-gray-200'}`} />
+                      <div className={`flex-1 h-0.5 mx-2 ${step > s ? 'bg-primary' : 'bg-muted'}`} />
                     )}
                   </React.Fragment>
                 ))}
@@ -1332,9 +1336,9 @@ const ClientAdmin = () => {
                 {step === 1 && (
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Select Existing Client</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">Select Existing Client</label>
                       <select
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         onChange={(e) => handleClientSelect(e.target.value)}
                         value=""
                       >
@@ -1345,44 +1349,44 @@ const ClientAdmin = () => {
                           </option>
                         ))}
                       </select>
-                      <p className="text-xs text-gray-400 mt-1">Or fill details below for new client</p>
+                      <p className="text-xs text-muted-foreground/70 mt-1">Or fill details below for new client</p>
                     </div>
 
-                    <div className="border-t border-gray-100 my-2"></div>
+                    <div className="border-t border-border my-2"></div>
 
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Full Name *</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">Full Name *</label>
                       <input
                         type="text"
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         required
                         value={newClient.name}
                         onChange={e => setNewClient({ ...newClient, name: e.target.value })}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Email *</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">Email *</label>
                       <input
                         type="email"
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         required
                         value={newClient.email}
                         onChange={e => setNewClient({ ...newClient, email: e.target.value })}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Phone</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">Phone</label>
                       <input
                         type="tel"
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         value={newClient.phone}
                         onChange={e => setNewClient({ ...newClient, phone: e.target.value })}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Lead Source</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">Lead Source</label>
                       <select
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         value={newClient.source}
                         onChange={e => setNewClient({ ...newClient, source: e.target.value })}
                       >
@@ -1399,27 +1403,27 @@ const ClientAdmin = () => {
                 {step === 2 && (
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Company</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">Company</label>
                       <input
                         type="text"
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         value={newClient.company}
                         onChange={e => setNewClient({ ...newClient, company: e.target.value })}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Budget</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">Budget</label>
                       <input
                         type="text"
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         value={newClient.budget}
                         onChange={e => setNewClient({ ...newClient, budget: e.target.value })}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Currency</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">Currency</label>
                       <select
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         value={newClient.currency}
                         onChange={e => setNewClient({ ...newClient, currency: e.target.value })}
                       >
@@ -1429,9 +1433,9 @@ const ClientAdmin = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Priority</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">Priority</label>
                       <select
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         value={newClient.priority}
                         onChange={e => setNewClient({ ...newClient, priority: e.target.value })}
                       >
@@ -1441,9 +1445,9 @@ const ClientAdmin = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">Status</label>
                       <select
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         value={newClient.status}
                         onChange={e => setNewClient({ ...newClient, status: e.target.value })}
                       >
@@ -1453,9 +1457,9 @@ const ClientAdmin = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Notes</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">Notes</label>
                       <textarea
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         rows="2"
                         value={newClient.notes}
                         onChange={e => setNewClient({ ...newClient, notes: e.target.value })}
@@ -1469,9 +1473,9 @@ const ClientAdmin = () => {
                 {step === 3 && (
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Address</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">Address</label>
                       <textarea
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         rows="2"
                         value={newClient.address}
                         onChange={e => setNewClient({ ...newClient, address: e.target.value })}
@@ -1479,19 +1483,19 @@ const ClientAdmin = () => {
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">City</label>
+                        <label className="block text-xs font-medium text-foreground/80 mb-1">City</label>
                         <input
                           type="text"
-                          className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                          className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                           value={newClient.city}
                           onChange={e => setNewClient({ ...newClient, city: e.target.value })}
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">State</label>
+                        <label className="block text-xs font-medium text-foreground/80 mb-1">State</label>
                         <input
                           type="text"
-                          className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                          className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                           value={newClient.state}
                           onChange={e => setNewClient({ ...newClient, state: e.target.value })}
                         />
@@ -1499,19 +1503,19 @@ const ClientAdmin = () => {
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">Pincode</label>
+                        <label className="block text-xs font-medium text-foreground/80 mb-1">Pincode</label>
                         <input
                           type="text"
-                          className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                          className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                           value={newClient.pincode}
                           onChange={e => setNewClient({ ...newClient, pincode: e.target.value })}
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">Country</label>
+                        <label className="block text-xs font-medium text-foreground/80 mb-1">Country</label>
                         <input
                           type="text"
-                          className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                          className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                           value={newClient.country}
                           onChange={e => setNewClient({ ...newClient, country: e.target.value })}
                         />
@@ -1529,10 +1533,10 @@ const ClientAdmin = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Project Name</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">Project Name</label>
                       <input
                         type="text"
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         value={newProject.projectName}
                         onChange={e => handleProjectChange('projectName', e.target.value)}
                         placeholder="Enter project name"
@@ -1540,9 +1544,9 @@ const ClientAdmin = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Description</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">Description</label>
                       <textarea
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         rows="2"
                         value={newProject.description}
                         onChange={e => handleProjectChange('description', e.target.value)}
@@ -1552,19 +1556,19 @@ const ClientAdmin = () => {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">Start Date</label>
+                        <label className="block text-xs font-medium text-foreground/80 mb-1">Start Date</label>
                         <input
                           type="date"
-                          className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                          className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                           value={newProject.assigningDate}
                           onChange={e => handleProjectChange('assigningDate', e.target.value)}
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">Deadline</label>
+                        <label className="block text-xs font-medium text-foreground/80 mb-1">Deadline</label>
                         <input
                           type="date"
-                          className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                          className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                           value={newProject.deadline}
                           onChange={e => handleProjectChange('deadline', e.target.value)}
                         />
@@ -1573,20 +1577,20 @@ const ClientAdmin = () => {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">Budget (₹)</label>
+                        <label className="block text-xs font-medium text-foreground/80 mb-1">Budget (₹)</label>
                         <input
                           type="number"
-                          className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                          className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                           value={newProject.budget}
                           onChange={e => handleProjectChange('budget', parseInt(e.target.value) || 0)}
                           placeholder="0"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">Total Payment (₹)</label>
+                        <label className="block text-xs font-medium text-foreground/80 mb-1">Total Payment (₹)</label>
                         <input
                           type="number"
-                          className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                          className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                           value={newProject.totalPayment}
                           onChange={e => handleProjectChange('totalPayment', parseInt(e.target.value) || 0)}
                           placeholder="0"
@@ -1596,19 +1600,19 @@ const ClientAdmin = () => {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">Payment Received (₹)</label>
+                        <label className="block text-xs font-medium text-foreground/80 mb-1">Payment Received (₹)</label>
                         <input
                           type="number"
-                          className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                          className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                           value={newProject.paymentReceived}
                           onChange={e => handleProjectChange('paymentReceived', parseInt(e.target.value) || 0)}
                           placeholder="0"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">Phase</label>
+                        <label className="block text-xs font-medium text-foreground/80 mb-1">Phase</label>
                         <select
-                          className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                          className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                           value={newProject.phase}
                           onChange={e => handleProjectChange('phase', e.target.value)}
                         >
@@ -1623,9 +1627,9 @@ const ClientAdmin = () => {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>
+                        <label className="block text-xs font-medium text-foreground/80 mb-1">Status</label>
                         <select
-                          className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                          className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                           value={newProject.status}
                           onChange={e => handleProjectChange('status', e.target.value)}
                         >
@@ -1636,10 +1640,10 @@ const ClientAdmin = () => {
                         </select>
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">Contact Info</label>
+                        <label className="block text-xs font-medium text-foreground/80 mb-1">Contact Info</label>
                         <input
                           type="text"
-                          className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                          className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                           value={newProject.contactInfo}
                           onChange={e => handleProjectChange('contactInfo', e.target.value)}
                           placeholder="Contact number"
@@ -1648,10 +1652,10 @@ const ClientAdmin = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">GitHub Link</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">GitHub Link</label>
                       <input
                         type="url"
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         value={newProject.githubLink}
                         onChange={e => handleProjectChange('githubLink', e.target.value)}
                         placeholder="https://github.com/..."
@@ -1659,10 +1663,10 @@ const ClientAdmin = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Deployment Link</label>
+                      <label className="block text-xs font-medium text-foreground/80 mb-1">Deployment Link</label>
                       <input
                         type="url"
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                         value={newProject.deploymentLink}
                         onChange={e => handleProjectChange('deploymentLink', e.target.value)}
                         placeholder="https://..."
@@ -1672,9 +1676,9 @@ const ClientAdmin = () => {
                 )}
               </div>
 
-              <div className="px-5 py-3 bg-gray-50 border-t border-gray-200 flex justify-between">
+              <div className="px-5 py-3 bg-muted/50 border-t border-border flex justify-between">
                 {step > 1 && (
-                  <button type="button" onClick={handlePrevStep} className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+                  <button type="button" onClick={handlePrevStep} className="px-3 py-1.5 text-sm border border-border rounded-lg text-foreground/80 hover:bg-muted">
                     <ArrowLeft size={14} className="inline mr-1" /> Back
                   </button>
                 )}
@@ -1719,22 +1723,23 @@ const ClientAdmin = () => {
       )}
 
       {/* INVOICE MODAL */}
+      {isInvoiceModalOpen && selectedEntity  && <ModalBehavior onClose={() => { setIsInvoiceModalOpen(false); setSelectedEntity(null); }} />}
       {isInvoiceModalOpen && selectedEntity && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto">
           <div className="bg-card w-full max-w-4xl rounded-lg shadow-sm flex flex-col max-h-[90vh]">
-            <div className="px-5 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+            <div className="px-5 py-4 border-b border-border flex justify-between items-center bg-muted/50">
               <div>
-                <h2 className="text-lg font-bold text-gray-900">Create Invoice</h2>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <h2 className="text-lg font-bold text-foreground">Create Invoice</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
                   To: <span className="text-primary font-medium">
                     {selectedEntity.type === 'Project' ? selectedEntity.clientName || selectedEntity.name : selectedEntity.name}
                   </span>
                   {selectedEntity.type === 'Project' && (
-                    <span className="text-gray-400 ml-2">(Project: {selectedEntity.name})</span>
+                    <span className="text-muted-foreground/70 ml-2">(Project: {selectedEntity.name})</span>
                   )}
                 </p>
               </div>
-              <button onClick={() => { setIsInvoiceModalOpen(false); setSelectedEntity(null); }} className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg">
+              <button onClick={() => { setIsInvoiceModalOpen(false); setSelectedEntity(null); }} className="p-1.5 text-muted-foreground/70 hover:text-muted-foreground rounded-lg">
                 <X size={18} />
               </button>
             </div>
@@ -1743,9 +1748,9 @@ const ClientAdmin = () => {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-5">
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">GST Number</label>
+                    <label className="block text-xs font-medium text-foreground/80 mb-1">GST Number</label>
                     <input
-                      className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                      className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                       placeholder="27XXXXXXXXXXXXZ1"
                       value={gstNumber}
                       onChange={e => setGstNumber(e.target.value)}
@@ -1754,7 +1759,7 @@ const ClientAdmin = () => {
 
                   <div>
                     <div className="flex justify-between items-center mb-2">
-                      <h4 className="text-sm font-medium text-gray-700">Invoice Items</h4>
+                      <h4 className="text-sm font-medium text-foreground/80">Invoice Items</h4>
                       <button onClick={addInvoiceItem} className="text-xs text-primary hover:text-primary flex items-center gap-1">
                         <PlusCircle size={14} /> Add Item
                       </button>
@@ -1762,19 +1767,19 @@ const ClientAdmin = () => {
 
                     <div className="space-y-2">
                       {invoiceItems.map((item, idx) => (
-                        <div key={idx} className="bg-gray-50 border border-gray-200 rounded-lg p-3">
+                        <div key={idx} className="bg-muted/50 border border-border rounded-lg p-3">
                           <div className="grid grid-cols-12 gap-2">
                             <div className="col-span-5">
                               {item.isCustom ? (
                                 <input
-                                  className="w-full px-2 py-1.5 text-xs border border-gray-300 rounded-lg"
+                                  className="w-full px-2 py-1.5 text-xs border border-border rounded-lg"
                                   placeholder="Describe service..."
                                   value={item.service}
                                   onChange={(e) => updateInvItem(idx, 'service', e.target.value)}
                                 />
                               ) : (
                                 <select
-                                  className="w-full px-2 py-1.5 text-xs border border-gray-300 rounded-lg"
+                                  className="w-full px-2 py-1.5 text-xs border border-border rounded-lg"
                                   value={item.service}
                                   onChange={(e) => updateInvItem(idx, 'service', e.target.value)}
                                 >
@@ -1787,32 +1792,32 @@ const ClientAdmin = () => {
                                 </select>
                               )}
                               <input
-                                className="w-full mt-1 px-2 py-1 text-xs border border-gray-200 rounded-lg"
+                                className="w-full mt-1 px-2 py-1 text-xs border border-border rounded-lg"
                                 placeholder="Phase/Milestone"
                                 value={item.phase}
                                 onChange={(e) => updateInvItem(idx, 'phase', e.target.value)}
                               />
                             </div>
                             <div className="col-span-2">
-                              <label className="text-xs text-gray-500">Qty</label>
+                              <label className="text-xs text-muted-foreground">Qty</label>
                               <input
                                 type="number"
-                                className="w-full px-2 py-1.5 text-xs border border-gray-300 rounded-lg mt-1"
+                                className="w-full px-2 py-1.5 text-xs border border-border rounded-lg mt-1"
                                 value={item.quantity}
                                 onChange={(e) => updateInvItem(idx, 'quantity', parseInt(e.target.value) || 0)}
                               />
                             </div>
                             <div className="col-span-3">
-                              <label className="text-xs text-gray-500">Price ({invoiceCurrency.symbol})</label>
+                              <label className="text-xs text-muted-foreground">Price ({invoiceCurrency.symbol})</label>
                               <input
                                 type="number"
-                                className="w-full px-2 py-1.5 text-xs border border-gray-300 rounded-lg mt-1"
+                                className="w-full px-2 py-1.5 text-xs border border-border rounded-lg mt-1"
                                 value={item.price}
                                 onChange={(e) => updateInvItem(idx, 'price', parseInt(e.target.value) || 0)}
                               />
                             </div>
                             <div className="col-span-1 flex items-end justify-end pb-1">
-                              <button onClick={() => removeInvoiceItem(idx)} className="p-1 text-gray-400 hover:text-red-500">
+                              <button onClick={() => removeInvoiceItem(idx)} className="p-1 text-muted-foreground/70 hover:text-red-500">
                                 <Trash2 size={14} />
                               </button>
                             </div>

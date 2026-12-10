@@ -246,9 +246,9 @@ const AddProject = () => {
                       name="isCompanyProject"
                       checked={formData.isCompanyProject || false}
                       onChange={(e) => setFormData({ ...formData, isCompanyProject: e.target.checked })}
-                      className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+                      className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                     />
-                    <label htmlFor="isCompanyProject" className="text-sm font-semibold text-gray-700 cursor-pointer">
+                    <label htmlFor="isCompanyProject" className="text-sm font-semibold text-foreground/80 cursor-pointer">
                       Internal Company Project (No Client)
                     </label>
                   </div>

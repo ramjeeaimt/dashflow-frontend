@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import Routes from "./Routes";
 import useAuthStore from "./store/useAuthStore";
 import useNotificationStore from "./store/useNotificationStore";
+import useThemeStore from "./store/useThemeStore";
 import usePushNotifications from "./hooks/usePushNotifications";
 
 import { Toaster } from "react-hot-toast";

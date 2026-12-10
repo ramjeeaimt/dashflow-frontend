@@ -162,7 +162,7 @@ const PdfViewer = ({ blob, url, className = '' }) => {
         ) : (
           <canvas
             ref={canvasRef}
-            className="shadow-sm bg-white rounded-sm h-fit"
+            className="shadow-sm bg-card rounded-sm h-fit"
           />
         )}
       </div>

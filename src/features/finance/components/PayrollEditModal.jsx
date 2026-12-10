@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { X, Save, TrendingUp, TrendingDown, Banknote, Wallet, ShieldCheck, Clock, Search } from 'lucide-react';
 import Icon from '../../../components/AppIcon';
 import { toast } from 'react-hot-toast';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const PayrollEditModal = ({ isOpen, onClose, payroll, employees = [], onSave, mode = 'edit' }) => {
+  useModalBehavior(isOpen, onClose);
     const [formData, setFormData] = useState({
         employeeId: '',
         basicSalary: 0,
@@ -112,14 +114,14 @@ const PayrollEditModal = ({ isOpen, onClose, payroll, employees = [], onSave, mo
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/50">
             <div className="bg-card w-full max-w-2xl max-h-[90vh] flex flex-col border border-border shadow-sm overflow-hidden">
                 {/* Header */}
-                <div className="px-4 sm:px-8 py-4 sm:py-6 bg-card text-black border-b border-border flex-shrink-0">
+                <div className="px-4 sm:px-8 py-4 sm:py-6 bg-card text-foreground border-b border-border flex-shrink-0">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                             <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-primary text-white flex-shrink-0">
                                 <Banknote size={24} />
                             </div>
                             <div className="min-w-0">
-                                <h2 className="text-lg sm:text-xl font-bold text-black uppercase tracking-tight truncate">
+                                <h2 className="text-lg sm:text-xl font-bold text-foreground uppercase tracking-tight truncate">
                                     {mode === 'edit' ? 'Edit Payroll' : 'Manual Entry'}
                                 </h2>
                                 <p className="text-[9px] sm:text-[10px] font-medium text-muted-foreground/70 uppercase tracking-wide mt-1 truncate">
@@ -238,7 +240,7 @@ const PayrollEditModal = ({ isOpen, onClose, payroll, employees = [], onSave, mo
                         <div className="min-w-0">
                             <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em] mb-1">Net Payable</p>
                             <div className="flex items-baseline gap-2 flex-wrap">
-                                <span className="text-2xl sm:text-4xl font-bold text-black truncate">₹{formData.netSalary.toLocaleString('en-IN')}</span>
+                                <span className="text-2xl sm:text-4xl font-bold text-foreground truncate">₹{formData.netSalary.toLocaleString('en-IN')}</span>
                                 <span className="text-muted-foreground font-bold text-xs">INR</span>
                             </div>
                         </div>
@@ -314,7 +316,7 @@ const PayrollEditModal = ({ isOpen, onClose, payroll, employees = [], onSave, mo
                         type="submit"
                         onClick={handleSubmit}
                         disabled={isSubmitting}
-                        className="flex-1 sm:flex-none flex items-center justify-center gap-3 px-6 sm:px-10 py-3 sm:py-4 bg-primary text-white font-bold text-xs uppercase tracking-wide hover:bg-primary/90 disabled:bg-slate-300 transition-all"
+                        className="flex-1 sm:flex-none flex items-center justify-center gap-3 px-6 sm:px-10 py-3 sm:py-4 bg-primary text-white font-bold text-xs uppercase tracking-wide hover:bg-primary/90 disabled:bg-border transition-all"
                     >
                         {isSubmitting ? (
                             <div className="w-4 h-4 border-2 border-white/30 border-t-white animate-spin"></div>

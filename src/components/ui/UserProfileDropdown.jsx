@@ -65,6 +65,7 @@ const UserProfileDropdown = () => {
   const menuItems = [
     { label: 'My Profile', icon: 'User', action: () => handleNavigation('/profile'), description: 'View and manage your profile details' },
     { label: 'Notifications', icon: 'Bell', action: () => handleNavigation('/notifications'), description: 'Configure notification preferences' },
+    { label: 'Company policies', icon: 'ShieldCheck', action: () => handleNavigation('/employee/documents'), description: 'Privacy policy and other company policies' },
     { label: 'Sign Out', icon: 'LogOut', action: handleSignOut, description: 'Sign out of your account', variant: 'destructive' }
   ];
 

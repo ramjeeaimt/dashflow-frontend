@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, IndianRupee, Tag, FileText, Calendar, User, CreditCard, Wallet, AlertCircle, CheckCircle2, Clock } from 'lucide-react';
 import { format, isValid, parseISO } from 'date-fns';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const safeParse = (dateStr) => {
     if (!dateStr) return null;
@@ -9,6 +10,7 @@ const safeParse = (dateStr) => {
 };
 
 const ExpenseViewModal = ({ isOpen, onClose, expense }) => {
+  useModalBehavior(isOpen, onClose);
     if (!isOpen || !expense) return null;
 
     // Detect if this is a payroll row (built in FinanceDashboardPage)

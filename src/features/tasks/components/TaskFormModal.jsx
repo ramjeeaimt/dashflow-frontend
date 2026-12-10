@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Loader2 } from 'lucide-react';
 import { STATUS_COLUMNS } from '../taskConstants';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
 
@@ -9,6 +10,7 @@ const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
  * `task` when editing. Kept intentionally flat — one screen, no wizard.
  */
 const TaskFormModal = ({ open, onClose, onSubmit, task, projects, employees, defaultStatus }) => {
+  useModalBehavior(open, onClose);
   const empty = {
     title: '',
     description: '',

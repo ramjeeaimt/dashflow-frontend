@@ -160,7 +160,7 @@ const QuickAttendance = () => {
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Check-out Time:</span>
                       <span className="font-medium flex items-center">
-                        <XCircle className="h-4 w-4 text-gray-400 mr-2" />
+                        <XCircle className="h-4 w-4 text-muted-foreground/70 mr-2" />
                         Not checked out yet
                       </span>
                     </div>
@@ -229,7 +229,7 @@ const QuickAttendance = () => {
                   )}
 
                   {todayAttendance && todayAttendance.checkOutTime && (
-                    <div className="flex-1 bg-gray-100 text-gray-600 py-3 px-6 rounded-lg text-center font-medium">
+                    <div className="flex-1 bg-muted text-muted-foreground py-3 px-6 rounded-lg text-center font-medium">
                       Attendance Completed for Today
                     </div>
                   )}

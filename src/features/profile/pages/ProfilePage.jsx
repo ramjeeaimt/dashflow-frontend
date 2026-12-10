@@ -267,7 +267,7 @@ const Profile = () => {
                         </div>
                       </div>
                     ) : (
-                      <div className="divide-y divide-slate-50">
+                      <div className="divide-y divide-border">
                         <DetailRow label="Full Name" value={`${formData.firstName} ${formData.lastName}`} icon="User" />
                         <DetailRow label="Email Address" value={formData.email} icon="Mail" />
                         <DetailRow label="Mobile Phone" value={formData.phone || 'Not linked'} icon="Phone" />
@@ -291,7 +291,7 @@ const Profile = () => {
                         </div>
                       </div>
                     ) : (
-                      <div className="divide-y divide-slate-50">
+                      <div className="divide-y divide-border">
                         <DetailRow label="Organization Name" value={company.name} icon="Building" />
                         <DetailRow label="Primary Website" value={company.website} icon="Globe" />
                         <DetailRow label="Industry Domain" value={company.industry} icon="Briefcase" />

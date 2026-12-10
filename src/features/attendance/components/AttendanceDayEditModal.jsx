@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Icon from '../../../components/AppIcon';
 import { toast } from 'react-hot-toast';
 import { attendanceService } from '../../../services/attendance.service';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const STATUS_OPTIONS = [
     { value: 'present', label: 'Present (Full Day)', color: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
@@ -11,7 +12,7 @@ const STATUS_OPTIONS = [
     { value: 'leave', label: 'Approved Leave', color: 'text-rose-700 bg-rose-50 border-rose-200' },
     { value: 'holiday', label: 'Company Holiday', color: 'text-purple-700 bg-purple-50 border-purple-200' },
     { value: 'absent', label: 'Absent', color: 'text-red-700 bg-red-50 border-red-200' },
-    { value: 'weekend', label: 'Weekend / Weekly Off', color: 'text-slate-600 bg-slate-100 border-slate-200' },
+    { value: 'weekend', label: 'Weekend / Weekly Off', color: 'text-muted-foreground bg-muted border-border' },
 ];
 
 const formatTimeForInput = (timeStr) => {
@@ -20,9 +21,8 @@ const formatTimeForInput = (timeStr) => {
 };
 
 const AttendanceDayEditModal = ({ isOpen, onClose, cellData, employeeId, onSaved }) => {
-    if (!isOpen || !cellData) return null;
-
-    const { iso, info, type } = cellData;
+  useModalBehavior(isOpen, onClose);
+    const { iso, info, type } = cellData || {};
 
     const [status, setStatus] = useState(type || 'present');
     const [checkInTime, setCheckInTime] = useState(formatTimeForInput(info?.checkInTime));
@@ -44,6 +44,8 @@ const AttendanceDayEditModal = ({ isOpen, onClose, cellData, employeeId, onSaved
         setLateDeductionWaived(Boolean(info?.lateDeductionWaived));
         setNotes('');
     }, [cellData]);
+
+    if (!isOpen || !cellData) return null;
 
     const formattedDate = new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', {
         weekday: 'long',

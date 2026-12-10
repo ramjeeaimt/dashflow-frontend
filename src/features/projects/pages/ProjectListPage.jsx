@@ -27,6 +27,7 @@ import {
   deadlineLabel,
   initials,
 } from "../projectUtils";
+import ModalBehavior from '../../../components/ui/ModalBehavior';
 
 const VIEWS = [
   { key: "active", label: "Active" },
@@ -289,6 +290,7 @@ const Projects = () => {
         )}
 
         {/* Custom Delete Confirmation Modal */}
+        {deleteConfirmModal.isOpen  && <ModalBehavior onClose={() => setDeleteConfirmModal({ isOpen: false, projectId: null })} />}
         {deleteConfirmModal.isOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <div className="bg-card border border-border rounded-xl shadow-lg w-full max-w-md overflow-hidden max-h-[90vh] flex flex-col">

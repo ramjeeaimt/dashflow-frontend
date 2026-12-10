@@ -26,7 +26,7 @@ const RecentActivity = ({ activities, employees, onActivityClick }) => {
       case 'TASK_UPDATED': return 'text-primary';
       case 'COMMENT_ADDED': return 'text-purple-500';
       case 'TASK_ASSIGNED': return 'text-orange-500';
-      default: return 'text-gray-500';
+      default: return 'text-muted-foreground';
     }
   };
 

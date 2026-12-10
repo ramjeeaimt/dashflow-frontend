@@ -78,15 +78,15 @@ export const usePushNotifications = (userId) => {
                         <div className="flex flex-col relative w-full pr-4">
                             <button
                                 onClick={() => toast.dismiss(t.id)}
-                                className="absolute -top-1 -right-2 text-gray-400 hover:text-gray-600 focus:outline-none p-1 rounded-full hover:bg-gray-100 transition-colors"
+                                className="absolute -top-1 -right-2 text-muted-foreground/70 hover:text-muted-foreground focus:outline-none p-1 rounded-full hover:bg-muted transition-colors"
                                 aria-label="Close notification"
                             >
                                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                 </svg>
                             </button>
-                            <span className="font-semibold text-gray-900 pr-2">{payload.notification.title}</span>
-                            <span className="text-sm text-gray-600 mt-1">{payload.notification.body}</span>
+                            <span className="font-semibold text-foreground pr-2">{payload.notification.title}</span>
+                            <span className="text-sm text-muted-foreground mt-1">{payload.notification.body}</span>
                         </div>
                     ),
                     {

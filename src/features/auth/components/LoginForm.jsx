@@ -12,7 +12,7 @@ const LoginForm = ({ onSubmit, isLoading, error, clearError, onForgotPasswordCli
   };
 
   const fieldClass =
-    'block w-full pl-8 pr-2.5 h-9 bg-white border border-border/80 rounded-md text-xs text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all';
+    'block w-full pl-8 pr-2.5 h-9 bg-card border border-border/80 rounded-md text-xs text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all';
 
   return (
     <form className="space-y-3" onSubmit={handleSubmit}>

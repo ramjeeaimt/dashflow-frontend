@@ -64,7 +64,7 @@ const EmployeeAvatar = ({ employee, size = 'md' }) => {
 
   return (
     <div
-      className={`${sizeClasses[size]} rounded-full flex items-center justify-center font-bold text-white flex-shrink-0 border-2 border-white shadow-sm ring-1 ring-slate-200`}
+      className={`${sizeClasses[size]} rounded-full flex items-center justify-center font-bold text-white flex-shrink-0 border-2 border-white shadow-sm ring-1 ring-border`}
       style={{ backgroundColor: getColorFromName() }}
     >
       {getInitials() || '?'}
@@ -252,7 +252,7 @@ const EmployeeTable = ({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50">
+          <tbody className="divide-y divide-border">
             {employees?.map((employee, index) => (
               <tr key={employee?.id || employee?._id || `employee-${index}`} className="hover:bg-muted/40 transition-colors group">
                 <td className="px-3 py-2">
@@ -366,7 +366,7 @@ const EmployeeTable = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 py-4 border-t border-slate-50">
+            <div className="grid grid-cols-2 gap-4 py-4 border-t border-border">
               <div>
                 <p className="text-[11px] font-bold text-muted-foreground/70 uppercase tracking-tight mb-1">Department</p>
                 <p className="text-sm font-semibold capitalize text-foreground">{employee.department?.name || (typeof employee.department === 'string' ? employee.department : '—')}</p>
@@ -391,7 +391,7 @@ const EmployeeTable = ({
               </div>
             </div>
 
-            <div className="mt-4 pt-4 border-t border-slate-50 flex items-center">
+            <div className="mt-4 pt-4 border-t border-border flex items-center">
               <label className="flex items-center space-x-3 cursor-pointer group w-full">
                 <input
                   type="checkbox"

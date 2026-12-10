@@ -9,7 +9,8 @@ body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   font-size: 14px;
   line-height: 1.5;
-  background-color: #f4f5f8;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
   /* Safety net: overflow-x clip prevents horizontal overflow without creating
      a scroll container that breaks CSS position: sticky on page sidebars and tables */
   overflow-x: clip;

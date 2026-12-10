@@ -4,8 +4,10 @@ import Input from '../../../components/ui/Input';
 import api from '../../../api/client';
 import { API_ENDPOINTS } from '../../../api/endpoints';
 import { toast } from 'react-hot-toast';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const WFHRequestModal = ({ isOpen, onClose, employeeId, onSave }) => {
+  useModalBehavior(isOpen, onClose);
     const [formData, setFormData] = useState({
         startDate: '',
         endDate: '',

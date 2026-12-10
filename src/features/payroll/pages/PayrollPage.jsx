@@ -15,7 +15,12 @@ import { usePayrollStore } from '../../../store/payrollStore';
 import { SkeletonRows } from '../../../components/ui/Skeleton';
 import { getPayrollPlaceholderData, interpolatePayrollTemplate, generateStandardPayslipId } from '../../../utils/payrollInterpolate';
 import SalaryHoldModal from '../components/SalaryHoldModal';
+import SalaryHoldsPanel from '../components/SalaryHoldsPanel';
+
+const formatShortDate = (iso) =>
+    iso ? new Date(`${String(iso).slice(0, 10)}T00:00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
 import PayrollAttendanceModal from '../components/PayrollAttendanceModal';
+import ModalBehavior from '../../../components/ui/ModalBehavior';
 
 const formatInr = (value) =>
     Math.round(Number(value) || 0).toLocaleString('en-IN');
@@ -83,6 +88,7 @@ const PayrollPage = () => {
     const [regeneratingIds, setRegeneratingIds] = useState({});
     const [creatingManualIds, setCreatingManualIds] = useState({});
     const [holdModalPayroll, setHoldModalPayroll] = useState(null);
+    const [isHoldsPanelOpen, setIsHoldsPanelOpen] = useState(false);
     const [attendancePopup, setAttendancePopup] = useState(null);
 
     // ========== NEW: Review Modal state ==========
@@ -281,22 +287,21 @@ const PayrollPage = () => {
 
         const visibleEmployees = [...activeEmployees];
 
-        // For any generated payroll record of an employee, only include if the employee is active
+        // Anyone with a payslip this month is listed, including people who have
+        // since left: it is their final month, which may be on hold.
         (payrollData || []).forEach(p => {
             if (p.employee && !employeeIds.has(p.employeeId)) {
-                if ((p.employee.status || 'active').toLowerCase() === 'active') {
-                    visibleEmployees.push(p.employee);
-                    employeeIds.add(p.employeeId);
-                }
+                visibleEmployees.push(p.employee);
+                employeeIds.add(p.employeeId);
             }
         });
 
-        // Create a list strictly including active employees
         const allRows = visibleEmployees
-            .filter(emp => (emp.status || 'active').toLowerCase() === 'active')
+            .filter(emp => (emp.status || 'active').toLowerCase() === 'active' || payrollMap.has(emp.id))
             .map(emp => {
                 const existingPayroll = payrollMap.get(emp.id);
                 return {
+                    isExited: (emp.status || 'active').toLowerCase() !== 'active',
                     id: existingPayroll?.id || `temp-${emp.id}`,
                     isGenerated: !!existingPayroll,
                     employee: emp,
@@ -807,7 +812,12 @@ const PayrollPage = () => {
                                 {combinedPayrollData.filter(r => r.isGenerated && r.status === 'paid').length}
                             </span>
                         </div>
-                        <div className="bg-card border border-border rounded-xl p-4 flex flex-col justify-between shadow-sm">
+                        <button
+                            type="button"
+                            onClick={() => setIsHoldsPanelOpen(true)}
+                            title="See every held salary and when it is payable"
+                            className="bg-card border border-border rounded-xl p-4 flex flex-col justify-between shadow-sm text-left hover:border-orange-400 hover:bg-orange-500/5 transition-colors"
+                        >
                             <span className="text-[10px] font-bold text-orange-600 uppercase tracking-wider flex items-center gap-1">
                                 <Icon name="PauseCircle" size={11} />
                                 Hold Count
@@ -815,7 +825,10 @@ const PayrollPage = () => {
                             <span className="text-xl font-bold text-orange-500 mt-2">
                                 {combinedPayrollData.filter(r => r.isGenerated && r.status === 'hold').length}
                             </span>
-                        </div>
+                            <span className="text-[10px] font-semibold text-muted-foreground mt-1 flex items-center gap-0.5">
+                                All held salaries <Icon name="ChevronRight" size={10} />
+                            </span>
+                        </button>
                     </div>
 
                     {/* ========== NEW: Search input ========== */}
@@ -884,9 +897,9 @@ const PayrollPage = () => {
                                                                     <Link to={`/employees/${row.employeeId}`} className="hover:text-primary hover:underline transition-colors whitespace-nowrap">
                                                                         {row.employee?.user?.firstName} {row.employee?.user?.lastName}
                                                                     </Link>
-                                                                    {row.employee?.status?.toLowerCase() !== 'active' && (
-                                                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-[9px] font-extrabold uppercase tracking-wider border border-slate-200">
-                                                                            Inactive
+                                                                    {row.isExited && (
+                                                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-muted text-foreground text-[9px] font-extrabold uppercase tracking-wider border border-border">
+                                                                            Exited
                                                                         </span>
                                                                     )}
                                                                 </p>
@@ -947,6 +960,16 @@ const PayrollPage = () => {
                                                             {row.status === 'hold' && <Icon name="PauseCircle" size={10} />}
                                                             {row.status === 'hold' ? 'ON HOLD' : row.status.replace('-', ' ')}
                                                         </span>
+                                                        {row.status === 'hold' && row.record?.holdReleaseDate && (
+                                                            <span className="block mt-1 text-[10px] text-muted-foreground">
+                                                                Payable from {formatShortDate(row.record.holdReleaseDate)}
+                                                            </span>
+                                                        )}
+                                                        {row.record?.holdType === 'joining_security' && Number(row.record?.heldAmount) > 0 && !row.record?.holdReleasedOn && (
+                                                            <span className="block mt-1 text-[10px] text-orange-600">
+                                                                ₹{formatInr(row.record.heldAmount)} held as security
+                                                            </span>
+                                                        )}
                                                     </td>
                                                     <td className="px-4 sm:px-5 py-3.5 align-middle">
                                                         <div className="flex items-center justify-end gap-2 whitespace-nowrap">
@@ -1142,6 +1165,7 @@ const PayrollPage = () => {
             </main>
 
             {/* NEW: Manual Payroll Modal*/}
+            {isManualModalOpen  && <ModalBehavior onClose={() => setIsManualModalOpen(false)} />}
             {isManualModalOpen && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
                     <div className="bg-card rounded-xl shadow-sm max-w-2xl w-full max-h-[90vh] overflow-y-auto">
@@ -1339,6 +1363,7 @@ const PayrollPage = () => {
             />
 
             {/* Bulk Confirm Modal */}
+            {isBulkConfirmModalOpen  && <ModalBehavior onClose={() => setIsBulkConfirmModalOpen(false)} />}
             {isBulkConfirmModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
                     <div className="bg-card rounded-lg shadow-sm w-full max-w-md overflow-hidden">
@@ -1372,6 +1397,7 @@ const PayrollPage = () => {
             )}
 
             {/* Regenerate Confirm Modal */}
+            {regenerateConfirmModal.isOpen  && <ModalBehavior onClose={() => setRegenerateConfirmModal({ isOpen: false, row: null })} />}
             {regenerateConfirmModal.isOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
                     <div className="bg-card rounded-lg shadow-sm w-full max-w-md overflow-hidden">
@@ -1423,6 +1449,12 @@ const PayrollPage = () => {
                 onUpdated={() => {
                     fetchPayroll();
                 }}
+            />
+            <SalaryHoldsPanel
+                isOpen={isHoldsPanelOpen}
+                onClose={() => setIsHoldsPanelOpen(false)}
+                companyId={user?.company?.id || user?.companyId}
+                onChanged={() => fetchPayroll(true)}
             />
             <PayrollAttendanceModal
                 open={!!attendancePopup}

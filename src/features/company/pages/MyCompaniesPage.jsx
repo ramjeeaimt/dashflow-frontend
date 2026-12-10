@@ -107,7 +107,7 @@ const MyCompaniesPage = () => {
                                         </div>
 
                                         {/* Quick Stats */}
-                                        <div className="px-6 py-4 grid grid-cols-2 gap-4 border-t border-slate-50 bg-muted/50">
+                                        <div className="px-6 py-4 grid grid-cols-2 gap-4 border-t border-border bg-muted/50">
                                             <div className="flex items-center gap-2">
                                                 <div className="w-8 h-8 rounded-lg bg-card border border-border flex items-center justify-center text-muted-foreground/70">
                                                     <Icon name="Users" size={14} />

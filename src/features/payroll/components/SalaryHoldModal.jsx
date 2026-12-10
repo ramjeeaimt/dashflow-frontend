@@ -3,6 +3,7 @@ import Icon from '../../../components/AppIcon';
 import { toast } from 'react-hot-toast';
 import financeService from '../../../services/finance.service';
 import useAuthStore from '../../../store/useAuthStore';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const HOLD_REASONS = [
     { value: 'notice_period', label: 'Notice Period / Exit Clearance (Asset & Handover Pending)' },
@@ -14,15 +15,26 @@ const HOLD_REASONS = [
 ];
 
 const SalaryHoldModal = ({ isOpen, onClose, payroll, onUpdated }) => {
-    if (!isOpen || !payroll) return null;
-
+  useModalBehavior(isOpen, onClose);
     const { user } = useAuthStore();
-    const isCurrentlyHold = payroll.status === 'hold';
 
     const [reasonCategory, setReasonCategory] = useState('notice_period');
     const [notes, setNotes] = useState('');
     const [releaseTargetStatus, setReleaseTargetStatus] = useState('draft'); // 'draft' or 'paid'
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [releaseEarly, setReleaseEarly] = useState(false);
+
+    if (!isOpen || !payroll) return null;
+
+    const isCurrentlyHold = payroll.status === 'hold';
+    const todayIso = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+    const releaseDate = payroll.holdReleaseDate ? String(payroll.holdReleaseDate).slice(0, 10) : null;
+    const notDueYet = Boolean(releaseDate && releaseDate > todayIso);
+    const holdTypeLabel = {
+        exit_final: 'Final salary of a leaving employee',
+        joining_security: 'Joining security',
+        manual: 'Manual hold',
+    }[payroll.holdType] || 'Manual hold';
 
     const adminName = user?.firstName
         ? `${user.firstName} ${user.lastName || ''}`.trim()
@@ -81,16 +93,19 @@ const SalaryHoldModal = ({ isOpen, onClose, payroll, onUpdated }) => {
                 timeZone: 'Asia/Kolkata',
             }).format(new Date());
 
-            const releaseEntry = `[Hold Released by ${adminName} on ${now}]: Status moved to ${releaseTargetStatus.toUpperCase()}${notes ? ` | Notes: ${notes.trim()}` : ''}`;
-            const updatedNotes = payroll.notes ? `${payroll.notes} | ${releaseEntry}` : releaseEntry;
-
-            await financeService.updatePayroll(payroll.id, {
+            if (notDueYet && !releaseEarly) {
+                toast.error('This salary is not payable yet. Tick "Release early" to pay it now.');
+                return;
+            }
+            // The server writes the release note and enforces the release date
+            const updated = await financeService.releaseHold(payroll.id, {
                 status: releaseTargetStatus,
-                notes: updatedNotes,
+                notes: notes ? `${notes.trim()} (${now})` : undefined,
+                force: releaseEarly,
             });
 
             toast.success(`Salary hold released for ${employeeName} (marked as ${releaseTargetStatus.toUpperCase()}).`);
-            if (onUpdated) onUpdated({ id: payroll.id, status: releaseTargetStatus, notes: updatedNotes });
+            if (onUpdated) onUpdated({ id: payroll.id, status: updated?.status || releaseTargetStatus, notes: updated?.notes });
             onClose();
         } catch (err) {
             console.error('Failed to release salary hold:', err);
@@ -135,11 +150,25 @@ const SalaryHoldModal = ({ isOpen, onClose, payroll, onUpdated }) => {
                     /* RELEASE HOLD FORM */
                     <form onSubmit={handleReleaseSubmit} className="p-6 space-y-4">
                         <div className="p-3.5 rounded-xl bg-muted/40 border border-border text-xs space-y-1">
-                            <span className="font-bold text-foreground block">Active Hold Reason:</span>
+                            <span className="font-bold text-foreground block">
+                                {holdTypeLabel}
+                                {releaseDate && (
+                                    <span className={`ml-2 font-semibold ${notDueYet ? 'text-amber-600' : 'text-emerald-600'}`}>
+                                        · payable from {new Date(`${releaseDate}T00:00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                    </span>
+                                )}
+                            </span>
                             <p className="text-muted-foreground text-[11px] leading-relaxed">
                                 {payroll.notes || 'Salary is currently locked on hold.'}
                             </p>
                         </div>
+
+                        {notDueYet && (
+                            <label className="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300">
+                                <input type="checkbox" checked={releaseEarly} onChange={(e) => setReleaseEarly(e.target.checked)} className="mt-0.5" />
+                                <span><strong>Release early.</strong> Company policy holds this salary until the date above.</span>
+                            </label>
+                        )}
 
                         <div>
                             <label className="text-xs font-bold text-foreground block mb-1.5">

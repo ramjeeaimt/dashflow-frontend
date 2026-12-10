@@ -4,6 +4,7 @@ import api from '../../../api/client';
 import Button from '../../../components/ui/Button';
 import Icon from '../../../components/AppIcon';
 import Select from '../../../components/ui/Select';
+import ModalBehavior from '../../../components/ui/ModalBehavior';
 
 const ManagerList = () => {
     const { user } = useAuthStore();
@@ -167,6 +168,7 @@ const ManagerList = () => {
                 </div>
             )}
 
+            {isModalOpen  && <ModalBehavior onClose={() => setIsModalOpen(false)} />}
             {isModalOpen && (
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
                     <div className="bg-background p-4 rounded-lg w-full max-w-md shadow-sm">

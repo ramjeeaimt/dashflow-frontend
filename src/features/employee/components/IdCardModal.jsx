@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import jsPDF from 'jspdf';
 import Icon from '../../../components/AppIcon';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 /**
  * Employee ID card, drawn directly onto a canvas with the 2D API. We avoid
@@ -44,6 +45,7 @@ const ellipsize = (ctx, text, maxW) => {
 };
 
 const IdCardModal = ({ employee, company, onClose }) => {
+  useModalBehavior(true, onClose);
     const canvasRef = useRef(null);
     const [preview, setPreview] = useState(null);
     const [busy, setBusy] = useState(null);

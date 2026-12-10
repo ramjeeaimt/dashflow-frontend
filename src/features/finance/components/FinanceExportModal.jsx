@@ -20,6 +20,7 @@ import {
     exportFinanceToExcel,
     exportFinanceToCsv
 } from '../../../utils/financeExport';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const FULL_MONTHS = [
@@ -38,6 +39,7 @@ const FinanceExportModal = ({
     knownCategories = ['All'],
     companyName = 'Difmo'
 }) => {
+  useModalBehavior(isOpen, onClose);
     // Mode: 'single_month' | 'multiple_months' | 'year' | 'all' | 'current'
     const [exportMode, setExportMode] = useState('single_month');
 

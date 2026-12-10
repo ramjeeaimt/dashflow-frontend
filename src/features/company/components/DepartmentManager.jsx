@@ -6,6 +6,7 @@ import Input from '../../../components/ui/Input';
 import Icon from '../../../components/AppIcon';
 import Select from '../../../components/ui/Select';
 import { FormSkeleton } from '../../../components/ui/Skeleton';
+import ModalBehavior from '../../../components/ui/ModalBehavior';
 
 const DepartmentManager = () => {
     const { user } = useAuthStore();
@@ -155,6 +156,7 @@ const DepartmentManager = () => {
                 </div>
             )}
 
+            {isModalOpen  && <ModalBehavior onClose={handleCloseModal} />}
             {isModalOpen && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
                     <div className="bg-background p-4 rounded-lg w-full max-w-sm">

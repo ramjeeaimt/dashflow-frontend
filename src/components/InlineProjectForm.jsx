@@ -4,8 +4,10 @@ import { X, Loader2, Calendar, Clock, DollarSign, Link as LinkIcon, Users, Plus,
 import apiClient from 'api/client';
 import { toast } from 'react-hot-toast';
 import useAuthStore from 'store/useAuthStore';
+import useModalBehavior from '../hooks/useModalBehavior';
 
 const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
+  useModalBehavior(true, onClose);
   const { user } = useAuthStore();
   const [employees, setEmployees] = useState([]);
   const [filteredEmployees, setFilteredEmployees] = useState([]);
@@ -239,12 +241,12 @@ const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
         <form onSubmit={handleSubmit} className="p-5 max-h-[70vh] overflow-y-auto space-y-4">
           {/* Project Name */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">Project Name *</label>
+            <label className="block text-xs font-semibold text-foreground/80 mb-1">Project Name *</label>
             <input
               type="text"
               name="projectName"
               required
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
               value={formData.projectName}
               onChange={handleChange}
               placeholder="Enter project name"
@@ -253,11 +255,11 @@ const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
 
           {/* Description */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">Description</label>
+            <label className="block text-xs font-semibold text-foreground/80 mb-1">Description</label>
             <textarea
               name="description"
               rows="3"
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
               value={formData.description}
               onChange={handleChange}
               placeholder="Project description..."
@@ -267,40 +269,40 @@ const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
           {/* Dates */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1 flex items-center gap-1">
+              <label className="block text-xs font-semibold text-foreground/80 mb-1 flex items-center gap-1">
                 <Calendar size={12} /> Start Date
               </label>
               <input
                 type="date"
                 name="assigningDate"
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                 value={formData.assigningDate}
                 onChange={handleChange}
               />
-              <p className="text-xs text-gray-400 mt-1">Optional</p>
+              <p className="text-xs text-muted-foreground/70 mt-1">Optional</p>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1 flex items-center gap-1">
+              <label className="block text-xs font-semibold text-foreground/80 mb-1 flex items-center gap-1">
                 <Clock size={12} /> Deadline
               </label>
               <input
                 type="date"
                 name="deadline"
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                 value={formData.deadline}
                 onChange={handleChange}
               />
-              <p className="text-xs text-gray-400 mt-1">Optional</p>
+              <p className="text-xs text-muted-foreground/70 mt-1">Optional</p>
             </div>
           </div>
 
           {/* Phase & Status */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">Phase</label>
+              <label className="block text-xs font-semibold text-foreground/80 mb-1">Phase</label>
               <select
                 name="phase"
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                 value={formData.phase}
                 onChange={handleChange}
               >
@@ -312,10 +314,10 @@ const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">Status</label>
+              <label className="block text-xs font-semibold text-foreground/80 mb-1">Status</label>
               <select
                 name="status"
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                 value={formData.status}
                 onChange={handleChange}
               >
@@ -345,15 +347,15 @@ const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
             {/* Employee Selection Dropdown */}
             {showEmployeeDropdown && (
               <div className="mb-3 bg-card rounded-lg border border-border shadow-sm overflow-hidden">
-                <div className="p-2 border-b border-gray-100 bg-gray-50">
+                <div className="p-2 border-b border-border bg-muted/50">
                   <div className="relative">
-                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/70" />
                     <input
                       type="text"
                       placeholder="Search employees..."
                       value={employeeSearchTerm}
                       onChange={(e) => setEmployeeSearchTerm(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-card"
+                      className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-card"
                       autoFocus
                     />
                   </div>
@@ -366,7 +368,7 @@ const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
                   ) : filteredEmployees.length === 0 ? (
                     <div className="text-center py-8">
                       <Users size={32} className="mx-auto text-gray-300 mb-2" />
-                      <p className="text-sm text-gray-500">No employees found</p>
+                      <p className="text-sm text-muted-foreground">No employees found</p>
                     </div>
                   ) : (
                     filteredEmployees.map((employee) => {
@@ -377,7 +379,7 @@ const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
                           type="button"
                           onClick={() => !isAlreadyAssigned && handleAddEmployee(employee)}
                           disabled={isAlreadyAssigned}
-                          className={`w-full flex items-center gap-3 p-3 hover:bg-gray-50 transition-colors text-left border-b border-gray-100 last:border-0 ${isAlreadyAssigned ? 'opacity-50 cursor-not-allowed bg-gray-50' : ''
+                          className={`w-full flex items-center gap-3 p-3 hover:bg-muted/50 transition-colors text-left border-b border-border last:border-0 ${isAlreadyAssigned ? 'opacity-50 cursor-not-allowed bg-muted/50' : ''
  }`}
                         >
                           <div
@@ -387,8 +389,8 @@ const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
                             {getInitials(employee.name)}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-gray-900">{employee.name}</p>
-                            <p className="text-xs text-gray-500 truncate">
+                            <p className="text-sm font-medium text-foreground">{employee.name}</p>
+                            <p className="text-xs text-muted-foreground truncate">
                               {employee.role} • {employee.email}
                             </p>
                           </div>
@@ -416,8 +418,8 @@ const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
                         {getInitials(employee.name)}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-800">{employee.name}</p>
-                        <p className="text-xs text-gray-500 truncate">{employee.role} • {employee.email}</p>
+                        <p className="text-sm font-medium text-foreground">{employee.name}</p>
+                        <p className="text-xs text-muted-foreground truncate">{employee.role} • {employee.email}</p>
                       </div>
                     </div>
                     <button
@@ -435,7 +437,7 @@ const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
             {formData.assignedEmployees.length === 0 && !showEmployeeDropdown && !isLoadingEmployees && (
               <div className="text-center py-4">
                 <Users size={24} className="mx-auto text-gray-300 mb-2" />
-                <p className="text-xs text-gray-500">No team members assigned yet</p>
+                <p className="text-xs text-muted-foreground">No team members assigned yet</p>
                 <button
                   type="button"
                   onClick={() => setShowEmployeeDropdown(true)}
@@ -448,50 +450,50 @@ const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
           </div>
 
           {/* Financial */}
-          <div className="bg-gray-50 p-3 rounded-lg border border-gray-200">
-            <h4 className="text-xs font-semibold text-gray-700 mb-3 flex items-center gap-1">
+          <div className="bg-muted/50 p-3 rounded-lg border border-border">
+            <h4 className="text-xs font-semibold text-foreground/80 mb-3 flex items-center gap-1">
               <DollarSign size={12} /> Financial Details
             </h4>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Budget (₹)</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Budget (₹)</label>
                 <input
                   type="number"
                   name="budget"
-                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.budget}
                   onChange={handleChange}
                   placeholder="0"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Total Payment (₹)</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Total Payment (₹)</label>
                 <input
                   type="number"
                   name="totalPayment"
-                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.totalPayment}
                   onChange={handleChange}
                   placeholder="0"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Payment Received (₹)</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Payment Received (₹)</label>
                 <input
                   type="number"
                   name="paymentReceived"
-                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.paymentReceived}
                   onChange={handleChange}
                   placeholder="0"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Contact Info</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Contact Info</label>
                 <input
                   type="text"
                   name="contactInfo"
-                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.contactInfo}
                   onChange={handleChange}
                   placeholder="Phone number"
@@ -501,15 +503,15 @@ const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
           </div>
 
           {/* Links */}
-          <div className="bg-gray-50 p-3 rounded-lg border border-gray-200">
-            <h4 className="text-xs font-semibold text-gray-700 mb-3 flex items-center gap-1">
+          <div className="bg-muted/50 p-3 rounded-lg border border-border">
+            <h4 className="text-xs font-semibold text-foreground/80 mb-3 flex items-center gap-1">
               <LinkIcon size={12} /> Project Links
             </h4>
             <div className="space-y-2">
               <input
                 type="url"
                 name="githubLink"
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                 value={formData.githubLink}
                 onChange={handleChange}
                 placeholder="GitHub URL"
@@ -517,7 +519,7 @@ const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
               <input
                 type="url"
                 name="deploymentLink"
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                 value={formData.deploymentLink}
                 onChange={handleChange}
                 placeholder="Deployment URL"
@@ -530,7 +532,7 @@ const InlineProjectForm = ({ client, onClose, onSubmit, isSubmitting }) => {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+              className="px-4 py-2 text-sm border border-border rounded-lg text-foreground/80 hover:bg-muted/50 transition-colors"
             >
               Cancel
             </button>

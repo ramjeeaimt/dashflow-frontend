@@ -1,0 +1,21 @@
+/* Rich text inside document pages. Tailwind's preflight strips list markers
+   and heading sizes; pages need them back, and must look the same in
+   light and dark mode (pages are always printed on "paper"). */
+.doc-rich { white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
+.doc-rich p, .doc-rich div { margin: 0; }
+.doc-rich ul { list-style: disc; padding-left: 1.4em; margin: 0; }
+.doc-rich ol { list-style: decimal; padding-left: 1.4em; margin: 0; }
+.doc-rich li { margin: 0.15em 0; }
+.doc-rich b, .doc-rich strong { font-weight: 700; }
+.doc-rich i, .doc-rich em { font-style: italic; }
+.doc-rich u { text-decoration: underline; }
+.doc-rich a { color: inherit; text-decoration: underline; }
+.doc-rich h1 { font-size: 1.6em; font-weight: 700; }
+.doc-rich h2 { font-size: 1.35em; font-weight: 700; }
+.doc-rich h3 { font-size: 1.15em; font-weight: 600; }
+.doc-rich blockquote { border-left: 3px solid currentColor; padding-left: 0.8em; opacity: 0.85; }
+.doc-rich[contenteditable='true'] { outline: none; cursor: text; }
+.doc-page { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12), 0 8px 24px rgba(15, 23, 42, 0.08); }
+@media print {
+  .doc-page { box-shadow: none; }
+}

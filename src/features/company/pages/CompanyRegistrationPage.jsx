@@ -509,7 +509,7 @@ const CompanyRegistration = () => {
           </p>
 
           <div className="mt-6 max-w-sm">
-            <div className="w-full aspect-[16/10] overflow-hidden rounded-xl border border-border/60 shadow-sm bg-white">
+            <div className="w-full aspect-[16/10] overflow-hidden rounded-xl border border-border/60 shadow-sm bg-card">
               <img
                 src="/images/onboarding-workspace.jpg"
                 alt="Team collaborating in a bright modern office"
@@ -531,7 +531,7 @@ const CompanyRegistration = () => {
                       ? 'bg-primary text-white'
                       : done
                         ? 'bg-primary/15 text-primary'
-                        : 'bg-white text-muted-foreground border border-border'
+                        : 'bg-card text-muted-foreground border border-border'
                   }`}
                 >
                   {done ? <Icon name="Check" size={14} /> : s.id}

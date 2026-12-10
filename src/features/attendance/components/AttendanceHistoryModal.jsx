@@ -4,8 +4,10 @@ import attendanceService from '../../../services/attendance.service';
 import { leaveService } from '../../../services/leaveService';
 import Icon from '../../../components/AppIcon';
 import { formatTime12h } from '../../../utils/dateUtils';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const AttendanceHistoryModal = ({ isOpen, onClose, employee }) => {
+  useModalBehavior(isOpen, onClose);
     const [history, setHistory] = useState([]);
     const [leaves, setLeaves] = useState([]);
     const [loading, setLoading] = useState(false);

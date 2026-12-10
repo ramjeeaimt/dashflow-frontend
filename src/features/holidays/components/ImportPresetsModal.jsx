@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { X, Sparkles, Check, CheckSquare, Square, Download, AlertCircle } from 'lucide-react';
 import { getHolidayPresetsForYear } from '../data/holidayPresets';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const ImportPresetsModal = ({
   isOpen,
@@ -9,6 +10,7 @@ const ImportPresetsModal = ({
   selectedYear = new Date().getFullYear(),
   onImport,
 }) => {
+  useModalBehavior(isOpen, onClose);
   const [importing, setImporting] = useState(false);
   const [error, setError] = useState('');
 

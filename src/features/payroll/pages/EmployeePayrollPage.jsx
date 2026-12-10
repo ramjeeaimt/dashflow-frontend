@@ -12,6 +12,7 @@ import {
 import Sidebar from "components/ui/Sidebar";
 import Header from "components/ui/Header";
 import PdfViewer from "components/ui/PdfViewer";
+import ModalBehavior from '../../../components/ui/ModalBehavior';
 
 const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const currentYear = new Date().getFullYear();
@@ -238,7 +239,7 @@ const EmployeePayrollPage = () => {
                     <th className="px-6 py-4 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
+                <tbody className="divide-y divide-border">
                   {loading ? (
                     <LoadingRows />
                   ) : filteredPayrolls.length > 0 ? (
@@ -294,6 +295,7 @@ const EmployeePayrollPage = () => {
         </main>
 
         {/* Preview Modal — renders the actual configured payslip PDF */}
+        {isPreviewOpen && selectedPayroll  && <ModalBehavior onClose={closePayslip} />}
         {isPreviewOpen && selectedPayroll && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sidebar/60 backdrop-blur-sm">
             <div className="bg-card w-full max-w-3xl h-[88vh] rounded-lg overflow-hidden border border-border flex flex-col animate-in zoom-in-95 duration-200">
@@ -361,7 +363,7 @@ const StatCard = ({ title, value, icon, color, loading }) => (
 );
 
 const DetailRow = ({ label, value, isRed }) => (
-  <div className="flex justify-between border-b border-slate-50 pb-2">
+  <div className="flex justify-between border-b border-border pb-2">
     <span className="text-[10px] text-muted-foreground/70 font-semibold uppercase tracking-wide">{label}</span>
     <span className={`text-sm font-bold ${isRed ? 'text-red-500' : 'text-foreground'}`}>{value}</span>
   </div>

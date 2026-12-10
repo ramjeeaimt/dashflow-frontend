@@ -48,6 +48,37 @@ import LeaveForm from "features/employee/pages/LeaveForm";
 // import EmployeePayroll from "features/employee/pages/EmployeePayroll";
 import EmployeePayrollPage from "features/payroll/pages/EmployeePayrollPage";
 import AdminLeaveManagement from "features/employee/pages/AdminLeaveManagement";
+import OffboardingPage from "features/offboarding/pages/OffboardingPage";
+import ResignationPage from "features/offboarding/pages/ResignationPage";
+// Documents: the editor is large, so these pages load on demand
+const DocumentsPage = React.lazy(() => import("features/documents/pages/DocumentsPage"));
+const DocumentEditorPage = React.lazy(() => import("features/documents/pages/DocumentEditorPage"));
+const MyDocumentsPage = React.lazy(() => import("features/documents/pages/MyDocumentsPage"));
+const SharedDocumentPage = React.lazy(() => import("features/documents/pages/SharedDocumentPage"));
+// Standard HRM
+const HrOnly = React.lazy(() => import("features/hr/ui").then((m) => ({ default: m.HrOnly })));
+const LeavePolicyPage = React.lazy(() => import("features/hr/pages/LeavePolicyPage"));
+const ApprovalsPage = React.lazy(() => import("features/hr/pages/ApprovalsPage"));
+const OrgChartPage = React.lazy(() => import("features/hr/pages/ApprovalsPage").then((m) => ({ default: m.OrgChartPage })));
+const EmployeeHrPage = React.lazy(() => import("features/hr/pages/EmployeeHrPage"));
+const ShiftsPage = React.lazy(() => import("features/hr/pages/ShiftsPage"));
+const OnboardingPage = React.lazy(() => import("features/hr/pages/OnboardingPage"));
+const AssetsPage = React.lazy(() => import("features/hr/pages/AssetsPage"));
+const PayrollCompliancePage = React.lazy(() => import("features/hr/pages/PayrollCompliancePage"));
+const PerformancePage = React.lazy(() => import("features/hr/pages/PerformancePage"));
+const HiringPage = React.lazy(() => import("features/hr/pages/HiringPage"));
+const EngagementPage = React.lazy(() => import("features/hr/pages/EngagementPage"));
+const HrReportsPage = React.lazy(() => import("features/hr/pages/ReportsPage"));
+const MyRequestsPage = React.lazy(() => import("features/hr/pages/MyRequestsPage"));
+const MyHrPage = React.lazy(() => import("features/hr/pages/MyHrPage"));
+const MyPerformancePage = React.lazy(() => import("features/hr/pages/MyPerformancePage"));
+const EngageHubPage = React.lazy(() => import("features/hr/pages/EngageHubPage"));
+const PageLoader = () => (
+  <div className="min-h-screen flex items-center justify-center bg-background">
+    <div className="h-7 w-7 rounded-full border-2 border-primary border-t-transparent animate-spin" aria-label="Loading" />
+  </div>
+);
+const Lazy = ({ children }) => <React.Suspense fallback={<PageLoader />}>{children}</React.Suspense>;
 import ClientAdmin from "components/ClientAdmin";
 import ClientDetailsPage from "components/ClientDetailsPage";
 import EmployeeAttendanceHistoryPage from "features/attendance/components/EmployeeAttandece";
@@ -86,6 +117,7 @@ const Routes = () => {
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/global-users" element={<GlobalUsersPage />} />
+          <Route path="/d/:token" element={<Lazy><SharedDocumentPage /></Lazy>} />
           <Route path="/company-registration" element={<CompanyRegistration />} />
 
           {/* Protected Routes */}
@@ -127,6 +159,52 @@ const Routes = () => {
               <AdminLeaveManagement />
             </ProtectedRoute>
           } />
+
+          <Route path="/offboarding" element={
+            <ProtectedRoute>
+              <OffboardingPage />
+            </ProtectedRoute>
+          } />
+
+          <Route path="/employee/resignation" element={
+            <ProtectedRoute>
+              <ResignationPage />
+            </ProtectedRoute>
+          } />
+
+          <Route path="/documents" element={
+            <ProtectedRoute>
+              <Lazy><DocumentsPage /></Lazy>
+            </ProtectedRoute>
+          } />
+          <Route path="/documents/:id/edit" element={
+            <ProtectedRoute>
+              <Lazy><DocumentEditorPage /></Lazy>
+            </ProtectedRoute>
+          } />
+          <Route path="/employee/documents" element={
+            <ProtectedRoute>
+              <Lazy><MyDocumentsPage /></Lazy>
+            </ProtectedRoute>
+          } />
+
+          {/* Standard HRM */}
+          <Route path="/hr/leave-policy" element={<ProtectedRoute><Lazy><HrOnly><LeavePolicyPage /></HrOnly></Lazy></ProtectedRoute>} />
+          <Route path="/hr/approvals" element={<ProtectedRoute><Lazy><HrOnly allowManagers><ApprovalsPage /></HrOnly></Lazy></ProtectedRoute>} />
+          <Route path="/hr/people/:id" element={<ProtectedRoute><Lazy><HrOnly><EmployeeHrPage /></HrOnly></Lazy></ProtectedRoute>} />
+          <Route path="/hr/shifts" element={<ProtectedRoute><Lazy><HrOnly><ShiftsPage /></HrOnly></Lazy></ProtectedRoute>} />
+          <Route path="/hr/onboarding" element={<ProtectedRoute><Lazy><HrOnly><OnboardingPage /></HrOnly></Lazy></ProtectedRoute>} />
+          <Route path="/hr/assets" element={<ProtectedRoute><Lazy><HrOnly><AssetsPage /></HrOnly></Lazy></ProtectedRoute>} />
+          <Route path="/hr/payroll-compliance" element={<ProtectedRoute><Lazy><HrOnly><PayrollCompliancePage /></HrOnly></Lazy></ProtectedRoute>} />
+          <Route path="/hr/performance" element={<ProtectedRoute><Lazy><HrOnly><PerformancePage /></HrOnly></Lazy></ProtectedRoute>} />
+          <Route path="/hr/hiring" element={<ProtectedRoute><Lazy><HrOnly><HiringPage /></HrOnly></Lazy></ProtectedRoute>} />
+          <Route path="/hr/engagement" element={<ProtectedRoute><Lazy><HrOnly><EngagementPage /></HrOnly></Lazy></ProtectedRoute>} />
+          <Route path="/hr/reports" element={<ProtectedRoute><Lazy><HrOnly><HrReportsPage /></HrOnly></Lazy></ProtectedRoute>} />
+          <Route path="/org-chart" element={<ProtectedRoute><Lazy><OrgChartPage /></Lazy></ProtectedRoute>} />
+          <Route path="/my/requests" element={<ProtectedRoute><Lazy><MyRequestsPage /></Lazy></ProtectedRoute>} />
+          <Route path="/my/hr" element={<ProtectedRoute><Lazy><MyHrPage /></Lazy></ProtectedRoute>} />
+          <Route path="/my/performance" element={<ProtectedRoute><Lazy><MyPerformancePage /></Lazy></ProtectedRoute>} />
+          <Route path="/engage" element={<ProtectedRoute><Lazy><EngageHubPage /></Lazy></ProtectedRoute>} />
 
           <Route path="/holiday-calendar" element={
             <ProtectedRoute>

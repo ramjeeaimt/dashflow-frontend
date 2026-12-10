@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { X, Calendar, Sparkles, AlertCircle, Save, CalendarRange, Clock } from 'lucide-react';
 import { HOLIDAY_CATEGORIES } from '../data/holidayPresets';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const HolidayModal = ({
   isOpen,
@@ -10,6 +11,7 @@ const HolidayModal = ({
   defaultDate = '',
   selectedYear = new Date().getFullYear(),
 }) => {
+  useModalBehavior(isOpen, onClose);
   const [form, setForm] = useState({
     name: '',
     date: '',

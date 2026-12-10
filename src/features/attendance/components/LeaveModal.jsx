@@ -3,8 +3,10 @@ import Button from '../../../components/ui/Button';
 import Input from '../../../components/ui/Input';
 import Select from '../../../components/ui/Select';
 import api from '../../../api/client';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const LeaveModal = ({ isOpen, onClose, employeeId, onSave }) => {
+  useModalBehavior(isOpen, onClose);
     const [formData, setFormData] = useState({
         startDate: '',
         endDate: '',

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Icon from '../../../components/AppIcon';
 
 import { getISTDateString } from '../../../utils/dateUtils';
+import { formatMinutes, getOpenOuting, outingReasonLabel } from '../../../utils/outings';
 import AppImage from '../../../components/AppImage';
 import AttendanceModal from './AttendanceModal';
 import EditAttendanceModal from './EditAttendanceModal';
@@ -75,7 +76,7 @@ const EmployeeAvatar = ({ employee, size = 'md' }) => {
 
   if (avatarUrl && !imageError) {
     return (
-      <div className={`${sizeClasses[size]} rounded-none overflow-hidden bg-gray-100 flex-shrink-0`}>
+      <div className={`${sizeClasses[size]} rounded-none overflow-hidden bg-muted flex-shrink-0`}>
         <img
           src={avatarUrl}
           alt={employee?.employeeName || 'Employee'}
@@ -240,7 +241,7 @@ const AttendanceTable = ({
       wfh: { color: 'bg-primary/10 text-primary border-border', label: 'WFH', icon: 'Home', iconColor: 'text-primary' },
       holiday: { color: 'bg-amber-50 text-amber-700 border-amber-200', label: 'Holiday', icon: 'Sparkles', iconColor: 'text-amber-500' },
       holiday_half: { color: 'bg-indigo-50 text-indigo-700 border-indigo-200', label: 'Half-Day Holiday', icon: 'Sparkles', iconColor: 'text-indigo-500' },
-      not_checked_in: { color: 'bg-gray-50 text-gray-600 border-gray-200', label: 'Not Checked In', icon: 'MinusCircle', iconColor: 'text-gray-400' }
+      not_checked_in: { color: 'bg-muted/50 text-muted-foreground border-border', label: 'Not Checked In', icon: 'MinusCircle', iconColor: 'text-muted-foreground/70' }
     };
 
     const config = statusConfig?.[effectiveStatus] || statusConfig?.absent;
@@ -252,7 +253,7 @@ const AttendanceTable = ({
           <span>{config?.label} {effectiveStatus !== status && `(${status.replace('_', ' ')})`}</span>
         </span>
         {reason && (
-          <span className="text-xs text-gray-500 bg-gray-50 px-2 py-0.5 rounded-none">{reason}</span>
+          <span className="text-xs text-muted-foreground bg-muted/50 px-2 py-0.5 rounded-none">{reason}</span>
         )}
       </div>
     );
@@ -391,7 +392,7 @@ const AttendanceTable = ({
 
             </tr>
           </thead>
-          <tbody className="bg-card divide-y divide-slate-50">
+          <tbody className="bg-card divide-y divide-border">
             {sortedData?.map((employee, index) => (
               <tr
                 key={employee?.id || employee?.employeeId || `attendance-row-${index}`}
@@ -453,6 +454,17 @@ const AttendanceTable = ({
                         {employee?.overtime} OT
                       </div>
                     )}
+                    {employee?.outings?.length > 0 && (
+                      <div
+                        className="text-[10px] font-semibold text-amber-700 mt-0.5 cursor-help"
+                        title={employee.outings
+                          .map((o) => `${outingReasonLabel(o.reason)} (${o.isOfficial ? 'official' : 'personal'}): ${formatTime(o.outTime)} – ${o.inTime ? formatTime(o.inTime) : 'still out'}${o.durationMinutes != null ? `, ${formatMinutes(o.durationMinutes)}` : ''}${o.description ? ` – ${o.description}` : ''}`)
+                          .join('\n')}
+                      >
+                        Away {employee.breakDuration} · {employee.outings.length} outing{employee.outings.length > 1 ? 's' : ''}
+                        {employee.personalAwayMinutes > 0 && ` (${formatMinutes(employee.personalAwayMinutes)} personal)`}
+                      </div>
+                    )}
                   </td>
                 )}
                 {visibleColumns.status && (
@@ -473,6 +485,15 @@ const AttendanceTable = ({
  }`}></div>
                         {employee?.status?.replace('_', ' ')}
                       </span>
+                      {employee?.isOut && (() => {
+                        const open = getOpenOuting(employee);
+                        return (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border border-amber-200 bg-amber-50 text-amber-700">
+                            <Icon name="DoorOpen" size={10} />
+                            Out{open ? ` · ${outingReasonLabel(open.reason)} since ${formatTime(open.outTime)}` : ''}
+                          </span>
+                        );
+                      })()}
                     </div>
 
                   </td>
@@ -537,7 +558,7 @@ const AttendanceTable = ({
                           onCheckIn(employee.employeeId || employee.id);
                         }}
                         disabled={employee.isOnLeave}
-                        className={`px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-none transition-all shadow-sm ${employee.isOnLeave ? 'bg-slate-300 text-white cursor-not-allowed opacity-70' : 'bg-primary text-white hover:bg-primary/90'}`}
+                        className={`px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-none transition-all shadow-sm ${employee.isOnLeave ? 'bg-border text-white cursor-not-allowed opacity-70' : 'bg-primary text-white hover:bg-primary/90'}`}
                         title={employee.isOnLeave ? 'Employee is on approved leave today' : 'Check In'}
                       >
                         {employee.isOnLeave ? 'On Leave' : 'Check In'}

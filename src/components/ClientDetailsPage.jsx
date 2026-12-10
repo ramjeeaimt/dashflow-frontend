@@ -98,7 +98,7 @@ const ClientDetailsPage = () => {
 
   if (!client) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-4">
+      <div className="flex flex-col items-center justify-center min-h-screen bg-muted/50 p-4">
         <div className="bg-card p-8 rounded-lg border border-border shadow-sm text-center max-w-md w-full">
           <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
             <Building2 className="text-muted-foreground/70" size={32} />

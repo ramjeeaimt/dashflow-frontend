@@ -55,19 +55,19 @@ export default function MessagesTab() {
   };
 
   return (
-    <div className="w-full flex h-[calc(100vh-200px)] border border-gray-200 rounded-xl overflow-hidden bg-card shadow-sm">
+    <div className="w-full flex h-[calc(100vh-200px)] border border-border rounded-xl overflow-hidden bg-card shadow-sm">
       {/* Inbox List Sidebar */}
-      <div className="w-full md:w-80 lg:w-96 border-r border-gray-200 bg-gray-50 flex flex-col">
-        <div className="p-4 border-b border-gray-200 bg-card">
-          <h1 className="text-lg font-semibold text-gray-800 mb-3">Messages</h1>
+      <div className="w-full md:w-80 lg:w-96 border-r border-border bg-muted/50 flex flex-col">
+        <div className="p-4 border-b border-border bg-card">
+          <h1 className="text-lg font-semibold text-foreground mb-3">Messages</h1>
           <div className="relative">
-            <Icon name="Search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Icon name="Search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/70" />
             <input 
               type="text" 
               placeholder="Search messages..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-card border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-ring transition-all"
+              className="w-full pl-9 pr-4 py-2 bg-card border border-border rounded-lg text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-ring transition-all"
             />
           </div>
         </div>
@@ -80,7 +80,7 @@ export default function MessagesTab() {
               <button 
                 key={msgId} 
                 onClick={() => { setOpenId(msgId); markAsRead(msgId); }}
-                className={`w-full text-left p-4 border-b border-gray-100 hover:bg-gray-100 transition-all flex items-start gap-3 relative ${openId === msgId ? 'bg-primary/10 hover:bg-primary/10 border-l-4 border-l-blue-500' : 'border-l-4 border-l-transparent'}`}
+                className={`w-full text-left p-4 border-b border-border hover:bg-muted transition-all flex items-start gap-3 relative ${openId === msgId ? 'bg-primary/10 hover:bg-primary/10 border-l-4 border-l-blue-500' : 'border-l-4 border-l-transparent'}`}
               >
                 {!m.read && <div className="absolute right-4 top-4 w-2 h-2 bg-primary rounded-full" />}
                 <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs flex-shrink-0">
@@ -88,13 +88,13 @@ export default function MessagesTab() {
                 </div>
                 <div className="flex-1 min-w-0 pr-4">
                   <div className="flex justify-between items-center mb-0.5">
-                    <span className="text-sm font-semibold text-gray-900 truncate">{m.from}</span>
-                    <span className="text-[10px] text-gray-500 whitespace-nowrap ml-2">{m.date}</span>
+                    <span className="text-sm font-semibold text-foreground truncate">{m.from}</span>
+                    <span className="text-[10px] text-muted-foreground whitespace-nowrap ml-2">{m.date}</span>
                   </div>
-                  <p className={`text-xs truncate mb-1 ${!m.read ? 'font-bold text-gray-900' : 'text-gray-600'}`}>{m.subject}</p>
-                  <p className="text-[11px] text-gray-500 truncate">{m.body}</p>
+                  <p className={`text-xs truncate mb-1 ${!m.read ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>{m.subject}</p>
+                  <p className="text-[11px] text-muted-foreground truncate">{m.body}</p>
                   {m.label && (
-                    <span className={`inline-block mt-2 px-2 py-0.5 rounded-full text-[10px] font-bold ${LABEL_COLORS[m.label] || 'bg-gray-200 text-gray-700'}`}>
+                    <span className={`inline-block mt-2 px-2 py-0.5 rounded-full text-[10px] font-bold ${LABEL_COLORS[m.label] || 'bg-muted text-foreground/80'}`}>
                       {m.label}
                     </span>
                   )}
@@ -102,7 +102,7 @@ export default function MessagesTab() {
               </button>
             )})
           ) : (
-            <div className="p-8 text-center text-gray-400 mt-10">
+            <div className="p-8 text-center text-muted-foreground/70 mt-10">
               <Icon name="MessageSquareOff" size={32} className="mx-auto mb-2 opacity-50" />
               <p className="text-sm">No messages found</p>
             </div>
@@ -115,28 +115,28 @@ export default function MessagesTab() {
         {currentMsg ? (
           <>
             {/* Detail Header */}
-            <div className="p-5 border-b border-gray-100 bg-card flex items-center justify-between">
+            <div className="p-5 border-b border-border bg-card flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg shadow-sm">
                   {currentMsg.avatar || currentMsg.from?.[0]?.toUpperCase() || 'M'}
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-gray-900">{currentMsg.from}</h2>
-                  <div className="flex items-center gap-2 text-xs text-gray-500">
+                  <h2 className="text-lg font-bold text-foreground">{currentMsg.from}</h2>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span>{currentMsg.email}</span>
-                    <span className="w-1 h-1 bg-gray-300 rounded-full" />
+                    <span className="w-1 h-1 bg-border rounded-full" />
                     <span>{currentMsg.date} at {currentMsg.time}</span>
                   </div>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <button className="p-2 text-gray-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-all border border-transparent hover:border-border">
+                <button className="p-2 text-muted-foreground/70 hover:text-primary hover:bg-primary/10 rounded-lg transition-all border border-transparent hover:border-border">
                   <Icon name="Reply" size={18} />
                 </button>
-                <button className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all border border-transparent hover:border-red-100">
+                <button className="p-2 text-muted-foreground/70 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all border border-transparent hover:border-red-100">
                   <Icon name="Trash2" size={18} />
                 </button>
-                <button className="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all border border-transparent hover:border-gray-200">
+                <button className="p-2 text-muted-foreground/70 hover:text-foreground hover:bg-muted rounded-lg transition-all border border-transparent hover:border-border">
                   <Icon name="MoreVertical" size={18} />
                 </button>
               </div>
@@ -146,22 +146,22 @@ export default function MessagesTab() {
             <div className="flex-1 p-6 overflow-y-auto bg-gray-50/50">
               <div className="max-w-3xl mx-auto">
                 <div className="mb-6">
-                  <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${LABEL_COLORS[currentMsg.label] || 'bg-gray-200 text-gray-700'} mb-3 inline-block`}>
+                  <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${LABEL_COLORS[currentMsg.label] || 'bg-muted text-foreground/80'} mb-3 inline-block`}>
                     {currentMsg.label || 'General'}
                   </span>
-                  <h1 className="text-xl font-bold text-gray-900 leading-tight">{currentMsg.subject}</h1>
+                  <h1 className="text-xl font-bold text-foreground leading-tight">{currentMsg.subject}</h1>
                 </div>
                 
-                <div className="bg-card border border-gray-200 rounded-xl p-6 shadow-sm whitespace-pre-wrap leading-relaxed text-gray-700 text-sm">
+                <div className="bg-card border border-border rounded-xl p-6 shadow-sm whitespace-pre-wrap leading-relaxed text-foreground/80 text-sm">
                   {currentMsg.body}
                 </div>
 
-                <div className="mt-8 pt-6 border-t border-gray-200">
-                  <h3 className="text-sm font-semibold text-gray-800 mb-3">Quick Reply</h3>
+                <div className="mt-8 pt-6 border-t border-border">
+                  <h3 className="text-sm font-semibold text-foreground mb-3">Quick Reply</h3>
                   <div className="relative group">
                     <textarea 
                       placeholder="Type your reply here..."
-                      className="w-full p-4 bg-card border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-ring transition-all min-h-[120px] resize-none shadow-sm pb-14"
+                      className="w-full p-4 bg-card border border-border rounded-xl text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-ring transition-all min-h-[120px] resize-none shadow-sm pb-14"
                     />
                     <button className="absolute bottom-4 right-4 bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-all shadow-sm font-medium flex items-center gap-2">
                       <Icon name="Send" size={14} /> Send
@@ -172,12 +172,12 @@ export default function MessagesTab() {
             </div>
           </>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-gray-50">
-            <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mb-5 border border-gray-200">
-              <Icon name="Mail" size={32} className="text-gray-400" />
+          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-muted/50">
+            <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-5 border border-border">
+              <Icon name="Mail" size={32} className="text-muted-foreground/70" />
             </div>
-            <h3 className="text-lg font-bold text-gray-800 mb-1">Select a message</h3>
-            <p className="text-gray-500 text-sm max-w-xs">Select a conversation from the sidebar to view full details and respond.</p>
+            <h3 className="text-lg font-bold text-foreground mb-1">Select a message</h3>
+            <p className="text-muted-foreground text-sm max-w-xs">Select a conversation from the sidebar to view full details and respond.</p>
           </div>
         )}
       </div>

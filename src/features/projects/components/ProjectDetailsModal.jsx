@@ -3,8 +3,10 @@ import { X, Briefcase, Calendar, DollarSign, Github, ExternalLink, Mail, User, C
 import apiClient from "../../../api/client";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import { employeeService } from "../../../services/employee.service";
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const ProjectDetailsModal = ({ projectId, onClose }) => {
+  useModalBehavior(!!projectId, onClose);
     const [project, setProject] = useState(null);
     const [loading, setLoading] = useState(true);
     const [employeeMap, setEmployeeMap] = useState({});
@@ -179,7 +181,7 @@ const ProjectDetailsModal = ({ projectId, onClose }) => {
                                                         <th className="px-6 py-3 text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">Status</th>
                                                     </tr>
                                                 </thead>
-                                                <tbody className="divide-y divide-slate-50">
+                                                <tbody className="divide-y divide-border">
                                                     {invoices.length > 0 ? (
                                                         invoices.map((inv) => (
                                                             <tr key={inv.id} className="hover:bg-muted/60 transition-colors">
@@ -258,7 +260,7 @@ const ProjectDetailsModal = ({ projectId, onClose }) => {
                                                 style={{ width: `${project.totalPayment > 0 ? (project.paymentReceived / project.totalPayment) * 100 : 0}%` }}
                                             />
                                         </div>
-                                        <div className="grid grid-cols-2 gap-4 mt-6 pt-6 border-t border-slate-50">
+                                        <div className="grid grid-cols-2 gap-4 mt-6 pt-6 border-t border-border">
                                             <div>
                                                 <p className="text-[9px] font-bold text-muted-foreground/70 uppercase tracking-wide mb-1">Received</p>
                                                 <p className="text-sm font-bold text-foreground">₹{project.paymentReceived?.toLocaleString()}</p>

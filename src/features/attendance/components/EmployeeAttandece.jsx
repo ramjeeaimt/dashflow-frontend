@@ -160,7 +160,7 @@ const AttendanceHistory = () => {
                       <th className="p-4 pr-6 text-right">Location</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-50">
+                  <tbody className="divide-y divide-border">
                     {loading ? (
                       <tr><td colSpan="5" className="p-12 text-center text-xs font-bold text-muted-foreground/70 uppercase tracking-wide">Refreshing logs...</td></tr>
                     ) : filteredData.length > 0 ? filteredData.map((log) => (

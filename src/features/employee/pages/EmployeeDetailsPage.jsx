@@ -21,6 +21,7 @@ import AttendanceCalendar from '../../attendance/components/AttendanceCalendar';
 import WorkModeBadge from '../../attendance/components/WorkModeBadge';
 import IdCardModal from '../components/IdCardModal';
 import { exportSingleEmployeeDossier } from '../../../utils/excelExport';
+import ModalBehavior from '../../../components/ui/ModalBehavior';
 
 const RECORD_TABS = [
     { key: 'attendance', label: 'Attendance', icon: 'Clock' },
@@ -594,6 +595,9 @@ const EmployeeDetailsPage = () => {
                                     <button onClick={() => setIsEditModalOpen(true)} className="h-8 px-2.5 bg-blue-50 text-blue-600 text-xs font-medium rounded-md hover:bg-blue-100 transition-colors flex items-center gap-1.5 border border-blue-200/50">
                                         <Icon name="Pencil" size={13} /> Edit Details
                                     </button>
+                                    <button onClick={() => navigate(`/hr/people/${id}`)} className="h-8 px-2.5 bg-card text-foreground text-xs font-medium rounded-md hover:bg-muted transition-colors flex items-center gap-1.5 border border-border" title="Manager, probation, salary structure, bank and ID details, career history, leave balance and assets">
+                                        <Icon name="IdCard" size={13} /> HR record
+                                    </button>
                                     <button onClick={openPromote} className="h-8 px-2.5 bg-indigo-50 text-indigo-600 text-xs font-medium rounded-md hover:bg-indigo-100 transition-colors flex items-center gap-1.5 border border-indigo-200/50">
                                         <Icon name="TrendingUp" size={13} /> Promote
                                     </button>
@@ -607,6 +611,7 @@ const EmployeeDetailsPage = () => {
                                                 <button onClick={() => handleAction('block')} className="w-full px-4 py-2 text-left text-xs font-bold text-muted-foreground hover:bg-muted/60 flex items-center gap-2"><Icon name="Slash" size={14} /> Block Access</button>
                                                 <button onClick={() => handleAction('inactive')} className="w-full px-4 py-2 text-left text-xs font-bold text-muted-foreground hover:bg-muted/60 flex items-center gap-2"><Icon name="Moon" size={14} /> Make Inactive</button>
                                                 <div className="border-t border-border/40 my-1"></div>
+                                                <button onClick={() => { setActiveMenu(null); navigate(`/offboarding?employeeId=${employee?.id}`); }} className="w-full px-4 py-2 text-left text-xs font-bold text-foreground hover:bg-muted/60 flex items-center gap-2"><Icon name="DoorOpen" size={14} /> Start exit process</button>
                                                 <button onClick={() => handleAction('terminate')} className="w-full px-4 py-2 text-left text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2"><Icon name="UserX" size={14} /> Terminate</button>
                                             </div>
                                         )}
@@ -752,7 +757,7 @@ const EmployeeDetailsPage = () => {
                                     <span className="text-[10px] font-bold text-muted-foreground/70 uppercase">Status: <span className="text-emerald-500">{employee.status}</span></span>
                                 </div>
 
-                                <div className="divide-y divide-slate-50">
+                                <div className="divide-y divide-border">
                                     {roles.map((role) => {
                                         const isActive = currentRoleIds.includes(role.id);
                                         const isAdmin = role.name === 'Admin';
@@ -1019,10 +1024,11 @@ const EmployeeDetailsPage = () => {
             )}
 
             {/* PROMOTION MODAL */}
+            {promoteModal  && <ModalBehavior onClose={() => setPromoteModal(false)} />}
             {promoteModal && (
                 <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4" onClick={() => setPromoteModal(false)}>
                     <div className="bg-card w-full max-w-md rounded-2xl shadow-xl border border-border" onClick={(e) => e.stopPropagation()}>
-                        <div className="px-6 py-4 border-b border-slate-50 flex items-center justify-between">
+                        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
                             <h3 className="text-sm font-bold text-foreground flex items-center gap-2"><Icon name="TrendingUp" size={16} className="text-emerald-600" /> Revise Salary / Promote Employee</h3>
                             <button onClick={() => setPromoteModal(false)} className="p-1 hover:bg-muted/60 rounded-lg text-muted-foreground/70"><Icon name="X" size={18} /></button>
                         </div>
@@ -1043,7 +1049,7 @@ const EmployeeDetailsPage = () => {
                                 <input type="date" value={promoteForm.effectiveDate} onChange={(e) => setPromoteForm((f) => ({ ...f, effectiveDate: e.target.value }))} className="mt-1 w-full border border-border rounded-lg px-3 py-2 text-sm" />
                             </div>
                         </div>
-                        <div className="px-6 py-4 border-t border-slate-50 flex justify-end gap-2">
+                        <div className="px-6 py-4 border-t border-border flex justify-end gap-2">
                             <button onClick={() => setPromoteModal(false)} className="px-4 py-2 text-xs font-bold text-muted-foreground rounded-xl hover:bg-muted/60">Cancel</button>
                             <button onClick={submitPromotion} disabled={savingPromotion} className="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl flex items-center gap-2 disabled:opacity-60">
                                 {savingPromotion && <Icon name="Loader" size={14} className="animate-spin" />} Apply Revision
@@ -1074,11 +1080,12 @@ const EmployeeDetailsPage = () => {
             )}
 
             {/* RECORD LEAVE MODAL */}
+            {isLeaveModalOpen  && <ModalBehavior onClose={() => setIsLeaveModalOpen(false)} />}
             {isLeaveModalOpen && (
                 <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4" onClick={() => setIsLeaveModalOpen(false)}>
                     <div className="bg-card w-full max-w-md rounded-2xl shadow-xl border border-border" onClick={(e) => e.stopPropagation()}>
                         <form onSubmit={handleRecordLeaveSubmit}>
-                            <div className="px-6 py-4 border-b border-slate-50 flex items-center justify-between">
+                            <div className="px-6 py-4 border-b border-border flex items-center justify-between">
                                 <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
                                     <Icon name="Palmtree" size={16} className="text-primary" /> Record Leave
                                 </h3>
@@ -1146,7 +1153,7 @@ const EmployeeDetailsPage = () => {
                                     />
                                 </div>
                             </div>
-                            <div className="px-6 py-4 border-t border-slate-50 flex justify-end gap-2">
+                            <div className="px-6 py-4 border-t border-border flex justify-end gap-2">
                                 <button type="button" onClick={() => setIsLeaveModalOpen(false)} className="px-4 py-2 text-xs font-bold text-muted-foreground rounded-xl hover:bg-muted/60">Cancel</button>
                                 <button type="submit" className="px-4 py-2 bg-sidebar text-white text-xs font-bold rounded-xl flex items-center gap-2">
                                     Save Leave Record

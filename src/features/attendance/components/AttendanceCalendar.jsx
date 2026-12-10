@@ -22,7 +22,7 @@ const DAY_STYLE = {
     absent: 'bg-rose-50/60 text-rose-600 border-rose-200/60 hover:bg-rose-100/80 hover:border-rose-400',
     holiday: 'bg-purple-50 text-purple-700 border-purple-200/80 hover:bg-purple-100/80 hover:border-purple-400',
     holiday_half: 'bg-purple-50/80 text-purple-700 border-purple-200/80 hover:bg-purple-100/80 hover:border-purple-400',
-    weekend: 'bg-slate-100/80 text-slate-500 border-slate-200/80 hover:bg-slate-200/70 hover:border-slate-300',
+    weekend: 'bg-muted/70 text-muted-foreground border-border/80 hover:bg-muted hover:border-border',
     upcoming: 'bg-card text-muted-foreground/40 border-border/60 hover:bg-muted/40 hover:border-border',
 };
 
@@ -349,7 +349,7 @@ const AttendanceCalendar = ({ employeeId, initialYear, initialMonth, compact = f
 
                                     {/* Edit pencil indicator on hover for admins */}
                                     {isAdminOrManager && (
-                                        <span className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 hover:text-foreground">
+                                        <span className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-foreground">
                                             <Icon name="Edit3" size={8} />
                                         </span>
                                     )}

@@ -1,7 +1,7 @@
 import apiClient from 'api/client';
 import { create } from 'zustand';
 
-export const useCompanyStore = create((set) => ({
+export const useCompanyStore = create((set, get) => ({
   company: null,
   isUpdating: false,
 

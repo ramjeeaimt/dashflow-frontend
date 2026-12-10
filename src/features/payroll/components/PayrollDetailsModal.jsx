@@ -4,8 +4,10 @@ import Icon from '../../../components/AppIcon';
 import Button from '../../../components/ui/Button';
 import { generateStandardPayslipId } from '../../../utils/payrollInterpolate';
 import { toast } from 'react-hot-toast';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const PayrollDetailsModal = ({ isOpen, onClose, payroll, onSendEmail }) => {
+  useModalBehavior(isOpen, onClose);
     const [localNotes, setLocalNotes] = useState('');
     const [isSending, setIsSending] = useState(false);
     const textareaRef = useRef(null);
@@ -50,7 +52,7 @@ const PayrollDetailsModal = ({ isOpen, onClose, payroll, onSendEmail }) => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-sidebar/60 backdrop-blur-sm transition-all duration-300">
             <div className="bg-card w-full max-w-2xl h-[95vh] rounded-[24px] shadow-sm overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-300">
                 {/* Header Section */}
-                <div className="relative px-8 pt-8 pb-6 border-b border-slate-50">
+                <div className="relative px-8 pt-8 pb-6 border-b border-border">
                     <button 
                         onClick={onClose}
                         className="absolute right-6 top-6 p-2 bg-muted/60 text-muted-foreground/70 hover:text-foreground hover:bg-muted rounded-full transition-all"
@@ -181,7 +183,7 @@ const PayrollDetailsModal = ({ isOpen, onClose, payroll, onSendEmail }) => {
                     </div>
 
                     {/* Notes Section */}
-                    <div className="pt-6 border-t border-slate-50 flex-1 flex flex-col">
+                    <div className="pt-6 border-t border-border flex-1 flex flex-col">
                         <p className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wide leading-none mb-3">Manager Reminders & Notes</p>
                         <div 
                             className="flex-1 bg-muted/60 rounded-xl border-2 border-dashed border-border p-2 min-h-[150px] cursor-text"

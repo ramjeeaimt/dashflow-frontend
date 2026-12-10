@@ -90,7 +90,7 @@ const UpcomingEvents = ({ events, loading }) => {
                         <Icon name="Clock" size={10} strokeWidth={3} className="text-muted-foreground" />
                         <span>{event.time}</span>
                       </div>
-                      <div className="w-1 h-1 bg-slate-300 rounded-full"></div>
+                      <div className="w-1 h-1 bg-border rounded-full"></div>
                       <div className="flex items-center gap-1.5">
                         <Icon name="MapPin" size={10} strokeWidth={3} className="text-muted-foreground" />
                         <span>Room A</span>

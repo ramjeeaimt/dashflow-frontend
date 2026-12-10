@@ -11,6 +11,7 @@ import SalaryHoldModal from '../components/SalaryHoldModal';
 import AttendanceCalendar from '../../attendance/components/AttendanceCalendar';
 import { DetailSkeleton } from '../../../components/ui/Skeleton';
 import { toast } from 'react-hot-toast';
+import ModalBehavior from '../../../components/ui/ModalBehavior';
 
 const actionBtn =
     "inline-flex items-center gap-1.5 h-8 px-2.5 text-xs font-medium rounded-md border transition-colors disabled:opacity-50 whitespace-nowrap";
@@ -359,7 +360,8 @@ const PayrollDetailsPage = () => {
             toast.success(`Payroll marked as ${newStatus.toUpperCase()}`);
         } catch (err) {
             console.error('Failed to update status:', err);
-            toast.error('Failed to update payroll status.');
+            // e.g. "This held salary is payable from 2027-01-24 ..."
+            toast.error(err?.response?.data?.message || 'Failed to update payroll status.');
         } finally {
             setIsUpdatingStatus(false);
         }
@@ -1051,6 +1053,7 @@ const PayrollDetailsPage = () => {
             )}
 
             {/* Edit Payroll Modal */}
+            {isEditModalOpen  && <ModalBehavior onClose={() => setIsEditModalOpen(false)} />}
             {isEditModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
                     <div className="bg-card border border-border rounded-2xl shadow-xl w-full max-w-lg p-6 space-y-5 animate-in fade-in zoom-in-95 duration-150">

@@ -25,7 +25,7 @@ const CustomTooltip = ({ active, payload, label, growthData }) => {
                     <span className="text-xs text-muted-foreground font-medium">Projects</span>
                 </div>
                 {diff !== 0 && (
-                    <div className="mt-2 pt-2 border-t border-slate-50">
+                    <div className="mt-2 pt-2 border-t border-border">
                         <p className={`text-[11px] font-bold ${diff > 0 ? "text-emerald-500" : "text-rose-500"}`}>
                             {diff > 0 ? "+" : ""}{diff} from last month
                         </p>

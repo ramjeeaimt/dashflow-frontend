@@ -48,7 +48,7 @@ const AttendanceFilters = ({ filters, onFilterChange, attendanceData }) => {
 
   return (
     <div className="bg-card border border-border rounded-lg p-6 shadow-sm">
-      <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-50">
+      <div className="flex items-center justify-between mb-8 pb-4 border-b border-border">
         <h3 className="text-sm font-bold text-foreground tracking-tight">Filters</h3>
         <button
           onClick={handleReset}
@@ -158,7 +158,7 @@ const AttendanceFilters = ({ filters, onFilterChange, attendanceData }) => {
         </div>
 
         {/* Quick Filters */}
-        <div className="space-y-3 pt-4 border-t border-slate-50">
+        <div className="space-y-3 pt-4 border-t border-border">
           <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide ml-1">
             Quick Actions
           </label>

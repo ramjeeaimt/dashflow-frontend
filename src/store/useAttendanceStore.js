@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import attendanceService from '../services/attendance.service';
 import employeeService from '../services/employee.service';
 import { getISTDateString } from '../utils/dateUtils';
+import { formatMinutes } from '../utils/outings';
 
 const useAttendanceStore = create((set, get) => ({
     attendanceData: [],
@@ -69,13 +70,18 @@ const useAttendanceStore = create((set, get) => ({
                             const outStr = String(record.checkOutTime).includes('T') ? String(record.checkOutTime) : `1970-01-01T${record.checkOutTime}Z`;
                             let wh = (new Date(outStr).getTime() - new Date(inStr).getTime()) / (1000 * 60 * 60);
                             if (wh > 6) wh -= 1;
+                            wh -= (record.personalAwayMinutes || 0) / 60;
                             if (wh < 0) wh = 0;
                             return `${Math.floor(wh)}h ${Math.round((wh % 1) * 60)}m`;
                         } catch (e) {
                             return '--';
                         }
                     })(),
-                    breakDuration: '0m',
+                    breakDuration: formatMinutes((record?.personalAwayMinutes || 0) + (record?.officialAwayMinutes || 0)),
+                    personalAwayMinutes: record?.personalAwayMinutes || 0,
+                    officialAwayMinutes: record?.officialAwayMinutes || 0,
+                    isOut: Boolean(record?.isOut),
+                    outings: record?.outings || [],
                     status: record?.status || ((emp.leaves && emp.leaves.length > 0) ? 'on_leave' : 'not_checked_in'),
                     location: record?.location || 'Office',
                     date: record?.date || todayDate,

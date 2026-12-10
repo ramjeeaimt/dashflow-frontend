@@ -35,7 +35,7 @@ const EmployeeProfileAdmin = () => {
       <Sidebar />
       <main className="pt-16 pb-12 px-6">
         <div className="bg-card rounded-lg border border-border/60 shadow-sm overflow-hidden mt-8">
-          <div className="px-8 py-5 border-b border-slate-50 bg-muted/20 flex items-center gap-4">
+          <div className="px-8 py-5 border-b border-border bg-muted/20 flex items-center gap-4">
             <h3 className="text-sm font-bold text-foreground mr-auto">Employee Records (Admin)</h3>
             <button
               onClick={() => setProfileTab('attendance')}

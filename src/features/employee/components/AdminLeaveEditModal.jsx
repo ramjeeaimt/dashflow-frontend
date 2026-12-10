@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { X, Calendar, FileText, Info } from 'lucide-react';
 import financeService from '../../../services/finance.service';
 import { toast } from 'react-hot-toast';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const AdminLeaveEditModal = ({ isOpen, onClose, leave, onUpdate }) => {
+  useModalBehavior(isOpen, onClose);
     const [formData, setFormData] = useState({
         startDate: '',
         endDate: '',

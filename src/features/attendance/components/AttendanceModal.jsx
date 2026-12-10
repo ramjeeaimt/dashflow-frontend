@@ -1,8 +1,11 @@
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { X } from 'lucide-react';
+import Icon from '../../../components/AppIcon';
+import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const AttendanceModal = ({ isOpen, onClose, onSave, employees }) => {
+  useModalBehavior(isOpen, onClose);
   const { register, handleSubmit, reset, watch, formState: { errors } } = useForm();
   const status = watch('status');
 
@@ -28,7 +31,7 @@ const AttendanceModal = ({ isOpen, onClose, onSave, employees }) => {
       <div className="bg-card w-full max-w-lg rounded-lg shadow-sm border border-border flex flex-col animate-in fade-in zoom-in-95 duration-200">
         
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-50">
+        <div className="flex items-center justify-between p-6 border-b border-border">
            <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
                 <Icon name="Calendar" size={20} />
