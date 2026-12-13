@@ -24,6 +24,7 @@ export const LIBRARY_TABS = [
   { key: 'policies', label: 'Policies' },
   { key: 'proposals', label: 'Proposals' },
   { key: 'templates', label: 'My templates' },
+  { key: 'branding', label: 'Branding' },
   { key: 'sent', label: 'Sent' },
 ];
 

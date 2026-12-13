@@ -19,7 +19,7 @@ const StatusIcon = ({ status, className = '' }) => {
   return <CircleDashed {...common} className={`text-muted-foreground ${className}`} />;
 };
 
-const TaskListView = ({ tasks, onTaskClick, onQuickAdd, canManage }) => {
+const TaskListView = ({ tasks, onTaskClick, onQuickAdd }) => {
   // Build the parent → children map once; a row is "top level" when it has no
   // parent (or its parent isn't in view, so it isn't orphaned out of the list).
   const { topByStatus, childrenOf } = useMemo(() => {
@@ -55,7 +55,6 @@ const TaskListView = ({ tasks, onTaskClick, onQuickAdd, canManage }) => {
             childrenOf={childrenOf}
             onTaskClick={onTaskClick}
             onQuickAdd={onQuickAdd}
-            canManage={canManage}
           />
         );
       })}
@@ -63,18 +62,23 @@ const TaskListView = ({ tasks, onTaskClick, onQuickAdd, canManage }) => {
   );
 };
 
-const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQuickAdd, canManage }) => {
+const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQuickAdd }) => {
   const [collapsed, setCollapsed] = useState(false);
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const submit = async () => {
+    if (saving) return;
     if (!draft.trim()) {
       setAdding(false);
       return;
     }
-    await onQuickAdd({ title: draft.trim(), status });
-    setDraft('');
+    setSaving(true);
+    const ok = await onQuickAdd({ title: draft.trim(), status });
+    setSaving(false);
+    // Keep what was typed if the save failed, so nothing is lost.
+    if (ok !== false) setDraft('');
   };
 
   return (
@@ -120,7 +124,7 @@ const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQu
             )}
 
             {/* Inline quick add */}
-            {canManage && (
+            {onQuickAdd && (
               adding ? (
                 <div className="px-4 py-2.5 flex items-center gap-2 bg-muted/20">
                   <StatusIcon status={status} />
@@ -133,6 +137,7 @@ const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQu
                       if (e.key === 'Escape') { setAdding(false); setDraft(''); }
                     }}
                     onBlur={submit}
+                    disabled={saving}
                     placeholder="Task name, then Enter…"
                     className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
                   />

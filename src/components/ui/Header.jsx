@@ -6,6 +6,8 @@ import NotificationCenter from './NotificationCenter';
 import useAuthStore from '../../store/useAuthStore';
 import useThemeStore from '../../store/useThemeStore';
 import CompanySwitcher from './CompanySwitcher';
+import SubscriptionChip from '../../features/subscription/SubscriptionChip';
+import ImpersonationBar from '../../features/subscription/ImpersonationBar';
 import { isAdminUser } from '../../config/roles';
 
 // Quick-nav destinations searched from the header. Admin-only routes are
@@ -101,7 +103,7 @@ const PAGE_TITLES = [
   ['/my/hr', 'My HR profile'],
   ['/my/performance', 'My performance'],
   ['/engage', 'Engage'],
-  ['/global-users', 'All users'],
+  ['/global-users', 'All admins'],
   ['/system/companies', 'Companies'],
   ['/finance', 'Finance'],
   ['/payroll', 'Payroll'],
@@ -299,6 +301,8 @@ const Header = ({ onToggleSidebar }) => {
           >
             <Icon name={theme === 'dark' ? 'Sun' : 'Moon'} size={17} />
           </button>
+          <ImpersonationBar />
+          <SubscriptionChip />
           <NotificationCenter />
           <div className="h-5 w-px bg-border hidden sm:block mx-0.5" />
           <UserProfileDropdown />

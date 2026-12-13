@@ -148,12 +148,12 @@ const completionCertificate = () =>
 
 // ── Policy (multi-page) ──────────────────────────────────────────────────
 
-const policyPage = (accent, content, withHeading) => {
+const policyPage = (accent, content, withHeading, headingTitle = 'Employee Privacy Policy') => {
   const els = [...letterhead(accent)];
   let y = 156;
   if (withHeading) {
     els.push(
-      T(M, 156, CONTENT_W, 'Employee Privacy Policy', { fontSize: 26, fontWeight: 700, color: '#0f172a', fontFamily: 'Montserrat' }),
+      T(M, 156, CONTENT_W, headingTitle, { fontSize: 26, fontWeight: 700, color: '#0f172a', fontFamily: 'Montserrat' }),
       T(M, 198, CONTENT_W, 'Effective from {{today}} · Applies to all employees of {{company_name}}', { fontSize: 12, color: '#64748b' }),
     );
     y = 240;
@@ -177,6 +177,53 @@ const privacyPolicy = () => {
       '<h3>5. Who we share it with</h3>We share information only with people who need it to do their job, and with trusted service providers (such as payroll, banking and cloud hosting) bound by confidentiality. We share information with authorities only when the law requires it. We never sell your personal data.<br><br><h3>6. How long we keep it</h3>We keep employment records for as long as you work with us and afterwards for the period required by law (for example, tax and payroll records). Information we no longer need is deleted or anonymised.<br><br><h3>7. Keeping it secure</h3>Access to personal data is restricted by role, protected by passwords and encryption, and logged. Please report any suspected data breach to HR immediately.<br><br><h3>8. Your rights</h3>You can ask to see the personal information we hold about you, ask us to correct anything that is wrong, and ask questions about how it is used. Some information must be kept to meet legal obligations.<br><br><h3>9. Contact</h3>For any questions about this policy or your data, contact the HR team at <b>{{company_email}}</b>.<br><br><h3>10. Changes to this policy</h3>We may update this policy from time to time. We will tell you about significant changes, and the latest version is always available in Dashflow under My documents.<br><br><i>By acknowledging this policy in Dashflow, you confirm that you have read and understood it.</i>',
       false,
     ),
+  ];
+  return d;
+};
+
+/** Full employee handbook based on company HR policies (logo + signature from Branding). */
+const companyPolicy = () => {
+  const accent = '#1e3a8a';
+  const d = emptyDesign();
+  d.pages = [
+    policyPage(
+      accent,
+      '<h3>1. Working hours &amp; attendance</h3>{{company_name}} believes in maintaining a balance between discipline and flexibility. Employees are expected to work <b>10:00 AM to 07:00 PM</b> from Monday to Saturday, with a 1-hour lunch break from 01:30 PM to 02:30 PM. Depending on departmental workload, Saturday may be a half-day or off day with prior notice.<br><br>Employees must record attendance daily using the designated HRMS / biometric system. Repeated late attendance (more than 3 times per month) will be flagged, and HR may issue a notice or mark a half day. Work-from-home or hybrid working may be offered as per departmental discretion.<br><br><h3>2. Leave policy</h3><ul><li><b>Casual leave (CL):</b> 12 days per calendar year (accrued monthly).</li><li><b>Sick leave (SL):</b> as per company allotment; a medical certificate may be required.</li><li><b>Privilege leave (PL):</b> as allotted annually for planned vacations.</li><li><b>Maternity leave:</b> as per applicable government regulations.</li></ul>All leave must be applied via the HR portal. Unused CL/SL may lapse if not availed in the same year; PL may be carried over or encashed as per management decision.<br><br><b>Important:</b> casual leave taken without prior intimation of at least one week may result in a deduction of three days’ salary for a single day of leave.',
+      true,
+      'Company Policies',
+    ),
+    policyPage(
+      accent,
+      '<h3>3. Probation, confirmation &amp; appraisals</h3>All new employees undergo a probation period of <b>3 months</b> (or as stated in the offer), during which performance, punctuality, behaviour and job fit are monitored. At the end of probation, HR and the reporting manager conduct a review and confirmation is issued in writing. Appraisals are conducted annually based on performance metrics, team feedback and goal achievements.<br><br><h3>4. Code of conduct</h3>Employees are expected to act professionally at all times:<ul><li>Respectful communication with colleagues, clients and vendors.</li><li>No discrimination based on gender, race, religion, caste or disability.</li><li>Zero tolerance towards harassment (sexual or otherwise).</li><li>Protection of company assets and proprietary data.</li><li>Conflicts of interest must be disclosed to HR.</li></ul>Violations may result in disciplinary action including warnings, suspension or termination.<br><br><h3>5. Dress code</h3>Smart casuals (collared shirts/t-shirts, trousers/jeans, closed footwear) from Monday to Saturday. Client-facing teams and formal events require business formal attire. Casual Saturday may allow a relaxed dress code, subject to decency.',
+      false,
+    ),
+    policyPage(
+      accent,
+      '<h3>6. Salary, benefits &amp; reimbursements</h3>Salary is credited to the employee’s bank account by the 20th–25th of every month. The salary slip typically includes basic pay, HRA (if applicable), conveyance and other allowances, and PF/ESI/TDS deductions as applicable.<br><br>As per company policy, salary for the first days of employment may be withheld as a joining hold and released with the full and final settlement. Reimbursements for travel, mobile, internet or food require valid bills. Health insurance and gratuity may apply after confirmation.<br><br><h3>7. Resignation, termination &amp; exit</h3>Employees must serve a <b>60-day notice period</b> before resignation unless a shorter notice is approved by HR and the department head. Upon resignation: submit a formal letter/email, complete handovers and asset returns, attend an exit interview, and receive full &amp; final settlement within the stated release window. {{company_name}} may terminate employment with due process for disciplinary or performance issues.<br><br><h3>8. Grievance &amp; whistleblower</h3>Employees are encouraged to report issues or unfair treatment to HR without fear of retaliation. Grievances may be submitted in person, by email or via a feedback form and will be investigated confidentially. Unethical behaviour or financial misconduct may also be reported anonymously.',
+      false,
+    ),
+    policyPage(
+      accent,
+      '<h3>9. IT usage &amp; data security</h3>Employees must use company IT assets responsibly:<ul><li>Do not share login credentials or company data externally.</li><li>Only approved software may be installed on devices.</li><li>Use email and internet professionally.</li></ul>Violations of data security may lead to suspension or legal action under applicable IT law.<br><br><h3>10. Non-disclosure (NDA)</h3>This Non-Disclosure Agreement is entered into on <b>{{today}}</b> between <b>{{company_name}}</b> (the “Disclosing Party”), with registered office at {{company_address}}, and <b>{{name}}</b> (the “Receiving Party”).<br><br><b>10A.</b> Confidential Information means any non-public proprietary data disclosed by the company.<br><b>10B.</b> The Receiving Party shall maintain confidentiality, not disclose it to third parties without written consent, and not use it except as permitted.<br><b>10C.</b> Exclusions: information already known, publicly known through no fault of the Receiving Party, or lawfully obtained from a third party.<br><b>10D.</b> This NDA remains in effect during association with {{company_name}} and for <b>two (2) years</b> thereafter.<br><b>10E–10F.</b> Breach may result in legal remedies. This agreement is governed by the laws of India.',
+      false,
+    ),
+    (() => {
+      const els = [...letterhead(accent)];
+      els.push(
+        T(
+          M,
+          156,
+          CONTENT_W,
+          '<h3>11. Policy changes &amp; acknowledgement</h3>Company policies may evolve to meet business and legal requirements. Employees will be notified via email or meetings when updates occur. Each employee is expected to acknowledge reading and understanding this handbook. Non-compliance will be viewed seriously.<br><br><h3>12. Employee service agreement</h3>This agreement is made on <b>{{today}}</b> between <b>{{company_name}}</b> and <b>{{name}}</b>, employed as <b>{{designation}}</b> (joining date: {{joining_date}}).<ul><li><b>Service period:</b> the employee agrees to serve for the minimum period stated in their offer / bond terms.</li><li><b>Training cost recovery:</b> if the company incurs training costs and the employee resigns before completing the agreed period, training/administrative costs may be recovered as stated in writing.</li><li><b>Notice:</b> a minimum of 60 days’ notice is required after the bond period; during the bond period resignation requires approval with any agreed recovery.</li><li><b>Confidentiality &amp; non-compete:</b> confidential information must not be disclosed; the employee agrees not to join a direct competitor or solicit clients for 6 months after leaving, where enforceable.</li></ul><br><i>By acknowledging this policy in Dashflow, you confirm that you have read, understood and accept these terms.</i>',
+          { fontSize: 12.5, lineHeight: 1.65, color: '#1e293b' },
+        ),
+        ...signatureBlock(M, 780, 'Authorised Signatory'),
+        makeLine({ x: 430, y: 846, w: 220, color: '#94a3b8', thickness: 1 }),
+        T(430, 854, 260, 'Acknowledged by<br><b>{{name}}</b>', { fontSize: 12, color: '#334155', lineHeight: 1.5 }),
+        ...footer(accent),
+      );
+      return page(els);
+    })(),
   ];
   return d;
 };
@@ -270,6 +317,7 @@ export const STARTER_TEMPLATES = [
   { key: 'appreciation', title: 'Certificate of appreciation', category: 'certificate', build: appreciationCertificate },
   { key: 'completion', title: 'Internship certificate', category: 'certificate', build: completionCertificate },
   { key: 'privacy', title: 'Employee privacy policy', category: 'policy', build: privacyPolicy },
+  { key: 'company-policy', title: 'Company policies handbook', category: 'policy', build: companyPolicy },
   { key: 'proposal', title: 'Project proposal', category: 'proposal', build: proposal },
   { key: 'blank', title: 'Blank page', category: 'other', build: () => emptyDesign() },
   { key: 'blank-landscape', title: 'Blank landscape', category: 'certificate', build: () => emptyDesign({ orientation: 'landscape' }) },

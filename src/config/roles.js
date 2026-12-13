@@ -68,7 +68,14 @@ export const isGlobalOwner = (user) =>
 
 /** Platform super admin — can manage all companies (matches backend gate). */
 export const isPlatformSuperAdmin = (user) =>
-  hasRole(user, ROLES.SUPER_ADMIN) ||
+  // Only a global "Super Admin" role (no company) counts, matching the API.
+  (user?.roles || []).some(
+    (role) =>
+      typeof role === 'object' &&
+      norm(role?.name) === norm(ROLES.SUPER_ADMIN) &&
+      !role?.companyId &&
+      !role?.company?.id,
+  ) ||
   PLATFORM_SUPER_ADMIN_EMAILS.some((email) => norm(email) === norm(user?.email));
 
 /** Legacy allowlisted accounts — admin regardless of role rows. */

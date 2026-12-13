@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import React, { useState } from "react";
 import {
   XAxis,
@@ -28,6 +29,10 @@ const ProductivityChart = ({ data, loading }) => {
   const avgProductivity =
     chartData.reduce((acc, cur) => acc + (cur.value || 0), 0) /
       chartData.length || 0;
+  // Change from the first to the last day shown, in percentage points.
+  const trend = chartData.length > 1
+    ? Math.round((chartData[chartData.length - 1].value || 0) - (chartData[0].value || 0))
+    : 0;
 
   return (
     <div className="bg-card h-full flex flex-col">
@@ -97,19 +102,21 @@ const ProductivityChart = ({ data, loading }) => {
 
       <div className="flex items-end justify-between gap-3 mt-8 pt-6 border-t border-border/60">
         <div className="flex flex-col">
-          <span className="text-[10px] uppercase tracking-wide text-muted-foreground/70 font-bold mb-1">Aggregate Efficiency</span>
+          <span className="text-[10px] uppercase tracking-wide text-muted-foreground/70 font-bold mb-1">Avg. completion</span>
           <div className="flex items-center space-x-3">
             <span className="text-3xl font-bold text-foreground tracking-tight tabular-nums">{avgProductivity.toFixed(1)}%</span>
-            <div className="flex items-center bg-emerald-50 text-emerald-600 text-[10px] font-bold px-2 py-1 rounded-lg">
-              <Icon name="TrendingUp" size={10} className="mr-1" strokeWidth={3} />
-              +2.4%
-            </div>
+            {chartData.length > 1 && (
+              <div className={`flex items-center text-[10px] font-bold px-2 py-1 rounded-lg ${trend >= 0 ? 'bg-success/10 text-success' : 'bg-error/10 text-error'}`}>
+                <Icon name={trend >= 0 ? 'TrendingUp' : 'TrendingDown'} size={10} className="mr-1" strokeWidth={3} />
+                {trend >= 0 ? '+' : ''}{trend}% this week
+              </div>
+            )}
           </div>
         </div>
-        <button className="text-xs font-bold text-foreground hover:text-primary transition-colors flex items-center gap-1 group pb-1 whitespace-nowrap">
-          Detailed Analysis
+        <Link to="/task-management" className="text-xs font-bold text-foreground hover:text-primary transition-colors flex items-center gap-1 group pb-1 whitespace-nowrap">
+          View tasks
           <Icon name="ArrowRight" size={14} className="transition-transform group-hover:translate-x-1" />
-        </button>
+        </Link>
       </div>
     </div>
   );

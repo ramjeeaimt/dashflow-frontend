@@ -13,6 +13,7 @@ import { DocumentThumbnail } from '../components/PageView';
 import NewDocumentModal from '../components/NewDocumentModal';
 import SendDocumentModal from '../components/SendDocumentModal';
 import PublishModal from '../components/PublishModal';
+import DocumentBrandingPanel from '../components/DocumentBrandingPanel';
 import { Btn } from '../components/Modal';
 
 const COMPANY_KEYS = new Set(['company_name', 'company_address', 'company_email', 'company_phone', 'company_website', 'today']);
@@ -256,10 +257,11 @@ const DocumentsPage = () => {
   }, [searchParams, setSearchParams, create]);
 
   const filtered = useMemo(() => {
+    if (tab === 'branding') return [];
     const q = search.trim().toLowerCase();
     return docs.filter((d) => {
       if (tab === 'templates' && !d.isTemplate) return false;
-      if (!['all', 'templates', 'sent'].includes(tab) && CATEGORY_BY_VALUE[d.category]?.group !== tab) return false;
+      if (!['all', 'templates', 'sent', 'branding'].includes(tab) && CATEGORY_BY_VALUE[d.category]?.group !== tab) return false;
       return !q || d.title.toLowerCase().includes(q) || categoryLabel(d.category).toLowerCase().includes(q);
     });
   }, [docs, tab, search]);
@@ -368,7 +370,7 @@ const DocumentsPage = () => {
                 </button>
               ))}
             </div>
-            {tab !== 'sent' && (
+            {!['sent', 'branding'].includes(tab) && (
               <div className="relative ml-auto w-full sm:w-64">
                 <Icon name="Search" size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search documents" className="w-full h-9 rounded-md border border-border bg-card pl-8 pr-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30" />
@@ -376,7 +378,14 @@ const DocumentsPage = () => {
             )}
           </div>
 
-          {tab === 'sent' ? (
+          {tab === 'branding' ? (
+            <DocumentBrandingPanel
+              onActiveChange={(active) => {
+                if (!active) return;
+                setCompany((c) => (c ? { ...c, logo: active.logo || null, signature: active.signature || null } : c));
+              }}
+            />
+          ) : tab === 'sent' ? (
             <SentTable rows={deliveries} loading={deliveriesLoading} onRevoke={revoke} />
           ) : loading ? (
             <div className="py-24 flex justify-center text-muted-foreground"><Icon name="Loader2" size={26} className="animate-spin" /></div>
@@ -388,7 +397,7 @@ const DocumentsPage = () => {
               <h2 className="mt-3 text-base font-semibold text-foreground">{docs.length ? 'Nothing here yet' : 'Create your first document'}</h2>
               <p className="mt-1 text-sm text-muted-foreground max-w-md mx-auto">
                 {tab === 'policies'
-                  ? 'Start from the employee privacy policy template, then publish it so everyone can read it in their app.'
+                  ? 'Start from the company policies handbook or privacy policy template, then publish so everyone can read it in their app.'
                   : 'Pick a ready-made experience letter, certificate, policy or proposal and make it yours.'}
               </p>
               <Btn variant="primary" icon="Plus" className="mt-4" onClick={() => setNewOpen(true)}>New document</Btn>

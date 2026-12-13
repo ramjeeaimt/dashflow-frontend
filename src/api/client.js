@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { toast } from 'react-hot-toast';
 
 /**
  * Timeout for genuinely long server operations — Puppeteer PDF rendering,
@@ -49,6 +50,14 @@ apiClient.interceptors.response.use(
         return response;
     },
     (error) => {
+        const code = error.response?.data?.error;
+        if (code === 'SUBSCRIPTION_EXPIRED') {
+            // One toast per message, however many requests are refused.
+            toast.error(error.response.data.message, { id: 'subscription-expired', duration: 6000 });
+            window.dispatchEvent(new Event('subscription:changed'));
+        } else if (code === 'COMPANY_BLOCKED') {
+            toast.error(error.response.data.message, { id: 'company-blocked', duration: 8000 });
+        }
         if (error.response?.status === 401) {
             const isLoginPage = window.location.pathname.includes('/login');
             const isLoginRequest = error.config.url.includes('/auth/login');

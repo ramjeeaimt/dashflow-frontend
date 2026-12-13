@@ -75,7 +75,10 @@ const NotificationCenter = () => {
     } else if (type === 'PAYROLL_GENERATED') {
       window.location.href = '/employee/payroll';
     } else if (type === 'TASK_ASSIGNED') {
-      window.location.href = '/projects';
+      const taskId = notification?.metadata?.taskId;
+      window.location.href = taskId
+        ? `/task-management?task=${encodeURIComponent(taskId)}`
+        : '/task-management';
     }
     
     setIsOpen(false);

@@ -111,6 +111,43 @@
     --color-sidebar-active: rgba(124, 110, 255, 0.16);
   }
 
+  /* Public pages are designed on white. Phone dark mode must not wash the type out. */
+  .theme-light {
+    color-scheme: light;
+    --color-background: #f4f5f8;
+    --color-foreground: #1c1f2a;
+    --color-border: #e6e8ef;
+    --color-input: #ffffff;
+    --color-ring: #6d5efc;
+    --color-card: #ffffff;
+    --color-card-foreground: #1c1f2a;
+    --color-popover: #ffffff;
+    --color-popover-foreground: #1c1f2a;
+    --color-muted: #eef0f6;
+    --color-muted-foreground: #6b7289;
+    --color-primary: #6d5efc;
+    --color-primary-foreground: #ffffff;
+    --color-secondary: #2a2e3a;
+    --color-secondary-foreground: #ffffff;
+    --color-accent: #efeaff;
+    --color-accent-foreground: #4c3fd4;
+    --color-success: #0f9f6e;
+    --color-success-foreground: #ffffff;
+    --color-warning: #d97706;
+    --color-warning-foreground: #ffffff;
+    --color-error: #e11d48;
+    --color-error-foreground: #ffffff;
+    --color-destructive: #e11d48;
+    --color-destructive-foreground: #ffffff;
+    --color-sidebar: #ffffff;
+    --color-sidebar-foreground: #1c1f2a;
+    --color-sidebar-muted: #6b7289;
+    --color-sidebar-border: #e6e8ef;
+    --color-sidebar-active: #efeaff;
+    color: var(--color-foreground);
+    background-color: #ffffff;
+  }
+
   * {
     @apply border-border;
   }

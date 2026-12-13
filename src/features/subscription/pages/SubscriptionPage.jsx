@@ -1,137 +1,245 @@
-import React, { useEffect, useState } from 'react';
-import { Check, Clock } from 'lucide-react';
-import Header from '../../../components/ui/Header';
-import Sidebar from '../../../components/ui/Sidebar';
+import React, { useState } from 'react';
+import { Check } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 import apiClient from '../../../api/client';
-import { PACKAGES, PACKAGE_LABELS, formatEnds, TRIAL_DAYS } from '../subscription';
+import useAuthStore from '../../../store/useAuthStore';
+import { isAdminUser } from '../../../config/roles';
+import {
+  Page, Card, Badge, Table, Loading, Empty, Modal, Btn, Field, Select, Textarea, errMsg,
+} from '../../hr/ui';
+import useSubscription, { refreshSubscription } from '../useSubscription';
+import {
+  PACKAGES, PACKAGE_POINTS, PACKAGE_LABELS, HISTORY_LABELS, formatEnds, rupees, priceLabel,
+} from '../subscription';
+
+const MONTH_OPTIONS = [1, 3, 6, 12].map((m) => ({ value: m, label: `${m} month${m === 1 ? '' : 's'}` }));
 
 const SubscriptionPage = () => {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-  const [sub, setSub] = useState(null);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
+  const { user } = useAuthStore();
+  const sub = useSubscription(user?.company?.id);
+  const isAdmin = isAdminUser(user);
+  const [requesting, setRequesting] = useState(null); // package id
+  const [months, setMonths] = useState(12);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    apiClient.get('/system-company/me/subscription')
-      .then((res) => {
-        if (!cancelled) setSub(res.data?.data || res.data);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err?.response?.data?.message || 'Could not load the subscription.');
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => { cancelled = true; };
-  }, []);
+  const plans = sub?.plans?.length ? sub.plans : PACKAGES;
+  const openRequest = (id) => {
+    setRequesting(id);
+    setMonths(12);
+    setMessage('');
+  };
 
-  const phase = sub?.phase;
-  const onTrial = sub?.plan === 'trial';
-  const tone = phase === 'expired'
-    ? 'border-rose-200 bg-rose-50 text-rose-800'
-    : phase === 'ending'
-      ? 'border-amber-200 bg-amber-50 text-amber-900'
-      : 'border-border bg-card text-foreground';
+  const sendRequest = async () => {
+    setBusy(true);
+    try {
+      await apiClient.post('/system-company/me/subscription/request', { plan: requesting, months, message });
+      await refreshSubscription();
+      toast.success('Request sent. We will activate it once payment is received.');
+      setRequesting(null);
+    } catch (err) {
+      toast.error(errMsg(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cancelRequest = async () => {
+    setBusy(true);
+    try {
+      await apiClient.delete('/system-company/me/subscription/request');
+      await refreshSubscription();
+      toast.success('Request cancelled');
+    } catch (err) {
+      toast.error(errMsg(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!sub) {
+    return (
+      <Page title="Subscription" wide={false}>
+        <Loading />
+      </Page>
+    );
+  }
+
+  const onTrial = sub.plan === 'trial';
+  const name = PACKAGE_LABELS[sub.plan] || sub.planName;
+  const tone =
+    sub.phase === 'expired' || sub.phase === 'grace'
+      ? 'border-error/30 bg-error/5'
+      : sub.phase === 'ending'
+        ? 'border-warning/30 bg-warning/5'
+        : 'border-border bg-card';
+  const headline =
+    sub.daysLeft == null
+      ? 'No end date'
+      : sub.phase === 'expired'
+        ? 'Ended'
+        : sub.phase === 'grace'
+          ? `Ended · ${sub.graceDaysLeft} day${sub.graceDaysLeft === 1 ? '' : 's'} of grace left`
+          : `${sub.daysLeft} day${sub.daysLeft === 1 ? '' : 's'} left`;
+  const detail =
+    sub.phase === 'expired'
+      ? sub.locked
+        ? `${name} ended on ${formatEnds(sub.endsAt)}. The workspace is read-only: everyone can still sign in and see their data, but nothing can be changed until a package is active.`
+        : `${name} ended on ${formatEnds(sub.endsAt)}.`
+      : sub.phase === 'grace'
+        ? `${name} ended on ${formatEnds(sub.endsAt)}. Everything still works until ${formatEnds(sub.graceEndsAt)}, then the workspace becomes read-only.`
+        : sub.endsAt
+          ? `${name} ${onTrial ? 'ends' : 'is active until'} ${formatEnds(sub.endsAt)}.`
+          : `${name} has no end date.`;
+  const limit = sub.maxEmployees;
+  const used = sub.activeEmployees ?? 0;
+  const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+  const history = sub.history || [];
+  const req = sub.request;
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header onToggleSidebar={() => setIsMobileSidebarOpen((v) => !v)} />
-      <Sidebar
-        isCollapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
-        isMobileOpen={isMobileSidebarOpen}
-        onMobileClose={() => setIsMobileSidebarOpen(false)}
-      />
-      <main className={`pt-14 pb-6 transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'}`}>
-        <div className="p-3 sm:p-4 md:p-5 max-w-[960px] mx-auto space-y-3">
+    <Page
+      title="Subscription"
+      subtitle={`Every workspace starts with a ${sub.trialDays}-day free trial. Billing is manual: pay us by bank transfer or UPI, and we turn your package on.`}
+      wide={false}
+    >
+      <section className={`rounded-xl border px-4 py-4 ${tone}`}>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold text-foreground tracking-tight">Subscription</h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Every workspace starts with a {TRIAL_DAYS}-day free trial. We collect payment directly, then turn a package on.
-            </p>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{name}</p>
+            <p className="text-2xl font-semibold tracking-tight mt-1 tabular-nums text-foreground">{headline}</p>
+            <p className="text-sm mt-1 text-muted-foreground max-w-2xl">{detail}</p>
+            {sub.note && <p className="text-xs mt-2 text-muted-foreground">Note from us: {sub.note}</p>}
           </div>
-
-          {loading && (
-            <div className="bg-card border border-border rounded-lg h-28 animate-pulse" />
-          )}
-
-          {error && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-              {error}
-            </div>
-          )}
-
-          {sub && (
-            <section className={`rounded-lg border px-4 py-4 ${tone}`}>
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div>
-                  <p className="text-[10px] font-medium uppercase tracking-wide opacity-70">
-                    {PACKAGE_LABELS[sub.plan] || sub.plan}
-                  </p>
-                  <p className="text-2xl font-semibold tracking-tight mt-1 tabular-nums">
-                    {phase === 'expired' ? 'Ended' : `${sub.daysLeft} day${sub.daysLeft === 1 ? '' : 's'} left`}
-                  </p>
-                  <p className="text-xs mt-1 opacity-80">
-                    {onTrial
-                      ? phase === 'expired'
-                        ? `The free trial ended on ${formatEnds(sub.endsAt)}.`
-                        : phase === 'ending'
-                          ? `The free trial is ending. It stops on ${formatEnds(sub.endsAt)}.`
-                          : `Free trial ends on ${formatEnds(sub.endsAt)}.`
-                      : phase === 'expired'
-                        ? `${PACKAGE_LABELS[sub.plan]} ended on ${formatEnds(sub.endsAt)}.`
-                        : `${PACKAGE_LABELS[sub.plan]} is active until ${formatEnds(sub.endsAt)}.`}
-                  </p>
-                </div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-medium">
-                  <Clock size={14} />
-                  {onTrial ? `${TRIAL_DAYS}-day trial` : 'Manual package'}
-                </div>
-              </div>
-              {sub.note && (
-                <p className="text-xs mt-3 opacity-80">Note: {sub.note}</p>
-              )}
-            </section>
-          )}
-
-          <section className="space-y-2">
-            <h2 className="text-sm font-semibold text-foreground">Packages</h2>
-            <p className="text-xs text-muted-foreground">
-              There is no card checkout or autopay. Pay us, and an admin activates the package for this workspace.
+          <div className="text-right shrink-0">
+            <p className="text-xs text-muted-foreground">Active employees</p>
+            <p className="text-lg font-semibold text-foreground tabular-nums">
+              {used}
+              {limit != null && <span className="text-muted-foreground font-normal"> / {limit}</span>}
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {PACKAGES.map((pack) => {
-                const current = sub?.plan === pack.id;
-                return (
-                  <div key={pack.id} className={`bg-card border rounded-lg p-3.5 ${current ? 'border-primary' : 'border-border'}`}>
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-foreground">{pack.name}</h3>
-                      {current && (
-                        <span className="text-[10px] font-medium text-primary bg-[color-mix(in_srgb,#6d5efc_12%,white)] px-1.5 py-0.5 rounded">
-                          Current
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-lg font-semibold text-foreground mt-2 tabular-nums">{pack.price}</p>
-                    <p className="text-[11px] text-muted-foreground">{pack.note}</p>
-                    <ul className="mt-3 space-y-1.5">
-                      {pack.points.map((point) => (
-                        <li key={point} className="flex items-start gap-1.5 text-xs text-foreground">
-                          <Check size={13} className="text-primary mt-0.5 shrink-0" />
-                          {point}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+            {limit != null && (
+              <div className="w-40 h-1.5 rounded-full bg-muted overflow-hidden mt-1 ml-auto">
+                <div className={`h-full ${pct >= 100 ? 'bg-error' : pct >= 80 ? 'bg-warning' : 'bg-success'}`} style={{ width: `${pct}%` }} />
+              </div>
+            )}
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      {req && (
+        <Card
+          title="Request waiting for payment"
+          subtitle={`${PACKAGE_LABELS[req.plan]} for ${req.months} month${req.months === 1 ? '' : 's'} · asked by ${req.byName} on ${formatEnds(req.at)}`}
+          actions={isAdmin && <Btn variant="ghost" loading={busy} onClick={cancelRequest}>Cancel request</Btn>}
+        >
+          <p className="text-sm text-muted-foreground">
+            We have been told about it. Pay the amount below and share the payment reference with us; we will activate the package and you will see it here.
+            {(() => {
+              const p = plans.find((x) => x.id === req.plan);
+              return p?.monthlyPrice ? ` Amount: ${rupees(p.monthlyPrice * req.months)}.` : ' We will send you a quote.';
+            })()}
+          </p>
+          {req.message && <p className="text-xs text-muted-foreground mt-2">Your message: {req.message}</p>}
+        </Card>
+      )}
+
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold text-foreground">Packages</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {plans.map((pack) => {
+            const current = sub.plan === pack.id;
+            const tooSmall = pack.maxEmployees != null && used > pack.maxEmployees;
+            return (
+              <div key={pack.id} className={`bg-card border rounded-xl p-4 flex flex-col ${current ? 'border-primary' : 'border-border'}`}>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-foreground">{pack.name}</h3>
+                  {current && <Badge tone="primary">Current</Badge>}
+                </div>
+                <p className="text-xl font-semibold text-foreground mt-2 tabular-nums">{priceLabel(pack.monthlyPrice)}</p>
+                <p className="text-xs text-muted-foreground">{pack.monthlyPrice == null ? 'Quoted for your setup' : 'per month, billed for the months you choose'}</p>
+                <ul className="mt-3 space-y-1.5 flex-1">
+                  {(PACKAGE_POINTS[pack.id] || []).map((point) => (
+                    <li key={point} className="flex items-start gap-1.5 text-xs text-foreground">
+                      <Check size={13} className="text-primary mt-0.5 shrink-0" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+                {isAdmin && (
+                  <div className="mt-4">
+                    <Btn
+                      className="w-full"
+                      variant={current ? 'outline' : 'primary'}
+                      disabled={tooSmall || Boolean(req)}
+                      onClick={() => openRequest(pack.id)}
+                    >
+                      {current ? 'Renew' : pack.monthlyPrice == null ? 'Ask for a quote' : `Choose ${pack.name}`}
+                    </Btn>
+                    {tooSmall && <p className="text-[11px] text-muted-foreground mt-1.5">You have {used} active employees; this package allows {pack.maxEmployees}.</p>}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        {!isAdmin && <p className="text-xs text-muted-foreground">Only your company admin can change the package.</p>}
+      </section>
+
+      <Card title="History" subtitle="Trials, payments and requests for this workspace" bodyClassName="">
+        <Table
+          rowKey="id"
+          rows={history}
+          empty={<Empty icon="Receipt" title="Nothing yet" hint="Payments and package changes will be listed here." />}
+          columns={[
+            { key: 'at', label: 'Date', render: (r) => formatEnds(r.at) },
+            { key: 'action', label: 'What', render: (r) => HISTORY_LABELS[r.action] || r.action },
+            {
+              key: 'plan', label: 'Package', render: (r) => (
+                <span>
+                  {PACKAGE_LABELS[r.plan] || r.plan || '—'}
+                  {r.months ? ` · ${r.months} mo` : r.days ? ` · +${r.days} days` : ''}
+                </span>
+              ),
+            },
+            { key: 'amount', label: 'Amount', align: 'right', render: (r) => (r.amount != null ? rupees(r.amount) : '—') },
+            { key: 'reference', label: 'Reference', render: (r) => r.reference || '—' },
+            { key: 'endsAt', label: 'Runs until', render: (r) => (r.endsAt ? formatEnds(r.endsAt) : '—') },
+          ]}
+        />
+      </Card>
+
+      <Modal
+        open={Boolean(requesting)}
+        onClose={() => setRequesting(null)}
+        title={`Request ${PACKAGE_LABELS[requesting] || ''}`}
+        subtitle="We will email you payment details and activate the package once it is paid."
+        footer={(
+          <>
+            <Btn onClick={() => setRequesting(null)}>Cancel</Btn>
+            <Btn variant="primary" loading={busy} onClick={sendRequest}>Send request</Btn>
+          </>
+        )}
+      >
+        <div className="p-5 space-y-3">
+          <Field label="For how long">
+            <Select value={months} onChange={(e) => setMonths(Number(e.target.value))} options={MONTH_OPTIONS} />
+          </Field>
+          {(() => {
+            const p = plans.find((x) => x.id === requesting);
+            return (
+              <p className="text-sm text-foreground">
+                {p?.monthlyPrice != null
+                  ? <>Total: <span className="font-semibold">{rupees(p.monthlyPrice * months)}</span> for {months} month{months === 1 ? '' : 's'}.</>
+                  : 'We will send a quote for Enterprise.'}
+              </p>
+            );
+          })()}
+          <Field label="Message (optional)">
+            <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Billing name, GST number, anything we should know…" />
+          </Field>
+        </div>
+      </Modal>
+    </Page>
   );
 };
 

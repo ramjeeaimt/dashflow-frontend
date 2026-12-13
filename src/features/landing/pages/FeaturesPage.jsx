@@ -408,7 +408,7 @@ const FeaturesPage = () => {
         : allFeatures.filter(f => f.category === activeTab);
 
     return (
-        <div className="min-h-screen bg-gray-50 font-sans selection:bg-primary/10 selection:text-blue-900">
+        <div className="theme-light min-h-screen bg-gray-50 font-sans selection:bg-primary/10 selection:text-blue-900">
             {/* Sticky Navigation */}
             <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-gray-200 shadow-sm">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -448,16 +448,16 @@ const FeaturesPage = () => {
                                     </button>
                                 </div>
                             ) : (
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-1 sm:gap-3">
                                     <Link 
                                         to="/login" 
-                                        className="text-gray-600 hover:text-gray-900 font-medium text-sm px-4 py-2 hover:bg-gray-100 rounded-lg transition"
+                                        className="text-gray-600 hover:text-gray-900 font-medium text-sm px-2 sm:px-4 py-2 hover:bg-gray-100 rounded-lg transition"
                                     >
                                         Log in
                                     </Link>
                                     <Link 
                                         to="/company-registration" 
-                                        className="bg-primary text-white px-5 py-2 rounded-lg hover:bg-primary/90 shadow-sm hover:shadow-sm transition-all text-sm font-semibold flex items-center gap-2"
+                                        className="hidden md:inline-flex bg-primary text-white px-5 py-2 rounded-lg hover:bg-primary/90 shadow-sm transition-all text-sm font-semibold items-center gap-2 whitespace-nowrap"
                                     >
                                         Start Free Trial <Rocket className="w-4 h-4" />
                                     </Link>
@@ -483,6 +483,11 @@ const FeaturesPage = () => {
                                 <Link to="/security" className="px-3 py-2 text-gray-700 hover:bg-primary/10 rounded-lg">Security</Link>
                                 <Link to="/privacy-policy" className="px-3 py-2 text-gray-700 hover:bg-primary/10 rounded-lg">Privacy</Link>
                                 <Link to="/customers" className="px-3 py-2 text-gray-700 hover:bg-primary/10 rounded-lg">Customers</Link>
+                                {!isAuthenticated && (
+                                    <Link to="/company-registration" className="mt-2 px-3 py-2.5 text-center bg-primary text-white rounded-lg text-sm font-semibold">
+                                        Start Free Trial
+                                    </Link>
+                                )}
                             </div>
                         </div>
                     )}
@@ -514,7 +519,7 @@ const FeaturesPage = () => {
             {/* Hero Section */}
             <div className="relative bg-primary text-white overflow-hidden">
                 <div className="absolute inset-0 bg-grid-pattern opacity-10"></div>
-                <div className="max-w-7xl mx-auto px-4 py-24 relative">
+                <div className="max-w-7xl mx-auto px-4 pt-16 pb-28 sm:py-24 relative">
                     <div className="text-center max-w-4xl mx-auto">
                         <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur px-4 py-2 rounded-full text-sm mb-8">
                             <Zap className="w-4 h-4" />
@@ -546,21 +551,21 @@ const FeaturesPage = () => {
                         </div>
                         
                         {/* Trust badges */}
-                        <div className="flex flex-wrap justify-center gap-8 mt-12 text-sm text-primary-foreground/70">
-                            <div className="flex items-center gap-2">
-                                <Shield className="w-4 h-4" />
+                        <div className="mt-12 mb-4 grid grid-cols-1 min-[420px]:grid-cols-2 gap-x-6 gap-y-3 text-sm text-primary-foreground/80 max-w-lg mx-auto text-left">
+                            <div className="flex items-center gap-2 min-w-0">
+                                <Shield className="w-4 h-4 shrink-0" />
                                 <span>ISO 27001 Certified</span>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <Users className="w-4 h-4" />
+                            <div className="flex items-center gap-2 min-w-0">
+                                <Users className="w-4 h-4 shrink-0" />
                                 <span>2,000+ Active Teams</span>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <Server className="w-4 h-4" />
+                            <div className="flex items-center gap-2 min-w-0">
+                                <Server className="w-4 h-4 shrink-0" />
                                 <span>99.9% Uptime SLA</span>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <Globe className="w-4 h-4" />
+                            <div className="flex items-center gap-2 min-w-0">
+                                <Globe className="w-4 h-4 shrink-0" />
                                 <span>Data Sovereignty in India</span>
                             </div>
                         </div>

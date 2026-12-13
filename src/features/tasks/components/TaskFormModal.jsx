@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Loader2 } from 'lucide-react';
-import { STATUS_COLUMNS } from '../taskConstants';
+import { STATUS_COLUMNS, apiError } from '../taskConstants';
 import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
@@ -48,6 +48,8 @@ const TaskFormModal = ({ open, onClose, onSubmit, task, projects, employees, def
       setForm({ ...empty, status: defaultStatus || 'todo' });
     }
     setError('');
+    setSaving(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, task, defaultStatus]);
 
   if (!open) return null;
@@ -68,7 +70,8 @@ const TaskFormModal = ({ open, onClose, onSubmit, task, projects, employees, def
         progress: Number(form.progress) || 0,
       });
     } catch (err) {
-      setError(err?.response?.data?.message || 'Could not save the task.');
+      setError(apiError(err, 'Could not save the task.'));
+    } finally {
       setSaving(false);
     }
   };

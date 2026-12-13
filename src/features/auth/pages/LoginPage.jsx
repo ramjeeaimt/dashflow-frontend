@@ -166,8 +166,11 @@ const Login = () => {
             </div>
 
             {location.state?.message && (
-              <div className="border border-border bg-white/80 rounded-md px-3 py-2 mb-3">
-                <p className="text-xs text-muted-foreground">{location.state.message}</p>
+              <div
+                role="status"
+                className="flex items-start gap-2 rounded-md border border-amber-200/80 bg-amber-50 px-2.5 py-2 mb-3"
+              >
+                <p className="text-xs text-amber-900/80 leading-snug">{location.state.message}</p>
               </div>
             )}
 

@@ -6,7 +6,7 @@ const PolicyPage = () => {
     const navigate = useNavigate();
 
     return (
-        <div className="min-h-screen bg-card font-sans">
+        <div className="theme-light min-h-screen bg-card font-sans">
             {/* Header */}
             <header className="bg-card border-b border-border sticky top-0 z-50">
                 <div className="max-w-4xl mx-auto px-8 h-20 flex items-center justify-between">

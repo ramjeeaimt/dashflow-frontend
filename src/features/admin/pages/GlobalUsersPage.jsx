@@ -1,112 +1,82 @@
-import React, { useState, useEffect } from 'react';
-import Header from '../../../components/ui/Header';
-import Sidebar from '../../../components/ui/Sidebar';
+import React, { useMemo, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import apiClient from '../../../api/client';
-import { SkeletonRows } from '../../../components/ui/Skeleton';
+import useAuthStore from '../../../store/useAuthStore';
+import { Page, Card, Table, Badge, Empty, Loading, Input, Btn, Icon, ConfirmModal, useLoad, errMsg } from '../../hr/ui';
+import { PACKAGE_LABELS } from '../../subscription/subscription';
 
+/** Platform view: every company admin (the people who signed up), with their company. */
 const GlobalUsersPage = () => {
-  const [founders, setFounders] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const { impersonate } = useAuthStore();
+  const list = useLoad(async () => {
+    const res = await apiClient.get('/system-company');
+    const data = res.data?.data || res.data;
+    return Array.isArray(data) ? data : [];
+  }, [], []);
+  const [q, setQ] = useState('');
+  const [target, setTarget] = useState(null);
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    const fetchFounders = async () => {
-      try {
-        setLoading(true);
-        // Clean call to get all founders globally
-        const response = await apiClient.get('/employees', { 
-          params: { roleName: 'Admin' } 
-        });
-        const data = response.data?.data || response.data;
-        setFounders(Array.isArray(data) ? data : []);
-      } catch (error) {
-        console.error('Failed to fetch founders:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchFounders();
-  }, []);
+  const rows = useMemo(
+    () => (list.data || []).flatMap((c) => (c.admins || []).map((a) => ({ ...a, key: `${c.id}-${a.id}`, company: c }))),
+    [list.data],
+  );
+  const shown = rows.filter((r) => !q || `${r.name} ${r.email} ${r.company.name}`.toLowerCase().includes(q.toLowerCase()));
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header onToggleSidebar={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)} />
-      <Sidebar 
-        isCollapsed={sidebarCollapsed} 
-        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-        isMobileOpen={isMobileSidebarOpen}
-        onMobileClose={() => setIsMobileSidebarOpen(false)}
-      />
-
-      <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-16 pb-8 bg-muted/60 min-h-screen`}>
-        <div className="p-4 sm:p-8 max-w-[1400px] mx-auto">
-          <p className="text-muted-foreground text-sm mb-8">
-            List of all company owners and administrators across the platform.
-          </p>
-
-          <div className="bg-card rounded-lg border border-border shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-muted/60 border-b border-border text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                    <th className="px-6 py-4">Founder Name</th>
-                    <th className="px-6 py-4">Email</th>
-                    <th className="px-6 py-4">Company</th>
-                    <th className="px-6 py-4">Role</th>
-                    <th className="px-6 py-4">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {loading ? (
-                    <SkeletonRows rows={5} cols={5} />
-                  ) : founders.length === 0 ? (
-                    <tr>
-                      <td colSpan="5" className="px-6 py-12 text-center text-muted-foreground/70">
-                        <p className="text-lg font-medium">No founders found</p>
-                        <p className="text-sm">Try checking the database roles again.</p>
-                      </td>
-                    </tr>
-                  ) : (
-                    founders.map((founder) => (
-                      <tr key={founder.id} className="hover:bg-muted/50 transition-colors">
-                        <td className="px-6 py-4">
-                          <div className="flex items-center space-x-3">
-                            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
-                              {founder.user?.firstName?.[0] || 'U'}
-                            </div>
-                            <span className="font-semibold text-foreground">
-                              {founder.user?.firstName} {founder.user?.lastName}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 text-sm text-muted-foreground font-medium">{founder.user?.email}</td>
-                        <td className="px-6 py-4 text-sm text-muted-foreground">{founder.company?.name || 'N/A'}</td>
-                        <td className="px-6 py-4">
-                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-primary/10 text-primary uppercase border border-border">
-                            {founder.user?.roles?.[0]?.name || 'Admin'}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border ${
- founder.status === 'active' 
- ? 'bg-emerald-50 text-emerald-600 border-emerald-100' 
- : 'bg-amber-50 text-amber-600 border-amber-100'
- }`}>
-                            {founder.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+    <Page title="All admins" subtitle="Company owners and admins across the platform.">
+      <Card
+        bodyClassName=""
+        actions={(
+          <div className="relative w-72">
+            <Icon name="Search" size={14} className="absolute left-2.5 top-[11px] text-muted-foreground" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or company…" className="pl-8" />
           </div>
-        </div>
-      </main>
-    </div>
+        )}
+        title={`${shown.length} admin${shown.length === 1 ? '' : 's'}`}
+      >
+        {list.loading ? <Loading /> : list.error ? <Empty icon="ShieldAlert" title="Platform admin access required" hint={list.error} /> : (
+          <Table
+            rowKey="key"
+            rows={shown}
+            empty={<Empty icon="Users" title="No admins found" />}
+            columns={[
+              { key: 'name', label: 'Name', render: (r) => <span className="font-medium text-foreground">{r.name || '—'}</span> },
+              { key: 'email', label: 'Email' },
+              { key: 'company', label: 'Company', render: (r) => r.company.name },
+              { key: 'plan', label: 'Package', render: (r) => PACKAGE_LABELS[r.company.plan] || r.company.plan },
+              {
+                key: 'status', label: 'Status', render: (r) => (
+                  r.company.isDeleted ? <Badge>Company deleted</Badge>
+                    : r.company.status === 'blocked' ? <Badge tone="red">Company blocked</Badge>
+                      : r.isActive === false ? <Badge tone="red">Deactivated</Badge> : <Badge tone="green">Active</Badge>
+                ),
+              },
+              {
+                key: 'go', label: '', align: 'right', render: (r) => (
+                  <Btn icon="LogIn" disabled={r.isActive === false || r.company.isDeleted || r.company.status === 'blocked'} onClick={() => setTarget(r)}>Sign in as</Btn>
+                ),
+              },
+            ]}
+          />
+        )}
+      </Card>
+      <ConfirmModal
+        open={Boolean(target)}
+        onClose={() => setTarget(null)}
+        busy={busy}
+        title={`Sign in as ${target?.name || target?.email}?`}
+        message={`You will see ${target?.company?.name}'s workspace as this admin. Use "Return to admin" in the header to come back. This is recorded in the audit log.`}
+        confirmLabel="Sign in"
+        onConfirm={() => {
+          setBusy(true);
+          impersonate(target.id).catch((err) => {
+            toast.error(errMsg(err));
+            setBusy(false);
+          });
+        }}
+      />
+    </Page>
   );
 };
 

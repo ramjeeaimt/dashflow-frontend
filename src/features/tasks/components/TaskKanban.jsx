@@ -61,18 +61,22 @@ const TaskKanban = ({ tasks, onTaskClick, onMove, onCreateInColumn }) => {
                   {columnTasks.length}
                 </span>
               </div>
-              <button
-                onClick={() => onCreateInColumn(col.key)}
-                className="p-1 text-muted-foreground hover:text-foreground hover:bg-card rounded transition-colors"
-                aria-label={`Add task to ${col.label}`}
-              >
-                <Plus size={15} />
-              </button>
+              {onCreateInColumn && (
+                <button
+                  onClick={() => onCreateInColumn(col.key)}
+                  className="p-1 text-muted-foreground hover:text-foreground hover:bg-card rounded transition-colors"
+                  aria-label={`Add task to ${col.label}`}
+                >
+                  <Plus size={15} />
+                </button>
+              )}
             </div>
 
             <div className="px-1.5 pb-1.5 space-y-1.5 min-h-[96px] max-h-[calc(100vh-260px)] overflow-y-auto">
               {columnTasks.length === 0 ? (
-                <button
+                !onCreateInColumn ? (
+                  <p className="py-6 text-center text-xs text-muted-foreground">No tasks</p>
+                ) : <button
                   onClick={() => onCreateInColumn(col.key)}
                   className="w-full py-6 text-xs text-muted-foreground border border-dashed border-border rounded-lg hover:border-primary/40 hover:text-foreground transition-colors"
                 >

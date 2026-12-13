@@ -157,7 +157,7 @@ const LandingPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white text-foreground">
+    <div className="theme-light min-h-screen bg-white text-foreground">
       <div className="bg-[#1b1533] text-white">
         <p className="max-w-6xl mx-auto px-4 py-2 text-center text-xs sm:text-sm">
           People, attendance, payroll, and projects in one workspace.{' '}

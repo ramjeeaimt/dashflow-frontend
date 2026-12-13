@@ -17,6 +17,11 @@ const documentsService = {
   publish: async (id, payload) => unwrap(await apiClient.patch(E.ACTION(id, 'publish'), payload)),
   acknowledgements: async (id) => unwrap(await apiClient.get(E.ACTION(id, 'acknowledgements'))),
   recipients: async () => unwrap(await apiClient.get(E.RECIPIENTS)),
+  brands: async () => list(unwrap(await apiClient.get(E.BRANDS))),
+  createBrand: async (payload) => unwrap(await apiClient.post(E.BRANDS, payload)),
+  updateBrand: async (id, payload) => unwrap(await apiClient.patch(E.BRAND(id), payload)),
+  activateBrand: async (id) => unwrap(await apiClient.patch(E.ACTIVATE_BRAND(id))),
+  removeBrand: async (id) => unwrap(await apiClient.delete(E.BRAND(id))),
   deliveries: async (params = {}) => list(unwrap(await apiClient.get(E.DELIVERIES, { params }))),
   revoke: async (deliveryId) => unwrap(await apiClient.patch(E.REVOKE(deliveryId))),
 

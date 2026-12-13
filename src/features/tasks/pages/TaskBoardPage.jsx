@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
 import {
   LayoutGrid, List as ListIcon, Calendar as CalendarIcon, Plus, Search, CheckSquare,
 } from 'lucide-react';
@@ -8,10 +10,12 @@ import useAuthStore from '../../../store/useAuthStore';
 import { taskService } from '../../../services/task.service';
 import { projectService } from '../../../services/project.service';
 import { employeeService } from '../../../services/employee.service';
+import hr from '../../../services/hr.service';
 import TaskKanban from '../components/TaskKanban';
 import TaskListView from '../components/TaskListView';
 import TaskCalendar from '../components/TaskCalendar';
 import TaskFormModal from '../components/TaskFormModal';
+import { apiError } from '../taskConstants';
 import TaskDetailDrawer from '../components/TaskDetailDrawer';
 import { PageSkeleton } from '../../../components/ui/Skeleton';
 
@@ -24,7 +28,7 @@ const VIEWS = [
 const PRIVILEGED = ['admin', 'super admin', 'owner', 'manager', 'cto', 'hr'];
 
 const TaskBoardPage = () => {
-  const { user } = useAuthStore();
+  const { user, can } = useAuthStore();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
@@ -43,21 +47,38 @@ const TaskBoardPage = () => {
   const [formOpen, setFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const [defaultStatus, setDefaultStatus] = useState('todo');
-  const [openTaskId, setOpenTaskId] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  // ?task=<id> (from a notification) opens that task's drawer.
+  const openTaskId = searchParams.get('task');
+  const setOpenTaskId = useCallback(
+    (id) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (id) next.set('task', id);
+          else next.delete('task');
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
+
+  // Creating needs `create task` on the role (same rule the API applies).
+  const canCreate = Boolean(can?.('create', 'task'));
 
   const canManage = useMemo(() => {
     const roles = (user?.roles || []).map((r) => String(r.name || r).toLowerCase());
     return roles.some((r) => PRIVILEGED.includes(r));
   }, [user]);
 
-  const myEmployeeId = user?.employeeId || user?.employee?.id || null;
-
   const loadTasks = useCallback(async () => {
     try {
       const data = await taskService.list({ projectId: projectFilter || undefined });
       setTasks(data);
     } catch (err) {
-      console.error('Failed to load tasks:', err);
+      toast.error(apiError(err, 'Could not load tasks.'));
     }
   }, [projectFilter]);
 
@@ -73,15 +94,25 @@ const TaskBoardPage = () => {
       ]);
       if (cancelled) return;
       if (taskList.status === 'fulfilled') setTasks(taskList.value);
-      if (projList.status === 'fulfilled') setProjects(projList.value);
-      if (empList.status === 'fulfilled') {
-        setEmployees(
-          (empList.value || []).map((e) => ({
+      else toast.error(apiError(taskList.reason, 'Could not load tasks.'));
+      if (projList.status === 'fulfilled') setProjects(projList.value || []);
+      let people = empList.status === 'fulfilled'
+        ? (empList.value || []).map((e) => ({
             id: e.id,
             name: `${e.user?.firstName || ''} ${e.user?.lastName || ''}`.trim() || 'Unnamed',
-          })),
-        );
+          }))
+        : [];
+      // Employees can't read the full employee list; the company directory
+      // (org chart) still lets them pick a teammate or themselves.
+      if (!people.length) {
+        try {
+          people = (await hr.team.orgChart()).map((p) => ({ id: p.id, name: p.name || 'Unnamed' }));
+        } catch {
+          people = [];
+        }
       }
+      if (cancelled) return;
+      setEmployees(people.sort((a, b) => a.name.localeCompare(b.name)));
       setLoading(false);
     };
     boot();
@@ -102,10 +133,10 @@ const TaskBoardPage = () => {
         return false;
       if (assigneeFilter && t.assigneeId !== assigneeFilter) return false;
       if (priorityFilter && t.priority !== priorityFilter) return false;
-      if (mineOnly && t.assigneeId !== myEmployeeId) return false;
+      if (mineOnly && !t.isMine) return false;
       return true;
     });
-  }, [tasks, search, assigneeFilter, priorityFilter, mineOnly, myEmployeeId]);
+  }, [tasks, search, assigneeFilter, priorityFilter, mineOnly]);
 
   const counts = useMemo(
     () => ({
@@ -123,7 +154,7 @@ const TaskBoardPage = () => {
       await taskService.move(id, status, order);
       loadTasks();
     } catch (err) {
-      console.error('Move failed:', err);
+      toast.error(apiError(err, 'Could not move the task.'));
       loadTasks();
     }
   };
@@ -131,8 +162,10 @@ const TaskBoardPage = () => {
   const handleSubmit = async (payload) => {
     if (editingTask) {
       await taskService.update(editingTask.id, payload);
+      toast.success('Task saved');
     } else {
       await taskService.create(payload);
+      toast.success('Task created');
     }
     setFormOpen(false);
     setEditingTask(null);
@@ -142,13 +175,19 @@ const TaskBoardPage = () => {
   // Inline quick-add from the list groups (and subtask rows). Title-only create;
   // inherits the group's status and carries the current project filter.
   const handleQuickAdd = async ({ title, status, parentTaskId }) => {
-    await taskService.create({
-      title,
-      status: status || 'todo',
-      parentTaskId: parentTaskId || undefined,
-      projectId: projectFilter || undefined,
-    });
-    await loadTasks();
+    try {
+      await taskService.create({
+        title,
+        status: status || 'todo',
+        parentTaskId: parentTaskId || undefined,
+        projectId: projectFilter || undefined,
+      });
+      await loadTasks();
+      return true;
+    } catch (err) {
+      toast.error(apiError(err, 'Could not add the task.'));
+      return false;
+    }
   };
 
   // Board and calendar show only top-level tasks; subtasks nest in the list.
@@ -204,13 +243,13 @@ const TaskBoardPage = () => {
                   );
                 })}
               </div>
-              <button
+              {canCreate && <button
                 onClick={() => openCreate('todo')}
                 className="inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-primary-foreground text-xs font-medium rounded-md hover:bg-primary/90 transition-colors"
               >
                 <Plus size={14} />
                 <span className="hidden sm:inline">New task</span>
-              </button>
+              </button>}
             </div>
           </div>
 
@@ -245,12 +284,10 @@ const TaskBoardPage = () => {
                 <option key={p} value={p} className="capitalize">{p}</option>
               ))}
             </select>
-            {myEmployeeId && (
-              <label className="inline-flex items-center gap-1.5 h-8 px-2 text-xs text-muted-foreground cursor-pointer select-none">
-                <input type="checkbox" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} className="rounded border-border accent-primary" />
-                My tasks
-              </label>
-            )}
+            <label className="inline-flex items-center gap-1.5 h-8 px-2 text-xs text-muted-foreground cursor-pointer select-none">
+              <input type="checkbox" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} className="rounded border-border accent-primary" />
+              My tasks
+            </label>
           </div>
 
           {/* Content */}
@@ -266,10 +303,12 @@ const TaskBoardPage = () => {
               </h3>
               <p className="text-sm text-muted-foreground max-w-sm mb-5">
                 {tasks.length === 0
-                  ? 'Create a task and assign it to someone to start tracking work.'
+                  ? (canCreate
+                    ? 'Create a task and assign it to someone to start tracking work.'
+                    : 'Tasks assigned to you, or in projects you are on, will show up here.')
                   : 'Try clearing a filter or widening your search.'}
               </p>
-              {tasks.length === 0 && (
+              {tasks.length === 0 && canCreate && (
                 <button
                   onClick={() => openCreate('todo')}
                   className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors"
@@ -280,13 +319,12 @@ const TaskBoardPage = () => {
               )}
             </div>
           ) : view === 'board' ? (
-            <TaskKanban tasks={topLevel} onTaskClick={(t) => setOpenTaskId(t.id)} onMove={handleMove} onCreateInColumn={openCreate} />
+            <TaskKanban tasks={topLevel} onTaskClick={(t) => setOpenTaskId(t.id)} onMove={handleMove} onCreateInColumn={canCreate ? openCreate : null} />
           ) : view === 'list' ? (
             <TaskListView
               tasks={filtered}
               onTaskClick={(t) => setOpenTaskId(t.id)}
-              onQuickAdd={handleQuickAdd}
-              canManage={canManage}
+              onQuickAdd={canCreate ? handleQuickAdd : null}
             />
           ) : (
             <TaskCalendar tasks={topLevel} onTaskClick={(t) => setOpenTaskId(t.id)} />
@@ -310,11 +348,11 @@ const TaskBoardPage = () => {
       {openTaskId && (
         <TaskDetailDrawer
           taskId={openTaskId}
-          canManage={canManage}
           onClose={() => setOpenTaskId(null)}
           onChanged={loadTasks}
           onEdit={openEdit}
           onOpenTask={(id) => setOpenTaskId(id)}
+          canCreate={canCreate}
         />
       )}
     </div>

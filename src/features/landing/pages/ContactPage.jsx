@@ -3,7 +3,7 @@ import { Mail, Phone, MapPin } from 'lucide-react';
 
 const ContactPage = () => {
   return (
-    <div className="bg-gray-50 min-h-screen py-20">
+    <div className="theme-light bg-gray-50 min-h-screen py-20">
       <div className="max-w-5xl mx-auto px-4">
         <div className="bg-card rounded-lg shadow-sm overflow-hidden flex flex-col md:flex-row">
           <div className="p-12 bg-primary text-white md:w-1/3">

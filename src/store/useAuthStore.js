@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import authService from '../services/auth.service';
+import apiClient from '../api/client';
 import { ROLES, isSystemAdmin, canUser } from '../config/roles';
 
 const sanitizeUser = (user) => {
@@ -8,7 +9,8 @@ const sanitizeUser = (user) => {
     const roles = user.roles ? user.roles.map(role => ({
         id: role.id,
         name: role.name,
-        description: role.description
+        description: role.description,
+        companyId: role.companyId || role.company?.id || null
     })) : [];
 
     if (isSystemAdmin(user) && !roles.some(r => r.name?.toUpperCase() === 'ADMIN')) {
@@ -189,6 +191,35 @@ const useAuthStore = create((set, get) => ({
             });
             throw error;
         }
+    },
+
+    /**
+     * Platform support: sign in as another user. The admin's own session is kept
+     * in this tab (sessionStorage) so "Return to admin" can restore it.
+     */
+    impersonate: async (userId) => {
+        const response = await apiClient.post('/auth/impersonate', { userId });
+        const payload = response.data?.data || response.data || {};
+        if (!payload.access_token) throw new Error('Could not sign in as this user.');
+        const current = { token: localStorage.getItem('token'), user: localStorage.getItem('user') };
+        if (!sessionStorage.getItem('impersonator')) {
+            sessionStorage.setItem('impersonator', JSON.stringify(current));
+        }
+        const sanitizedUser = sanitizeUser(payload.user);
+        localStorage.setItem('token', payload.access_token);
+        localStorage.setItem('user', JSON.stringify(sanitizedUser));
+        set({ user: sanitizedUser, token: payload.access_token, isAuthenticated: true });
+        window.location.href = '/dashboard';
+    },
+
+    stopImpersonating: () => {
+        const saved = sessionStorage.getItem('impersonator');
+        if (!saved) return;
+        sessionStorage.removeItem('impersonator');
+        const { token, user } = JSON.parse(saved);
+        if (token) localStorage.setItem('token', token);
+        if (user) localStorage.setItem('user', user);
+        window.location.href = '/system/companies';
     },
 
     switchCompany: async (companyId) => {

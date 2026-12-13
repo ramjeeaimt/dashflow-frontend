@@ -62,3 +62,7 @@ export const timeAgo = (value) => {
   if (days < 7) return `${days}d ago`;
   return new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
 };
+
+/** The server's message for a failed request, or a fallback. */
+export const apiError = (err, fallback) =>
+  err?.response?.data?.message ? [].concat(err.response.data.message).join(' ') : fallback;

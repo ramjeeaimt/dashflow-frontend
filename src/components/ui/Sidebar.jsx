@@ -101,7 +101,7 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
         },
         {
           key: 'global_users',
-          label: 'All Users',
+          label: 'All Admins',
           icon: 'Globe',
           path: '/global-users',
           alwaysShow: true
@@ -125,6 +125,7 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
           items: [
             { key: 'dashboard', label: 'Dashboard', icon: 'LayoutDashboard', path: '/dashboard', alwaysShow: true },
             { key: 'notifications', label: 'Notifications', icon: 'Bell', path: '/notifications', alwaysShow: true },
+            { key: 'my-tasks', label: 'My Tasks', icon: 'CheckSquare', path: '/task-management', alwaysShow: true },
             { key: 'quick-attendance', label: 'Quick Attendance', icon: 'Clock3', path: '/employee-check-in-check-out', alwaysShow: true },
             { key: 'my-attendance', label: 'My Attendance', icon: 'CalendarCheck', path: '/employee-attendance', alwaysShow: true },
             { key: 'my-leaves', label: 'My Leaves', icon: 'CalendarDays', path: '/employee/leaves', alwaysShow: true },
@@ -203,7 +204,7 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
         label: 'Work',
         items: [
           { key: 'projects', label: 'Projects', icon: 'FolderKanban', path: '/projects', permission: { action: 'manage', resource: 'project' } },
-          { key: 'tasks', label: 'Tasks', icon: 'CheckSquare', path: '/task-management', permission: { action: 'read', resource: 'task' } },
+          { key: 'tasks', label: 'Tasks', icon: 'CheckSquare', path: '/task-management', alwaysShow: true },
           { key: 'time-tracking', label: 'Time Tracking', icon: 'Clock', path: '/time-tracking', permission: { action: 'read', resource: 'time-tracking' } },
           { key: 'monitoring', label: 'Monitoring', icon: 'Activity', path: '/monitoring-dashboard', permission: { action: 'manage', resource: 'monitoring' } },
           { key: 'clients', label: 'Clients', icon: 'Building2', path: '/client-management', permission: { action: 'manage', resource: 'client' } },

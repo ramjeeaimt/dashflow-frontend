@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   X, Loader2, Pencil, Trash2, Send, Clock, MessageSquare, Activity as ActivityIcon,
-  CheckSquare, Plus, GitCommit, UserPlus, Flag, CheckCircle2, RotateCcw, Timer,
+  CheckSquare, Plus, GitCommit, UserPlus, CheckCircle2, RotateCcw, Timer, ArrowLeft,
 } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 import { taskService } from '../../../services/task.service';
 import {
-  STATUS_COLUMNS, statusMeta, priorityMeta, initials, timeAgo, formatDate, dueLabel,
+  STATUS_COLUMNS, priorityMeta, initials, timeAgo, formatDate, dueLabel, apiError,
 } from '../taskConstants';
 
 /**
@@ -31,9 +32,11 @@ const ACTIVITY_ICON = {
   subtask_added: CheckSquare,
 };
 
-const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canManage }) => {
+const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canCreate }) => {
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [progress, setProgress] = useState(0);
   const [tab, setTab] = useState('comments');
   const [comment, setComment] = useState('');
   const [posting, setPosting] = useState(false);
@@ -47,8 +50,10 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canM
     try {
       const data = await taskService.get(taskId);
       setTask(data);
+      setLoadError('');
     } catch (err) {
-      console.error('Failed to load task:', err);
+      setTask(null);
+      setLoadError(apiError(err, 'This task could not be opened.'));
     } finally {
       setLoading(false);
     }
@@ -56,8 +61,19 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canM
 
   useEffect(() => {
     setLoading(true);
+    setAddingSub(false);
+    setSubDraft('');
     load();
   }, [load]);
+
+  // Keep the slider in step with the saved value (e.g. moving to Done sets 100%).
+  useEffect(() => {
+    setProgress(task?.progress ?? 0);
+  }, [task?.id, task?.progress]);
+
+  const commitProgress = () => {
+    if (task && Number(progress) !== Number(task.progress)) patch({ progress: Number(progress) });
+  };
 
   // Persist a field, refresh locally and let the board know to re-fetch.
   const patch = async (payload) => {
@@ -67,7 +83,8 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canM
       setTask(updated);
       onChanged?.();
     } catch (err) {
-      console.error('Update failed:', err);
+      toast.error(apiError(err, 'Could not update the task.'));
+      setProgress(task?.progress ?? 0);
     } finally {
       setSavingField(false);
     }
@@ -82,7 +99,7 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canM
       await load();
       onChanged?.();
     } catch (err) {
-      console.error('Comment failed:', err);
+      toast.error(apiError(err, 'Could not post the comment.'));
     } finally {
       setPosting(false);
     }
@@ -97,7 +114,7 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canM
       await load();
       onChanged?.();
     } catch (err) {
-      console.error('Time log failed:', err);
+      toast.error(apiError(err, 'Could not log the time.'));
     }
   };
 
@@ -117,7 +134,7 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canM
       await load();
       onChanged?.();
     } catch (err) {
-      console.error('Subtask create failed:', err);
+      toast.error(apiError(err, 'Could not add the subtask.'));
     }
   };
 
@@ -127,7 +144,7 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canM
       await load();
       onChanged?.();
     } catch (err) {
-      console.error('Subtask toggle failed:', err);
+      toast.error(apiError(err, 'Could not update the subtask.'));
     }
   };
 
@@ -135,10 +152,11 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canM
     if (!window.confirm('Delete this task? This also removes its comments, activity and time logs.')) return;
     try {
       await taskService.remove(taskId);
+      toast.success('Task deleted');
       onChanged?.();
       onClose();
     } catch (err) {
-      console.error('Delete failed:', err);
+      toast.error(apiError(err, 'Could not delete the task.'));
     }
   };
 
@@ -151,9 +169,16 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canM
         className="bg-card w-full max-w-xl h-full shadow-xl border-l border-border flex flex-col animate-in slide-in-from-right duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {loading || !task ? (
+        {loading ? (
           <div className="flex-1 flex items-center justify-center">
             <Loader2 size={24} className="text-primary animate-spin" />
+          </div>
+        ) : !task ? (
+          <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-center">
+            <p className="text-sm text-muted-foreground">{loadError || 'This task could not be opened.'}</p>
+            <button onClick={onClose} className="px-3 py-1.5 text-sm font-medium border border-border rounded-lg hover:bg-muted transition-colors">
+              Close
+            </button>
           </div>
         ) : (
           <>
@@ -172,22 +197,34 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canM
                   )}
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                  {canManage && (
-                    <>
-                      <button onClick={() => onEdit(task)} className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors" aria-label="Edit">
-                        <Pencil size={16} />
-                      </button>
-                      <button onClick={handleDelete} className="p-1.5 text-muted-foreground hover:text-error hover:bg-error/10 rounded-lg transition-colors" aria-label="Delete">
-                        <Trash2 size={16} />
-                      </button>
-                    </>
+                  {task.canEdit && (
+                    <button onClick={() => onEdit(task)} className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors" aria-label="Edit">
+                      <Pencil size={16} />
+                    </button>
+                  )}
+                  {task.canDelete && (
+                    <button onClick={handleDelete} className="p-1.5 text-muted-foreground hover:text-error hover:bg-error/10 rounded-lg transition-colors" aria-label="Delete">
+                      <Trash2 size={16} />
+                    </button>
                   )}
                   <button onClick={onClose} className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors" aria-label="Close">
                     <X size={18} />
                   </button>
                 </div>
               </div>
+              {task.parentTaskId && (
+                <button
+                  onClick={() => onOpenTask?.(task.parentTaskId)}
+                  className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
+                >
+                  <ArrowLeft size={12} />
+                  Subtask of {task.parentTitle || 'parent task'}
+                </button>
+              )}
               <h2 className="text-lg font-semibold text-foreground mt-2 leading-snug">{task.title}</h2>
+              {!task.canEdit && (
+                <p className="text-xs text-muted-foreground mt-1">You can update status, progress, comments and time. Ask the task's creator or a manager to change anything else.</p>
+              )}
             </div>
 
             <div className="flex-1 overflow-y-auto">
@@ -209,17 +246,19 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canM
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-muted-foreground mb-1.5">
-                      Progress · {task.progress}%
+                      Progress · {progress}%
                     </label>
                     <input
                       type="range"
                       min="0"
                       max="100"
                       step="5"
-                      defaultValue={task.progress}
+                      value={progress}
                       disabled={savingField}
-                      onMouseUp={(e) => patch({ progress: Number(e.target.value) })}
-                      onTouchEnd={(e) => patch({ progress: Number(e.target.value) })}
+                      aria-label="Progress"
+                      onChange={(e) => setProgress(Number(e.target.value))}
+                      onPointerUp={commitProgress}
+                      onKeyUp={commitProgress}
                       className="w-full accent-primary mt-2.5"
                     />
                   </div>
@@ -305,7 +344,7 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canM
                   </div>
                 )}
 
-                {canManage && (
+                {canCreate && (
                   addingSub ? (
                     <div className="flex items-center gap-2 px-2 py-1.5">
                       <CheckSquare size={15} className="text-muted-foreground shrink-0" />
@@ -477,7 +516,7 @@ const TimeTab = ({ logs = [], total = 0, estimate, form, setForm, onSubmit }) =>
         <p className="text-xs text-muted-foreground">Logged</p>
         <p className="text-lg font-semibold text-foreground">{total || 0}h</p>
       </div>
-      {estimate != null && (
+      {estimate != null && estimate > 0 && (
         <>
           <div className="flex-1 mx-4 h-2 bg-muted rounded-full overflow-hidden">
             <div

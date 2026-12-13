@@ -116,7 +116,7 @@ const Routes = () => {
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/global-users" element={<GlobalUsersPage />} />
+          <Route path="/global-users" element={<ProtectedRoute><GlobalUsersPage /></ProtectedRoute>} />
           <Route path="/d/:token" element={<Lazy><SharedDocumentPage /></Lazy>} />
           <Route path="/company-registration" element={<CompanyRegistration />} />
 
