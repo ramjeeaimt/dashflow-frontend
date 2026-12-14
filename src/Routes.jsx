@@ -84,6 +84,7 @@ import ClientDetailsPage from "components/ClientDetailsPage";
 import EmployeeAttendanceHistoryPage from "features/attendance/components/EmployeeAttandece";
 import IndividualEmployeeAttendance from "features/attendance/components/EmployeeAttandece";
 import NotificationsPage from "features/notifications/pages/NotificationsPage";
+import AssistantPage from "features/assistant/pages/AssistantPage";
 import TemplateDesignerPage from "features/notifications/pages/TemplateDesignerPage";
 import EmailTemplatesPage from "features/notifications/pages/EmailTemplatesPage";
 import EmployeeDashboard from "features/employee/pages/EmployeeDashboardPage";
@@ -357,6 +358,11 @@ const Routes = () => {
           <Route path="/notifications" element={
             <ProtectedRoute>
               <NotificationsPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/assistant" element={
+            <ProtectedRoute>
+              <AssistantPage />
             </ProtectedRoute>
           } />
 

@@ -124,6 +124,7 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
           label: 'Workspace',
           items: [
             { key: 'dashboard', label: 'Dashboard', icon: 'LayoutDashboard', path: '/dashboard', alwaysShow: true },
+            { key: 'assistant', label: 'Ask Dashflow', icon: 'Sparkles', path: '/assistant', alwaysShow: true },
             { key: 'notifications', label: 'Notifications', icon: 'Bell', path: '/notifications', alwaysShow: true },
             { key: 'my-tasks', label: 'My Tasks', icon: 'CheckSquare', path: '/task-management', alwaysShow: true },
             { key: 'quick-attendance', label: 'Quick Attendance', icon: 'Clock3', path: '/employee-check-in-check-out', alwaysShow: true },
@@ -151,6 +152,7 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
         label: 'Overview',
         items: [
           { key: 'dashboard', label: 'Dashboard', icon: 'LayoutDashboard', path: '/dashboard', alwaysShow: true },
+          { key: 'assistant', label: 'Ask Dashflow', icon: 'Sparkles', path: '/assistant', alwaysShow: true },
           { key: 'notifications', label: 'Notifications', icon: 'Bell', path: '/notifications', permission: { action: 'read', resource: 'notification' } },
           { key: 'email-templates', label: 'Email Templates', icon: 'Mail', path: '/notifications/templates', permission: { action: 'manage', resource: 'notification' } },
         ]

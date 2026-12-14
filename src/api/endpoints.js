@@ -125,6 +125,10 @@ export const API_ENDPOINTS = {
         MARK_READ: '/notifications/mark-read',
         CLEAR: '/notifications/clear',
         FCM_TOKEN: '/notifications/fcm-token',
+    },
+    ASSISTANT: {
+        USAGE: '/assistant/usage',
+        CHAT: '/assistant/chat',
     }
     ,
     JOBS: {
