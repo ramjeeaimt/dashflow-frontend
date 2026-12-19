@@ -10,12 +10,13 @@ import { toast } from 'react-hot-toast';
  */
 export const LONG_TIMEOUT = 180000; // 3 minutes
 
-const PRODUCTION_API_URL = 'https://api.dashflow.difmo.com/api';
+// api.dashflow.difmo.com currently returns 502; use the working Vercel API.
+const PRODUCTION_API_URL = 'https://dashflow-backend.vercel.app/api';
 
 // Create an Axios instance with the base URL of the backend API
 const apiClient = axios.create({
     baseURL: import.meta.env.DEV
-        ? (import.meta.env.VITE_BACKEND_URL || 'http://localhost:5002/api')
+        ? (import.meta.env.VITE_BACKEND_URL || PRODUCTION_API_URL)
         : PRODUCTION_API_URL,
     timeout: 60000, // 60s to allow server cold-starts or complex queries without premature client aborts
     headers: {
@@ -23,13 +24,41 @@ const apiClient = axios.create({
     },
 });
 
-// Request 
+const preview = (value) => {
+    if (value == null || value === '') return undefined;
+    if (typeof FormData !== 'undefined' && value instanceof FormData) return '[form data]';
+    let data = value;
+    if (typeof value === 'string') {
+        try { data = JSON.parse(value); } catch { data = value; }
+    }
+    if (data && typeof data === 'object' && !Array.isArray(data)) {
+        data = { ...data };
+        for (const key of ['password', 'newPassword', 'token', 'access_token']) {
+            if (data[key]) data[key] = '***';
+        }
+    }
+    const text = typeof data === 'string' ? data : JSON.stringify(data);
+    return text.length > 2000 ? `${text.slice(0, 2000)}…` : text;
+};
+
+const requestUrl = (config) => {
+    const base = config?.baseURL || '';
+    const path = config?.url || '';
+    if (!base || path.startsWith('http')) return path;
+    return `${base.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
+};
+
+// Request
 apiClient.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('token');
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }
+        console.info(`[API REQUEST] ${(config.method || 'get').toUpperCase()} ${requestUrl(config)}`, {
+            params: config.params,
+            body: preview(config.data),
+        });
         return config;
     },
     (error) => Promise.reject(error)
@@ -37,6 +66,10 @@ apiClient.interceptors.request.use(
 
 apiClient.interceptors.response.use(
     (response) => {
+        console.info(
+            `[API RESPONSE] ${response.status} ${(response.config.method || 'get').toUpperCase()} ${requestUrl(response.config)}`,
+            preview(response.data),
+        );
         // If the backend has wrapped the data in a 'data' property (via TransformInterceptor), unwrap it
         // Backend wraps as: { data: <actual data>, statusCode, message }
         // We need to extract response.data.data (the actual array or object)
@@ -50,6 +83,11 @@ apiClient.interceptors.response.use(
         return response;
     },
     (error) => {
+        const config = error.config || {};
+        console.warn(
+            `[API RESPONSE] ${error.response?.status || 'NETWORK'} ${(config.method || 'get').toUpperCase()} ${requestUrl(config)}`,
+            preview(error.response?.data) || error.message,
+        );
         const code = error.response?.data?.error;
         if (code === 'SUBSCRIPTION_EXPIRED') {
             // One toast per message, however many requests are refused.

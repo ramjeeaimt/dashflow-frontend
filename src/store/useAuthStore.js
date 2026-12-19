@@ -117,6 +117,8 @@ const useAuthStore = create((set, get) => ({
             if (error.response?.data?.message) {
                 const backendMessage = error.response.data.message;
                 errorMessage = Array.isArray(backendMessage) ? backendMessage[0] : backendMessage;
+            } else if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
+                errorMessage = 'Cannot reach the server. Check your connection and try again.';
             } else if (error.message) {
                 errorMessage = error.message;
             }

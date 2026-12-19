@@ -37,5 +37,12 @@ export const priceLabel = (monthly) => (monthly == null ? 'Custom' : `${rupees(m
 
 export function formatEnds(iso) {
   if (!iso) return 'Not set';
-  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(iso).toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
 }

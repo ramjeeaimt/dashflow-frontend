@@ -209,7 +209,12 @@
   }
 
   .skeleton-shimmer {
-    background: linear-gradient(90deg, #e8eaf2 0%, #f7f8fb 45%, #e8eaf2 100%);
+    background: linear-gradient(
+      90deg,
+      var(--color-muted) 0%,
+      color-mix(in srgb, var(--color-foreground) 10%, var(--color-muted)) 45%,
+      var(--color-muted) 100%
+    );
     background-size: 220% 100%;
     animation: skeleton-shimmer 1.35s ease-in-out infinite;
   }
@@ -235,3 +240,78 @@
     }
   }
 }
+
+/* Unlayered so these beat Tailwind utilities. Status washes stay tinted in dark mode. */
+.dark .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.14); }
+.dark .bg-green-50 { background-color: rgba(34, 197, 94, 0.14); }
+.dark .bg-teal-50 { background-color: rgba(20, 184, 166, 0.14); }
+.dark .bg-rose-50 { background-color: rgba(244, 63, 94, 0.14); }
+.dark .bg-red-50 { background-color: rgba(239, 68, 68, 0.14); }
+.dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.16); }
+.dark .bg-yellow-50 { background-color: rgba(234, 179, 8, 0.16); }
+.dark .bg-orange-50 { background-color: rgba(249, 115, 22, 0.16); }
+.dark .bg-sky-50 { background-color: rgba(14, 165, 233, 0.16); }
+.dark .bg-blue-50 { background-color: rgba(59, 130, 246, 0.16); }
+.dark .bg-indigo-50 { background-color: rgba(99, 102, 241, 0.16); }
+.dark .bg-violet-50 { background-color: rgba(139, 92, 246, 0.16); }
+.dark .bg-purple-50 { background-color: rgba(168, 85, 247, 0.16); }
+.dark .bg-slate-50,
+.dark .bg-gray-50,
+.dark .bg-zinc-50 { background-color: var(--color-muted); }
+
+.dark .border-emerald-100,
+.dark .border-green-100,
+.dark .border-teal-100 { border-color: rgba(16, 185, 129, 0.28); }
+.dark .border-rose-100,
+.dark .border-red-100 { border-color: rgba(244, 63, 94, 0.28); }
+.dark .border-amber-100,
+.dark .border-yellow-100,
+.dark .border-orange-100 { border-color: rgba(245, 158, 11, 0.3); }
+.dark .border-sky-100,
+.dark .border-blue-100 { border-color: rgba(59, 130, 246, 0.28); }
+.dark .border-indigo-100,
+.dark .border-violet-100,
+.dark .border-purple-100 { border-color: rgba(139, 92, 246, 0.28); }
+
+.dark .text-emerald-600,
+.dark .text-emerald-700,
+.dark .text-green-600,
+.dark .text-green-700,
+.dark .text-teal-600,
+.dark .text-teal-700 { color: #6ee7b7; }
+.dark .text-rose-600,
+.dark .text-rose-700,
+.dark .text-red-600,
+.dark .text-red-700 { color: #fda4af; }
+.dark .text-amber-600,
+.dark .text-amber-700,
+.dark .text-yellow-600,
+.dark .text-yellow-700,
+.dark .text-orange-600,
+.dark .text-orange-700 { color: #fcd34d; }
+.dark .text-sky-600,
+.dark .text-sky-700,
+.dark .text-blue-600,
+.dark .text-blue-700 { color: #93c5fd; }
+.dark .text-indigo-600,
+.dark .text-indigo-700,
+.dark .text-violet-600,
+.dark .text-violet-700,
+.dark .text-purple-600,
+.dark .text-purple-700 { color: #d8b4fe; }
+
+.theme-light .bg-emerald-50 { background-color: #ecfdf5; }
+.theme-light .bg-green-50 { background-color: #f0fdf4; }
+.theme-light .bg-rose-50 { background-color: #fff1f2; }
+.theme-light .bg-red-50 { background-color: #fef2f2; }
+.theme-light .bg-amber-50 { background-color: #fffbeb; }
+.theme-light .bg-yellow-50 { background-color: #fefce8; }
+.theme-light .bg-orange-50 { background-color: #fff7ed; }
+.theme-light .bg-sky-50 { background-color: #f0f9ff; }
+.theme-light .bg-blue-50 { background-color: #eff6ff; }
+.theme-light .bg-indigo-50 { background-color: #eef2ff; }
+.theme-light .bg-violet-50 { background-color: #f5f3ff; }
+.theme-light .bg-purple-50 { background-color: #faf5ff; }
+.theme-light .bg-slate-50 { background-color: #f8fafc; }
+.theme-light .bg-gray-50 { background-color: #f9fafb; }
+.theme-light .text-emerald-700 { color: #047857; }

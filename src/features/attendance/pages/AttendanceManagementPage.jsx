@@ -236,7 +236,7 @@ const AttendanceManagement = () => {
   };
 
   return (
-    <div className="min-h-screen bg-card">
+    <div className="min-h-screen bg-background">
       <Header onToggleSidebar={toggleMobileSidebar} />
       <Sidebar
         isCollapsed={sidebarCollapsed}

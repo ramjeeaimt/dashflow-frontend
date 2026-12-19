@@ -15,6 +15,7 @@ import { leaveService } from '../../../services/leaveService';
 import apiClient from '../../../api/client';
 import { API_ENDPOINTS } from '../../../api/endpoints';
 import useAuthStore from '../../../store/useAuthStore';
+import usePermissions from '../../../hooks/usePermissions';
 import { attendanceService } from '../../../services/attendance.service';
 import AttendanceTimeline, { WorkModeSummary } from '../../attendance/components/AttendanceTimeline';
 import AttendanceCalendar from '../../attendance/components/AttendanceCalendar';
@@ -58,6 +59,7 @@ const EmployeeDetailsPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const { user: currentUser } = useAuthStore();
+    const { isAdmin } = usePermissions();
     const [employee, setEmployee] = useState(null);
     const [loading, setLoading] = useState(true);
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -751,36 +753,38 @@ const EmployeeDetailsPage = () => {
                         {/* RIGHT: Responsibilities & Records */}
                         <div className="lg:col-span-8 space-y-3">
 
-                            <div className="bg-card rounded-lg border border-border/60 overflow-hidden">
-                                <div className="px-3 py-2 border-b border-border bg-muted/20 flex items-center justify-between">
-                                    <h3 className="text-xs font-semibold text-foreground">Responsibility Management</h3>
-                                    <span className="text-[10px] font-bold text-muted-foreground/70 uppercase">Status: <span className="text-emerald-500">{employee.status}</span></span>
-                                </div>
+                            {isAdmin && (
+                                <div className="bg-card rounded-lg border border-border/60 overflow-hidden">
+                                    <div className="px-3 py-2 border-b border-border bg-muted/20 flex items-center justify-between">
+                                        <h3 className="text-xs font-semibold text-foreground">Responsibility Management</h3>
+                                        <span className="text-[10px] font-bold text-muted-foreground/70 uppercase">Status: <span className="text-emerald-500">{employee.status}</span></span>
+                                    </div>
 
-                                <div className="divide-y divide-border">
-                                    {roles.map((role) => {
-                                        const isActive = currentRoleIds.includes(role.id);
-                                        const isAdmin = role.name === 'Admin';
-                                        const canBeAdmin = currentRoleIds.some(rid => roles.find(r => r.id === rid)?.name === 'Manager');
-                                        if (isAdmin && !canBeAdmin && !isActive) return null;
+                                    <div className="divide-y divide-border">
+                                        {roles.map((role) => {
+                                            const isActive = currentRoleIds.includes(role.id);
+                                            const isAdminRole = role.name === 'Admin';
+                                            const canBeAdmin = currentRoleIds.some(rid => roles.find(r => r.id === rid)?.name === 'Manager');
+                                            if (isAdminRole && !canBeAdmin && !isActive) return null;
 
-                                        return (
-                                            <div key={role.id} className="px-3 py-1.5 flex items-center justify-between gap-2 hover:bg-muted/30 transition-colors">
-                                                <div className="min-w-0">
-                                                    <div className="flex items-center gap-1.5">
-                                                        <h4 className="text-xs font-semibold text-foreground truncate">{role.name === 'Manager' ? 'Department Oversight' : role.name === 'Admin' ? 'System Administration' : 'Standard Operations'}</h4>
-                                                        {isActive && <span className="px-1.5 py-0.5 bg-primary text-white text-[9px] font-semibold rounded uppercase shrink-0">Current</span>}
+                                            return (
+                                                <div key={role.id} className="px-3 py-1.5 flex items-center justify-between gap-2 hover:bg-muted/30 transition-colors">
+                                                    <div className="min-w-0">
+                                                        <div className="flex items-center gap-1.5">
+                                                            <h4 className="text-xs font-semibold text-foreground truncate">{role.name === 'Manager' ? 'Department Oversight' : role.name === 'Admin' ? 'System Administration' : 'Standard Operations'}</h4>
+                                                            {isActive && <span className="px-1.5 py-0.5 bg-primary text-white text-[9px] font-semibold rounded uppercase shrink-0">Current</span>}
+                                                        </div>
+                                                        <p className="text-[11px] text-muted-foreground truncate">{role.description || 'Access level definition.'}</p>
                                                     </div>
-                                                    <p className="text-[11px] text-muted-foreground truncate">{role.description || 'Access level definition.'}</p>
+                                                    <button onClick={() => handleRoleChange(role.id, isActive ? 'revoke' : 'grant')} className={`h-6 px-2 rounded-md text-[10px] font-semibold transition-colors shrink-0 ${isActive ? 'bg-muted text-muted-foreground' : 'bg-sidebar text-white'}`}>
+                                                        {isActive ? 'Revoke Access' : `Grant Access`}
+                                                    </button>
                                                 </div>
-                                                <button onClick={() => handleRoleChange(role.id, isActive ? 'revoke' : 'grant')} className={`h-6 px-2 rounded-md text-[10px] font-semibold transition-colors shrink-0 ${isActive ? 'bg-muted text-muted-foreground' : 'bg-sidebar text-white'}`}>
-                                                    {isActive ? 'Revoke Access' : `Grant Access`}
-                                                </button>
-                                            </div>
-                                        );
-                                    })}
+                                            );
+                                        })}
+                                    </div>
                                 </div>
-                            </div>
+                            )}
 
                             {/* ===== UNIFIED RECORDS PANEL ===== */}
                             <div className="bg-card rounded-lg border border-border/60 overflow-hidden">

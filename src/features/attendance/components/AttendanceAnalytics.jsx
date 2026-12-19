@@ -1,9 +1,7 @@
 import React from 'react'
 
 function AttendanceAnalytics() {
-  return (
-    <div>AttendanceAnalytics</div>
-  )
+  return null;
 }
 
 export default AttendanceAnalytics
