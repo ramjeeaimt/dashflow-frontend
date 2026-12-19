@@ -10,6 +10,7 @@ import AttendancePolicySettings from '../components/AttendancePolicySettings';
 import RewardSystemSettings from '../components/RewardSystemSettings';
 import FinancePolicySettings from '../components/FinancePolicySettings';
 import ApprovalRuleSettings from '../components/ApprovalRuleSettings';
+import InviteMemberSettings from '../components/InviteMemberSettings';
 
 const CompanyProfile = () => {
     const [activeTab, setActiveTab] = useState('details');
@@ -19,6 +20,7 @@ const CompanyProfile = () => {
         { id: 'details', label: 'General', icon: 'Building', description: 'Company identity and contact details' },
         { id: 'departments', label: 'Departments', icon: 'Layers', description: 'Organize team structure' },
         { id: 'managers', label: 'Managers', icon: 'Users', description: 'Administrators and leads' },
+        { id: 'invite', label: 'Invite', icon: 'UserPlus', description: 'Invite someone to your workspace with role & login credentials' },
         { id: 'GST', label: 'Compliance', icon: 'FileText', description: 'GST, tax and legal docs' },
         { id: 'attendance-policy', label: 'Attendance', icon: 'Clock', description: 'Check-in windows and rules' },
         { id: 'finance-policy', label: 'Finance', icon: 'DollarSign', description: 'Payroll and finance rules' },
@@ -72,6 +74,7 @@ const CompanyProfile = () => {
                                 {activeTab === 'details' && <CompanyDetails />}
                                 {activeTab === 'departments' && <DepartmentManager />}
                                 {activeTab === 'managers' && <ManagerList />}
+                                {activeTab === 'invite' && <InviteMemberSettings />}
                                 {activeTab === 'GST' && <ComanyDocsGST />}
                                 {activeTab === 'attendance-policy' && <AttendancePolicySettings />}
                                 {activeTab === 'finance-policy' && <FinancePolicySettings />}

@@ -101,6 +101,11 @@ export const employeeService = {
     async rejectPromotionRequest(requestId, reviewNote) {
         const response = await apiClient.post(`/hr/promotions/${requestId}/reject`, { reviewNote });
         return response.data?.data ?? response.data;
+    },
+
+    async invite(payload) {
+        const response = await apiClient.post(`${API_ENDPOINTS.EMPLOYEES.BASE}/invite`, payload);
+        return response.data?.data ?? response.data;
     }
 };
 
