@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { LoginForm, useAuthStore } from 'features/auth';
 import ForgotPasswordModal from '../components/ForgotPasswordModal';
 import { BrandGlyph } from '../../../components/BrandMark';
-import { isAdminUser } from '../../../config/roles';
+import { isAdminUser, isPlatformSuperAdmin } from '../../../config/roles';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -19,7 +19,9 @@ const Login = () => {
       const loginRole = user?.loginRole;
       let targetPath = '/dashboard';
 
-      if (loginRole === 'manager') {
+      if (isPlatformSuperAdmin(user)) {
+        targetPath = '/system/companies';
+      } else if (loginRole === 'manager') {
         targetPath = '/dashboard';
       } else if (loginRole === 'employee') {
         targetPath = '/employee-dashboard';

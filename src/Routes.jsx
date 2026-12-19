@@ -4,7 +4,7 @@
 import React from "react";
 import { BrowserRouter, Routes as RouterRoutes, Route, Navigate } from "react-router-dom";
 import useAuthStore from "./store/useAuthStore";
-import { isAdminUser } from "./config/roles";
+import { isAdminUser, isPlatformSuperAdmin } from "./config/roles";
 // import ScrollToTop from "components/ScrollToTop";
 import ErrorBoundary from "./components/ErrorBoundary";
 import NotFound from "./features/misc/pages/NotFoundPage";
@@ -94,6 +94,9 @@ import GlobalUsersPage from "features/admin/pages/GlobalUsersPage";
 
 const DashboardSwitcher = () => {
   const { user } = useAuthStore();
+  if (isPlatformSuperAdmin(user)) {
+    return <Navigate to="/system/companies" replace />;
+  }
   const isAdmin = isAdminUser(user);
 
   if (isAdmin) {

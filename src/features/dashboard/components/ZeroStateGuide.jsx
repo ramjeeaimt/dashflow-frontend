@@ -35,7 +35,7 @@ const ZeroStateGuide = ({ onAddEmployee, onStartTour }) => {
   return (
     <div
       id="tour-zero-guide"
-      className="relative overflow-hidden rounded-lg border border-primary/20 bg-gradient-to-br from-primary/[0.06] via-white to-[#f7f6fb] p-3"
+      className="relative overflow-hidden rounded-lg border border-primary/20 bg-gradient-to-br from-primary/[0.06] via-card to-card p-3"
     >
       <div className="flex flex-col lg:flex-row gap-3 items-center">
         <div className="w-24 h-24 shrink-0">
@@ -57,7 +57,7 @@ const ZeroStateGuide = ({ onAddEmployee, onStartTour }) => {
             {items.map((item) => (
               <div
                 key={item.title}
-                className="rounded-xl border border-border bg-white/90 p-3.5 flex flex-col"
+                className="rounded-xl border border-border bg-card p-3.5 flex flex-col"
               >
                 <span className="w-8 h-8 rounded-lg bg-accent text-primary flex items-center justify-center mb-2.5">
                   <Icon name={item.icon} size={16} />
