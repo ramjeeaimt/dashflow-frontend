@@ -66,7 +66,12 @@ export const employeeService = {
         return resData?.data !== undefined ? resData.data : resData;
     },
 
-    async setStatus(id, status) { const response = await apiClient.patch(`${API_ENDPOINTS.EMPLOYEES.BY_ID(id)}/status`, { status }); return response.data?.data ?? response.data; }
+    async setStatus(id, status) { const response = await apiClient.patch(`${API_ENDPOINTS.EMPLOYEES.BY_ID(id)}/status`, { status }); return response.data?.data ?? response.data; },
+
+    async sendRevisionEmail(id, payload) {
+        const response = await apiClient.post(`${API_ENDPOINTS.EMPLOYEES.BY_ID(id)}/send-revision-email`, payload);
+        return response.data?.data ?? response.data;
+    }
 };
 
 export default employeeService;

@@ -90,6 +90,10 @@ const EmployeeDetailsPage = () => {
     const [promoteModal, setPromoteModal] = useState(false);
     const [promoteForm, setPromoteForm] = useState({ designationId: '', salary: '', effectiveDate: '' });
     const [savingPromotion, setSavingPromotion] = useState(false);
+    const [emailApprovalModal, setEmailApprovalModal] = useState(false);
+    const [emailPreviewMode, setEmailPreviewMode] = useState('preview');
+    const [emailDraft, setEmailDraft] = useState({ to: '', subject: '', html: '' });
+    const [sendingRevisionEmail, setSendingRevisionEmail] = useState(false);
     const [editingDob, setEditingDob] = useState(false);
     const [dobValue, setDobValue] = useState('');
     const [showIdCard, setShowIdCard] = useState(false);
@@ -313,12 +317,49 @@ const EmployeeDetailsPage = () => {
         }
     };
 
+    const buildPromotionEmailTemplate = ({ emp, prevSalary, newSalary, prevDesignation, newDesignation, effectiveDate }) => {
+        const empName = [emp?.firstName, emp?.lastName].filter(Boolean).join(' ') || emp?.name || 'Team Member';
+        const companyName = emp?.company?.name || 'Our Organization';
+        const isPromoted = Boolean(newDesignation && newDesignation !== prevDesignation);
+        const subject = isPromoted
+            ? `Congratulations on Your Promotion & Compensation Revision — ${companyName}`
+            : `Compensation Revision Notification — ${companyName}`;
+        const formattedDate = effectiveDate || new Date().toISOString().slice(0, 10);
+        const salaryRows = newSalary
+            ? `<tr><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;">Previous Monthly Salary</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#0f172a;">₹${prevSalary || '—'}</td></tr>
+               <tr><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;">Revised Monthly Salary</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#059669;">₹${newSalary}</td></tr>`
+            : '';
+        const designationRows = newDesignation
+            ? `<tr><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;">${isPromoted ? 'New Designation' : 'Designation'}</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#0f172a;">${newDesignation}</td></tr>`
+            : '';
+        const html = `<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
+  <div style="background:#0f172a;padding:20px 24px;color:#ffffff;">
+    <h2 style="margin:0;font-size:18px;font-weight:700;">${isPromoted ? 'Promotion & Compensation Revision' : 'Compensation Revision Notice'}</h2>
+    <p style="margin:4px 0 0;font-size:13px;color:#94a3b8;">${companyName}</p>
+  </div>
+  <div style="padding:24px;color:#334155;font-size:14px;line-height:1.6;">
+    <p style="margin:0 0 12px;">Dear <strong>${empName}</strong>,</p>
+    <p style="margin:0 0 16px;">We are pleased to share the official update regarding your ${isPromoted ? 'promotion and compensation revision' : 'compensation revision'} at <strong>${companyName}</strong>, effective from <strong>${formattedDate}</strong>.</p>
+    <table style="width:100%;border-collapse:collapse;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin:16px 0;font-size:13px;">
+      ${designationRows}
+      ${salaryRows}
+      <tr><td style="padding:8px 12px;color:#64748b;">Effective Date</td><td style="padding:8px 12px;font-weight:600;color:#0f172a;">${formattedDate}</td></tr>
+    </table>
+    <p style="margin:16px 0 0;">Thank you for your continued dedication and contributions to our team.</p>
+    <p style="margin:16px 0 0;font-size:13px;color:#64748b;">Warm regards,<br/><strong style="color:#0f172a;">HR &amp; People Operations — ${companyName}</strong></p>
+  </div>
+</div>`;
+        return { subject, html };
+    };
+
     const submitPromotion = async () => {
         if (!promoteForm.designationId && !promoteForm.salary) {
             alert('Please select a designation or enter a revised salary.');
             return;
         }
         setSavingPromotion(true);
+        const prevSalary = employee?.salary || '';
+        const prevDesignation = employee?.designation?.name || '';
         try {
             await employeeService.update(id, {
                 ...employee,
@@ -328,12 +369,50 @@ const EmployeeDetailsPage = () => {
             const updated = await employeeService.getById(id);
             setEmployee(updated);
             setPromoteModal(false);
-            toast.success('Salary / Designation revision applied successfully.');
+            const selectedDesig = designations.find((d) => String(d.id) === String(promoteForm.designationId))?.name || updated?.designation?.name || prevDesignation;
+            const { subject, html } = buildPromotionEmailTemplate({
+                emp: updated,
+                prevSalary,
+                newSalary: promoteForm.salary || updated?.salary,
+                prevDesignation,
+                newDesignation: selectedDesig,
+                effectiveDate: promoteForm.effectiveDate,
+            });
+            setEmailDraft({ to: updated?.email || '', subject, html });
+            setEmailPreviewMode('preview');
+            setEmailApprovalModal(true);
+            toast.success('Revision saved. Review & approve email before sending.');
         } catch (err) {
             console.error('Promotion failed:', err);
             toast.error('Failed to apply salary revision.');
         } finally {
             setSavingPromotion(false);
+        }
+    };
+
+    const sendApprovedRevisionEmail = async () => {
+        if (!emailDraft.to.trim()) {
+            toast.error('Please enter a recipient email address.');
+            return;
+        }
+        if (!emailDraft.subject.trim() || !emailDraft.html.trim()) {
+            toast.error('Subject and email content are required.');
+            return;
+        }
+        setSendingRevisionEmail(true);
+        try {
+            await employeeService.sendRevisionEmail(id, {
+                to: emailDraft.to.trim(),
+                subject: emailDraft.subject.trim(),
+                html: emailDraft.html,
+            });
+            toast.success(`Revision email sent to ${emailDraft.to.trim()}`);
+            setEmailApprovalModal(false);
+        } catch (err) {
+            console.error('Send revision email failed:', err);
+            toast.error(err?.response?.data?.message || 'Failed to send revision email.');
+        } finally {
+            setSendingRevisionEmail(false);
         }
     };
 
@@ -1056,7 +1135,97 @@ const EmployeeDetailsPage = () => {
                         <div className="px-6 py-4 border-t border-border flex justify-end gap-2">
                             <button onClick={() => setPromoteModal(false)} className="px-4 py-2 text-xs font-bold text-muted-foreground rounded-xl hover:bg-muted/60">Cancel</button>
                             <button onClick={submitPromotion} disabled={savingPromotion} className="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl flex items-center gap-2 disabled:opacity-60">
-                                {savingPromotion && <Icon name="Loader" size={14} className="animate-spin" />} Apply Revision
+                                {savingPromotion && <Icon name="Loader" size={14} className="animate-spin" />} Apply & Review Email
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* PROMOTION / SALARY REVISION EMAIL APPROVAL & PREVIEW MODAL */}
+            {emailApprovalModal && <ModalBehavior onClose={() => setEmailApprovalModal(false)} />}
+            {emailApprovalModal && (
+                <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4" onClick={() => setEmailApprovalModal(false)}>
+                    <div className="bg-card w-full max-w-2xl rounded-2xl shadow-xl border border-border overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
+                            <div>
+                                <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                                    <Icon name="Mail" size={16} className="text-emerald-600" /> Approve & Send Revision Email
+                                </h3>
+                                <p className="text-[11px] text-muted-foreground mt-0.5">Preview or edit the notification template before manually sending it to the employee.</p>
+                            </div>
+                            <button onClick={() => setEmailApprovalModal(false)} className="text-muted-foreground/70 hover:text-muted-foreground"><Icon name="X" size={18} /></button>
+                        </div>
+                        <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">Recipient Email (To)</label>
+                                    <input
+                                        type="email"
+                                        value={emailDraft.to}
+                                        onChange={(e) => setEmailDraft((d) => ({ ...d, to: e.target.value }))}
+                                        placeholder="employee@company.com"
+                                        className="mt-1 w-full border border-border rounded-lg px-3 py-2 text-xs bg-background"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">Email Subject</label>
+                                    <input
+                                        type="text"
+                                        value={emailDraft.subject}
+                                        onChange={(e) => setEmailDraft((d) => ({ ...d, subject: e.target.value }))}
+                                        className="mt-1 w-full border border-border rounded-lg px-3 py-2 text-xs bg-background"
+                                    />
+                                </div>
+                            </div>
+                            <div>
+                                <div className="flex items-center justify-between mb-2">
+                                    <label className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">Email Message / Template</label>
+                                    <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted/40">
+                                        <button
+                                            type="button"
+                                            onClick={() => setEmailPreviewMode('preview')}
+                                            className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition ${emailPreviewMode === 'preview' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
+                                        >
+                                            Preview
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setEmailPreviewMode('edit')}
+                                            className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition ${emailPreviewMode === 'edit' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
+                                        >
+                                            Edit Template
+                                        </button>
+                                    </div>
+                                </div>
+                                {emailPreviewMode === 'preview' ? (
+                                    <div className="border border-border rounded-xl bg-white p-4 overflow-auto max-h-[340px]" dangerouslySetInnerHTML={{ __html: emailDraft.html }} />
+                                ) : (
+                                    <textarea
+                                        rows={12}
+                                        value={emailDraft.html}
+                                        onChange={(e) => setEmailDraft((d) => ({ ...d, html: e.target.value }))}
+                                        className="w-full border border-border rounded-xl p-3 text-xs font-mono bg-background text-foreground"
+                                    />
+                                )}
+                            </div>
+                        </div>
+                        <div className="px-6 py-4 border-t border-border flex items-center justify-between gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setEmailApprovalModal(false)}
+                                className="px-4 py-2 text-xs font-bold text-muted-foreground rounded-xl hover:bg-muted/60"
+                            >
+                                Skip / Don&apos;t Send
+                            </button>
+                            <button
+                                type="button"
+                                onClick={sendApprovedRevisionEmail}
+                                disabled={sendingRevisionEmail}
+                                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center gap-2 disabled:opacity-60"
+                            >
+                                {sendingRevisionEmail ? <Icon name="Loader" size={14} className="animate-spin" /> : <Icon name="Send" size={14} />}
+                                Approve & Send Email
                             </button>
                         </div>
                     </div>
