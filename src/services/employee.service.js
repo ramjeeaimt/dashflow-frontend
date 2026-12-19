@@ -71,6 +71,36 @@ export const employeeService = {
     async sendRevisionEmail(id, payload) {
         const response = await apiClient.post(`${API_ENDPOINTS.EMPLOYEES.BY_ID(id)}/send-revision-email`, payload);
         return response.data?.data ?? response.data;
+    },
+
+    async getHrSettings() {
+        const response = await apiClient.get('/hr/settings');
+        return response.data?.data ?? response.data;
+    },
+
+    async getHrMe() {
+        const response = await apiClient.get('/hr/me');
+        return response.data?.data ?? response.data;
+    },
+
+    async listPromotionRequests(employeeId, status) {
+        const response = await apiClient.get('/hr/promotions', { params: { employeeId, status } });
+        return response.data?.data ?? response.data;
+    },
+
+    async submitPromotionRequest(payload) {
+        const response = await apiClient.post('/hr/promotions', payload);
+        return response.data?.data ?? response.data;
+    },
+
+    async approvePromotionRequest(requestId, reviewNote) {
+        const response = await apiClient.post(`/hr/promotions/${requestId}/approve`, { reviewNote });
+        return response.data?.data ?? response.data;
+    },
+
+    async rejectPromotionRequest(requestId, reviewNote) {
+        const response = await apiClient.post(`/hr/promotions/${requestId}/reject`, { reviewNote });
+        return response.data?.data ?? response.data;
     }
 };
 

@@ -9,6 +9,7 @@ import ComanyDocsGST from '../components/CompanyDOcsGST';
 import AttendancePolicySettings from '../components/AttendancePolicySettings';
 import RewardSystemSettings from '../components/RewardSystemSettings';
 import FinancePolicySettings from '../components/FinancePolicySettings';
+import ApprovalRuleSettings from '../components/ApprovalRuleSettings';
 
 const CompanyProfile = () => {
     const [activeTab, setActiveTab] = useState('details');
@@ -21,6 +22,7 @@ const CompanyProfile = () => {
         { id: 'GST', label: 'Compliance', icon: 'FileText', description: 'GST, tax and legal docs' },
         { id: 'attendance-policy', label: 'Attendance', icon: 'Clock', description: 'Check-in windows and rules' },
         { id: 'finance-policy', label: 'Finance', icon: 'DollarSign', description: 'Payroll and finance rules' },
+        { id: 'approval-rules', label: 'Approval Rules', icon: 'ShieldCheck', description: 'CEO / Founder approval rules for promotions, leaves & overtime' },
         { id: 'rewards', label: 'Rewards', icon: 'Star', description: 'Point-based rewards' },
     ];
 
@@ -73,6 +75,7 @@ const CompanyProfile = () => {
                                 {activeTab === 'GST' && <ComanyDocsGST />}
                                 {activeTab === 'attendance-policy' && <AttendancePolicySettings />}
                                 {activeTab === 'finance-policy' && <FinancePolicySettings />}
+                                {activeTab === 'approval-rules' && <ApprovalRuleSettings />}
                                 {activeTab === 'rewards' && <RewardSystemSettings />}
                             </div>
                         </div>

@@ -94,6 +94,10 @@ const EmployeeDetailsPage = () => {
     const [emailPreviewMode, setEmailPreviewMode] = useState('preview');
     const [emailDraft, setEmailDraft] = useState({ to: '', subject: '', html: '' });
     const [sendingRevisionEmail, setSendingRevisionEmail] = useState(false);
+    const [hrSettings, setHrSettings] = useState({ promotionRequiresApproval: true });
+    const [isCeoOrFounder, setIsCeoOrFounder] = useState(false);
+    const [pendingPromotions, setPendingPromotions] = useState([]);
+    const [reviewingPromotionId, setReviewingPromotionId] = useState(null);
     const [editingDob, setEditingDob] = useState(false);
     const [dobValue, setDobValue] = useState('');
     const [showIdCard, setShowIdCard] = useState(false);
@@ -131,6 +135,31 @@ const EmployeeDetailsPage = () => {
         loadAllEmployees();
         return () => { isMounted = false; };
     }, [currentUser?.company?.id]);
+
+    useEffect(() => {
+        if (!id) return;
+        let active = true;
+        const loadApprovalContext = async () => {
+            try {
+                const [settingsRes, meRes, promosRes] = await Promise.all([
+                    employeeService.getHrSettings().catch(() => ({ promotionRequiresApproval: true })),
+                    employeeService.getHrMe().catch(() => ({ isCeoOrFounder: false })),
+                    employeeService.listPromotionRequests(id, 'pending').catch(() => []),
+                ]);
+                if (!active) return;
+                setHrSettings(settingsRes || { promotionRequiresApproval: true });
+                const hasExecRole = (currentUser?.roles || []).some((r) =>
+                    ['ceo', 'founder', 'ceo & founder', 'super admin'].includes(String(r?.name || r).toLowerCase())
+                );
+                setIsCeoOrFounder(Boolean(meRes?.isCeoOrFounder || hasExecRole));
+                setPendingPromotions(Array.isArray(promosRes) ? promosRes : []);
+            } catch (e) {
+                console.warn('Failed to load approval context:', e);
+            }
+        };
+        loadApprovalContext();
+        return () => { active = false; };
+    }, [id, currentUser]);
 
     useEffect(() => {
         const fetchDetails = async () => {
@@ -361,6 +390,19 @@ const EmployeeDetailsPage = () => {
         const prevSalary = employee?.salary || '';
         const prevDesignation = employee?.designation?.name || '';
         try {
+            if (hrSettings?.promotionRequiresApproval) {
+                await employeeService.submitPromotionRequest({
+                    employeeId: id,
+                    revisedSalary: promoteForm.salary || undefined,
+                    newDesignationId: promoteForm.designationId || undefined,
+                    effectiveDate: promoteForm.effectiveDate || undefined,
+                });
+                const updatedPromos = await employeeService.listPromotionRequests(id, 'pending').catch(() => []);
+                setPendingPromotions(Array.isArray(updatedPromos) ? updatedPromos : []);
+                setPromoteModal(false);
+                toast.success('Submitted for CEO / Founder approval.');
+                return;
+            }
             await employeeService.update(id, {
                 ...employee,
                 designationId: promoteForm.designationId || employee.designationId,
@@ -384,9 +426,53 @@ const EmployeeDetailsPage = () => {
             toast.success('Revision saved. Review & approve email before sending.');
         } catch (err) {
             console.error('Promotion failed:', err);
-            toast.error('Failed to apply salary revision.');
+            toast.error(err?.response?.data?.message || 'Failed to apply salary revision.');
         } finally {
             setSavingPromotion(false);
+        }
+    };
+
+    const handleApprovePromotion = async (reqRow) => {
+        setReviewingPromotionId(reqRow.id);
+        try {
+            await employeeService.approvePromotionRequest(reqRow.id);
+            const [updated, updatedPromos] = await Promise.all([
+                employeeService.getById(id),
+                employeeService.listPromotionRequests(id, 'pending').catch(() => []),
+            ]);
+            setEmployee(updated);
+            setPendingPromotions(Array.isArray(updatedPromos) ? updatedPromos : []);
+            const { subject, html } = buildPromotionEmailTemplate({
+                emp: updated,
+                prevSalary: reqRow.previousSalary || '',
+                newSalary: reqRow.revisedSalary || updated?.salary,
+                prevDesignation: reqRow.previousDesignationName || '',
+                newDesignation: reqRow.newDesignationName || updated?.designation?.name || '',
+                effectiveDate: reqRow.effectiveDate,
+            });
+            setEmailDraft({ to: reqRow.employeeEmail || updated?.email || '', subject, html });
+            setEmailPreviewMode('preview');
+            setEmailApprovalModal(true);
+            toast.success('Approved! Review the email preview and click Send.');
+        } catch (err) {
+            console.error('Approval failed:', err);
+            toast.error(err?.response?.data?.message || 'Only CEO or Founder can approve this request.');
+        } finally {
+            setReviewingPromotionId(null);
+        }
+    };
+
+    const handleRejectPromotion = async (reqRow) => {
+        setReviewingPromotionId(reqRow.id);
+        try {
+            await employeeService.rejectPromotionRequest(reqRow.id);
+            const updatedPromos = await employeeService.listPromotionRequests(id, 'pending').catch(() => []);
+            setPendingPromotions(Array.isArray(updatedPromos) ? updatedPromos : []);
+            toast.success('Promotion request rejected.');
+        } catch (err) {
+            toast.error(err?.response?.data?.message || 'Failed to reject request.');
+        } finally {
+            setReviewingPromotionId(null);
         }
     };
 
@@ -699,6 +785,52 @@ const EmployeeDetailsPage = () => {
                                     </div>
                                 </div>
                             </div>
+
+                    {pendingPromotions.length > 0 && (
+                        <div className="mb-3 space-y-2">
+                            {pendingPromotions.map((reqRow) => (
+                                <div key={reqRow.id} className="bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div className="space-y-0.5">
+                                        <div className="flex items-center gap-2 text-xs font-bold text-amber-900 dark:text-amber-200">
+                                            <Icon name="Clock" size={14} className="text-amber-600" />
+                                            <span>Pending CEO / Founder Approval — Promotion &amp; Salary Revision</span>
+                                        </div>
+                                        <p className="text-[11px] text-amber-800 dark:text-amber-300">
+                                            Salary: <strong>₹{reqRow.previousSalary || '—'}</strong> → <strong>₹{reqRow.revisedSalary || '—'}</strong>
+                                            {reqRow.newDesignationName ? <> • Designation: <strong>{reqRow.previousDesignationName || '—'}</strong> → <strong>{reqRow.newDesignationName}</strong></> : null}
+                                            {reqRow.effectiveDate ? <> • Effective: <strong>{reqRow.effectiveDate}</strong></> : null}
+                                            <> • Requested by {reqRow.requestedByName}</>
+                                        </p>
+                                    </div>
+                                    {isCeoOrFounder ? (
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <button
+                                                type="button"
+                                                disabled={reviewingPromotionId === reqRow.id}
+                                                onClick={() => handleRejectPromotion(reqRow)}
+                                                className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 disabled:opacity-60"
+                                            >
+                                                Reject
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={reviewingPromotionId === reqRow.id}
+                                                onClick={() => handleApprovePromotion(reqRow)}
+                                                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 disabled:opacity-60"
+                                            >
+                                                {reviewingPromotionId === reqRow.id ? <Icon name="Loader" size={13} className="animate-spin" /> : <Icon name="CheckCircle" size={13} />}
+                                                Approve &amp; Preview Email
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 shrink-0">
+                                            Awaiting CEO / Founder Approval
+                                        </span>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    )}
 
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
 
@@ -1135,7 +1267,8 @@ const EmployeeDetailsPage = () => {
                         <div className="px-6 py-4 border-t border-border flex justify-end gap-2">
                             <button onClick={() => setPromoteModal(false)} className="px-4 py-2 text-xs font-bold text-muted-foreground rounded-xl hover:bg-muted/60">Cancel</button>
                             <button onClick={submitPromotion} disabled={savingPromotion} className="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl flex items-center gap-2 disabled:opacity-60">
-                                {savingPromotion && <Icon name="Loader" size={14} className="animate-spin" />} Apply & Review Email
+                                {savingPromotion && <Icon name="Loader" size={14} className="animate-spin" />}
+                                {hrSettings?.promotionRequiresApproval ? 'Submit for Approval' : 'Apply & Review Email'}
                             </button>
                         </div>
                     </div>
