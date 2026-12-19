@@ -23,6 +23,7 @@ import WorkModeBadge from '../../attendance/components/WorkModeBadge';
 import IdCardModal from '../components/IdCardModal';
 import { exportSingleEmployeeDossier } from '../../../utils/excelExport';
 import ModalBehavior from '../../../components/ui/ModalBehavior';
+import SendEmailModal from '../../../components/ui/SendEmailModal';
 
 const RECORD_TABS = [
     { key: 'attendance', label: 'Attendance', icon: 'Clock' },
@@ -91,9 +92,8 @@ const EmployeeDetailsPage = () => {
     const [promoteForm, setPromoteForm] = useState({ designationId: '', salary: '', effectiveDate: '' });
     const [savingPromotion, setSavingPromotion] = useState(false);
     const [emailApprovalModal, setEmailApprovalModal] = useState(false);
-    const [emailPreviewMode, setEmailPreviewMode] = useState('preview');
+    const [sendEmailOpen, setSendEmailOpen] = useState(false);
     const [emailDraft, setEmailDraft] = useState({ to: '', subject: '', html: '' });
-    const [sendingRevisionEmail, setSendingRevisionEmail] = useState(false);
     const [hrSettings, setHrSettings] = useState({ promotionRequiresApproval: true });
     const [isCeoOrFounder, setIsCeoOrFounder] = useState(false);
     const [pendingPromotions, setPendingPromotions] = useState([]);
@@ -768,6 +768,9 @@ const EmployeeDetailsPage = () => {
                                     <button onClick={openPromote} className="h-8 px-2.5 bg-indigo-50 text-indigo-600 text-xs font-medium rounded-md hover:bg-indigo-100 transition-colors flex items-center gap-1.5 border border-indigo-200/50">
                                         <Icon name="TrendingUp" size={13} /> Promote
                                     </button>
+                                    <button onClick={() => setSendEmailOpen(true)} className="h-8 px-2.5 bg-primary/10 text-primary text-xs font-medium rounded-md hover:bg-primary/20 transition-colors flex items-center gap-1.5 border border-primary/20">
+                                        <Icon name="Mail" size={13} /> Send Email
+                                    </button>
                                     <button onClick={() => setShowIdCard(true)} className="h-8 px-2.5 bg-primary/10 text-primary text-xs font-medium rounded-md hover:bg-primary/20 transition-colors flex items-center gap-1.5 border border-primary/20">
                                         <Icon name="CreditCard" size={13} /> Generate ID Card
                                     </button>
@@ -1276,94 +1279,50 @@ const EmployeeDetailsPage = () => {
             )}
 
             {/* PROMOTION / SALARY REVISION EMAIL APPROVAL & PREVIEW MODAL */}
-            {emailApprovalModal && <ModalBehavior onClose={() => setEmailApprovalModal(false)} />}
-            {emailApprovalModal && (
-                <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4" onClick={() => setEmailApprovalModal(false)}>
-                    <div className="bg-card w-full max-w-2xl rounded-2xl shadow-xl border border-border overflow-hidden" onClick={(e) => e.stopPropagation()}>
-                        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-                            <div>
-                                <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-                                    <Icon name="Mail" size={16} className="text-emerald-600" /> Approve & Send Revision Email
-                                </h3>
-                                <p className="text-[11px] text-muted-foreground mt-0.5">Preview or edit the notification template before manually sending it to the employee.</p>
-                            </div>
-                            <button onClick={() => setEmailApprovalModal(false)} className="text-muted-foreground/70 hover:text-muted-foreground"><Icon name="X" size={18} /></button>
-                        </div>
-                        <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">Recipient Email (To)</label>
-                                    <input
-                                        type="email"
-                                        value={emailDraft.to}
-                                        onChange={(e) => setEmailDraft((d) => ({ ...d, to: e.target.value }))}
-                                        placeholder="employee@company.com"
-                                        className="mt-1 w-full border border-border rounded-lg px-3 py-2 text-xs bg-background"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">Email Subject</label>
-                                    <input
-                                        type="text"
-                                        value={emailDraft.subject}
-                                        onChange={(e) => setEmailDraft((d) => ({ ...d, subject: e.target.value }))}
-                                        className="mt-1 w-full border border-border rounded-lg px-3 py-2 text-xs bg-background"
-                                    />
-                                </div>
-                            </div>
-                            <div>
-                                <div className="flex items-center justify-between mb-2">
-                                    <label className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wide">Email Message / Template</label>
-                                    <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted/40">
-                                        <button
-                                            type="button"
-                                            onClick={() => setEmailPreviewMode('preview')}
-                                            className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition ${emailPreviewMode === 'preview' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
-                                        >
-                                            Preview
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setEmailPreviewMode('edit')}
-                                            className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition ${emailPreviewMode === 'edit' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
-                                        >
-                                            Edit Template
-                                        </button>
-                                    </div>
-                                </div>
-                                {emailPreviewMode === 'preview' ? (
-                                    <div className="border border-border rounded-xl bg-white p-4 overflow-auto max-h-[340px]" dangerouslySetInnerHTML={{ __html: emailDraft.html }} />
-                                ) : (
-                                    <textarea
-                                        rows={12}
-                                        value={emailDraft.html}
-                                        onChange={(e) => setEmailDraft((d) => ({ ...d, html: e.target.value }))}
-                                        className="w-full border border-border rounded-xl p-3 text-xs font-mono bg-background text-foreground"
-                                    />
-                                )}
-                            </div>
-                        </div>
-                        <div className="px-6 py-4 border-t border-border flex items-center justify-between gap-2">
-                            <button
-                                type="button"
-                                onClick={() => setEmailApprovalModal(false)}
-                                className="px-4 py-2 text-xs font-bold text-muted-foreground rounded-xl hover:bg-muted/60"
-                            >
-                                Skip / Don&apos;t Send
-                            </button>
-                            <button
-                                type="button"
-                                onClick={sendApprovedRevisionEmail}
-                                disabled={sendingRevisionEmail}
-                                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center gap-2 disabled:opacity-60"
-                            >
-                                {sendingRevisionEmail ? <Icon name="Loader" size={14} className="animate-spin" /> : <Icon name="Send" size={14} />}
-                                Approve & Send Email
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            <SendEmailModal
+                isOpen={emailApprovalModal}
+                onClose={() => setEmailApprovalModal(false)}
+                recipientEmail={emailDraft.to || employee?.user?.email || employee?.email || ''}
+                recipientName={`${employee?.user?.firstName || ''} ${employee?.user?.lastName || ''}`.trim()}
+                recipientType="Employee"
+                context={{
+                    name: `${employee?.user?.firstName || ''} ${employee?.user?.lastName || ''}`.trim(),
+                    firstName: employee?.user?.firstName || '',
+                    email: employee?.user?.email || employee?.email || '',
+                    company: currentUser?.company?.name || '',
+                    designation: employee?.designation?.name || '',
+                    salary: employee?.salary || '',
+                }}
+                initialDraft={emailDraft}
+                title="Approve & Send Revision Email"
+                subtitle="Choose any template or review the generated letter, preview it, and send."
+                sendLabel="Approve & Send Email"
+                onSend={async ({ to, subject, html }) => {
+                    await employeeService.sendRevisionEmail(id, { to, subject, html });
+                }}
+            />
+
+            {/* GENERAL SEND EMAIL MODAL FOR EMPLOYEE */}
+            <SendEmailModal
+                isOpen={sendEmailOpen}
+                onClose={() => setSendEmailOpen(false)}
+                recipientEmail={employee?.user?.email || employee?.email || ''}
+                recipientName={`${employee?.user?.firstName || ''} ${employee?.user?.lastName || ''}`.trim()}
+                recipientType="Employee"
+                context={{
+                    name: `${employee?.user?.firstName || ''} ${employee?.user?.lastName || ''}`.trim(),
+                    firstName: employee?.user?.firstName || '',
+                    email: employee?.user?.email || employee?.email || '',
+                    company: currentUser?.company?.name || '',
+                    designation: employee?.designation?.name || '',
+                    salary: employee?.salary || '',
+                }}
+                title={`Send Email to ${`${employee?.user?.firstName || ''} ${employee?.user?.lastName || ''}`.trim() || 'Employee'}`}
+                subtitle="Select a template, preview the message, and send."
+                onSend={async ({ to, subject, html }) => {
+                    await employeeService.sendRevisionEmail(id, { to, subject, html });
+                }}
+            />
 
             {/* EDIT EMPLOYEE MODAL */}
             {isEditModalOpen && (

@@ -6,6 +6,7 @@ import Sidebar from '../../../components/ui/Sidebar';
 import useAuthStore from '../../../store/useAuthStore';
 import useNotificationStore from '../../../store/useNotificationStore';
 import notificationService from '../../../services/notification.service';
+import apiClient from '../../../api/client';
 import { Bone } from '../../../components/ui/Skeleton';
 import employeeService from '../../../services/employee.service';
 import clientService from '../../../services/client.service';
@@ -247,10 +248,26 @@ const NotificationsPage = () => {
 
     loadAdminData();
 
-    const savedTemplates = localStorage.getItem('notification_templates');
-    if (savedTemplates) {
-      setTemplates(JSON.parse(savedTemplates));
-    }
+    const loadTemplates = async () => {
+      const localRaw = localStorage.getItem('notification_templates');
+      const localList = localRaw ? JSON.parse(localRaw) : [];
+      try {
+        const res = await apiClient.get('/email-templates');
+        let apiList = res.data;
+        if (apiList?.data && Array.isArray(apiList.data)) apiList = apiList.data;
+        else if (apiList?.templates && Array.isArray(apiList.templates)) apiList = apiList.templates;
+        const normalizedApi = (Array.isArray(apiList) ? apiList : []).map((t) => ({
+          ...t,
+          title: t.title || t.name || '',
+          message: t.message || '',
+        }));
+        const seenIds = new Set(normalizedApi.map((t) => String(t.id)));
+        setTemplates([...normalizedApi, ...localList.filter((t) => !seenIds.has(String(t.id)))]);
+      } catch {
+        setTemplates(localList);
+      }
+    };
+    loadTemplates();
   }, [isAdmin, companyId]);
 
   useEffect(() => {

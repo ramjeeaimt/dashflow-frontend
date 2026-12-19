@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Mail, Search, Plus, Pencil, Trash2, Layout, Calendar,
-  Clock, ChevronRight, Crown
+  Clock, ChevronRight, Crown, Send
 } from 'lucide-react';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
+import SendEmailModal from '../../../components/ui/SendEmailModal';
 import useAuthStore from '../../../store/useAuthStore';
 import api from '../../../api/client';
 import toast from 'react-hot-toast';
@@ -17,6 +18,7 @@ const EmailTemplatesPage = () => {
   const [templates, setTemplates] = useState([]);
   const [search, setSearch] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [sendTemplateTarget, setSendTemplateTarget] = useState(null);
 
   const [globalActiveTemplateId, setGlobalActiveTemplateId] = useState(
     user?.company?.activeEmailTemplateId || 'default'
@@ -319,14 +321,24 @@ const EmailTemplatesPage = () => {
                           <span>{new Date(tpl.createdAt).toLocaleDateString()}</span>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => navigate(`/notifications/templates/design/${tpl.id}`)}
-                          className="font-bold text-primary hover:underline flex items-center gap-1"
-                        >
-                          <span>Edit</span>
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setSendTemplateTarget(tpl)}
+                            className="font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                          >
+                            <Send className="w-3 h-3" />
+                            <span>Send</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/notifications/templates/design/${tpl.id}`)}
+                            className="font-bold text-primary hover:underline flex items-center gap-1"
+                          >
+                            <span>Edit</span>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -336,6 +348,15 @@ const EmailTemplatesPage = () => {
           </div>
         </div>
       </main>
+
+      <SendEmailModal
+        isOpen={Boolean(sendTemplateTarget)}
+        onClose={() => setSendTemplateTarget(null)}
+        initialTemplateId={sendTemplateTarget?.id || ''}
+        recipientType="Employee / Client"
+        title="Send Email Using Template"
+        subtitle="Enter any recipient email (employee, client, or external), preview, and send."
+      />
     </div>
   );
 };

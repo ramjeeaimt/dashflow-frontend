@@ -5,6 +5,7 @@ import useAuthStore from '../../../store/useAuthStore';
 import api from '../../../api/client';
 import { getPayrollPlaceholderData, interpolatePayrollTemplate } from '../../../utils/payrollInterpolate';
 import useModalBehavior from '../../../hooks/useModalBehavior';
+import { buildEmailHtmlFromTemplate } from '../../../components/ui/SendEmailModal';
 
 const PayrollReviewModal = ({ isOpen, onClose, payroll, onSend, onSave, mode = 'send' }) => {
   useModalBehavior(isOpen, onClose);
@@ -18,6 +19,10 @@ const PayrollReviewModal = ({ isOpen, onClose, payroll, onSend, onSave, mode = '
     // We will store the evaluated HTML string here before rendering it
     const [evaluatedPayslipHtml, setEvaluatedPayslipHtml] = useState('');
     const [evaluatedEmailBodyHtml, setEvaluatedEmailBodyHtml] = useState('');
+    const [defaultEmailBodyHtml, setDefaultEmailBodyHtml] = useState('');
+    const [emailTemplates, setEmailTemplates] = useState([]);
+    const [selectedTemplateId, setSelectedTemplateId] = useState('');
+    const [emailViewMode, setEmailViewMode] = useState('preview');
 
     useEffect(() => {
         setEvaluatedPayslipHtml('');
@@ -153,8 +158,22 @@ const PayrollReviewModal = ({ isOpen, onClose, payroll, onSend, onSave, mode = '
                         return res;
                     };
 
+                    const evalEmail = replacePlaceholders(emailBodyHtml);
                     setEvaluatedPayslipHtml(replacePlaceholders(payslipHtml));
-                    setEvaluatedEmailBodyHtml(replacePlaceholders(emailBodyHtml));
+                    setEvaluatedEmailBodyHtml(evalEmail);
+                    setDefaultEmailBodyHtml(evalEmail);
+                    setSelectedTemplateId('');
+                    setEmailViewMode('preview');
+
+                    try {
+                        const tplRes = await api.get('/email-templates');
+                        let tplList = tplRes.data;
+                        if (tplList?.data && Array.isArray(tplList.data)) tplList = tplList.data;
+                        else if (tplList?.templates && Array.isArray(tplList.templates)) tplList = tplList.templates;
+                        setEmailTemplates(Array.isArray(tplList) ? tplList : []);
+                    } catch {
+                        setEmailTemplates([]);
+                    }
                 } catch (error) {
                     console.error("Error fetching company templates:", error);
                     setEvaluatedPayslipHtml('<div>Error loading templates.</div>');
@@ -192,7 +211,7 @@ const PayrollReviewModal = ({ isOpen, onClose, payroll, onSend, onSave, mode = '
             });
 
             const finalPayslipHtml = payslipRef.current.innerHTML;
-            const finalEmailBodyHtml = emailBodyRef.current.innerHTML;
+            const finalEmailBodyHtml = emailViewMode === 'edit' ? evaluatedEmailBodyHtml : (emailBodyRef.current?.innerHTML || evaluatedEmailBodyHtml);
             await onSend(payroll.id, finalPayslipHtml, finalEmailBodyHtml);
             onClose();
         } catch (error) {
@@ -225,7 +244,7 @@ const PayrollReviewModal = ({ isOpen, onClose, payroll, onSend, onSave, mode = '
             });
 
             const finalPayslipHtml = payslipRef.current.innerHTML;
-            const finalEmailBodyHtml = emailBodyRef.current.innerHTML;
+            const finalEmailBodyHtml = emailViewMode === 'edit' ? evaluatedEmailBodyHtml : (emailBodyRef.current?.innerHTML || evaluatedEmailBodyHtml);
             await onSave(payroll.id, finalPayslipHtml, finalEmailBodyHtml);
             onClose();
         } catch (error) {
@@ -276,12 +295,83 @@ const PayrollReviewModal = ({ isOpen, onClose, payroll, onSend, onSave, mode = '
                             className="payslip-preview-container"
                         />
                     </div>
-                    <div className={`bg-card shadow-sm p-4 rounded-lg mx-auto overflow-hidden ${activeTab === 'email' ? 'block' : 'hidden'} ${mode === 'view' ? 'pointer-events-none' : ''}`} style={{ minHeight: '600px', maxWidth: '800px' }}>
-                        <div
-                            ref={emailBodyRef}
-                            dangerouslySetInnerHTML={{ __html: evaluatedEmailBodyHtml }}
-                            className="email-preview-container"
-                        />
+                    <div className={`mx-auto ${activeTab === 'email' ? 'block' : 'hidden'}`} style={{ maxWidth: '800px' }}>
+                        {mode !== 'view' && (
+                            <div className="mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-card border border-border rounded-lg p-3">
+                                <div className="flex items-center gap-2 flex-1 min-w-0">
+                                    <Icon name="Mail" size={14} className="text-primary shrink-0" />
+                                    <select
+                                        value={selectedTemplateId}
+                                        onChange={(e) => {
+                                            const tplId = e.target.value;
+                                            setSelectedTemplateId(tplId);
+                                            if (!tplId) {
+                                                setEvaluatedEmailBodyHtml(defaultEmailBodyHtml);
+                                                return;
+                                            }
+                                            const tpl = emailTemplates.find((t) => String(t.id) === String(tplId));
+                                            if (!tpl) return;
+                                            const empName = `${payroll.employee?.user?.firstName || ''} ${payroll.employee?.user?.lastName || ''}`.trim() || 'Employee';
+                                            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                                            const m = payroll.month || new Date().getMonth() + 1;
+                                            const y = payroll.year || new Date().getFullYear();
+                                            const net = Math.round(payroll.netSalary || payroll.basicSalary || 0);
+                                            const rendered = buildEmailHtmlFromTemplate(tpl, {
+                                                name: empName,
+                                                firstName: payroll.employee?.user?.firstName || empName.split(' ')[0],
+                                                email: payroll.employee?.user?.email || '',
+                                                company: user?.company?.name || 'Company',
+                                                designation: payroll.employee?.designation?.name || '',
+                                                salary: String(net),
+                                                effectiveDate: `${monthNames[m - 1] || m} ${y}`,
+                                            });
+                                            const placeholderData = getPayrollPlaceholderData(payroll, m, y);
+                                            setEvaluatedEmailBodyHtml(interpolatePayrollTemplate(rendered, placeholderData));
+                                        }}
+                                        className="w-full sm:max-w-xs bg-background border border-border rounded-md px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                                    >
+                                        <option value="">Default Company Email Body</option>
+                                        {emailTemplates.map((tpl) => (
+                                            <option key={tpl.id} value={tpl.id}>
+                                                {tpl.name || tpl.title}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted/40 shrink-0 self-start sm:self-auto">
+                                    <button
+                                        type="button"
+                                        onClick={() => setEmailViewMode('preview')}
+                                        className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition ${emailViewMode === 'preview' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}
+                                    >
+                                        Preview
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setEmailViewMode('edit')}
+                                        className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition ${emailViewMode === 'edit' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}
+                                    >
+                                        Edit HTML
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                        <div className={`bg-white text-slate-900 shadow-sm p-4 rounded-lg overflow-hidden ${mode === 'view' ? 'pointer-events-none' : ''}`} style={{ minHeight: '520px' }}>
+                            {emailViewMode === 'preview' ? (
+                                <div
+                                    ref={emailBodyRef}
+                                    dangerouslySetInnerHTML={{ __html: evaluatedEmailBodyHtml }}
+                                    className="email-preview-container"
+                                />
+                            ) : (
+                                <textarea
+                                    rows={18}
+                                    value={evaluatedEmailBodyHtml}
+                                    onChange={(e) => setEvaluatedEmailBodyHtml(e.target.value)}
+                                    className="w-full border border-slate-200 rounded-lg p-3 text-xs font-mono bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                />
+                            )}
+                        </div>
                     </div>
                 </div>
 

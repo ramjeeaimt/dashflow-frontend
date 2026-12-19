@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
 import Icon from '../../../components/AppIcon';
+import api, { LONG_TIMEOUT } from '../../../api/client';
 import financeService from '../../../services/finance.service';
 import { leaveService } from '../../../services/leaveService';
 import { attendanceService } from '../../../services/attendance.service';
@@ -1043,7 +1044,11 @@ const PayrollDetailsPage = () => {
                     onClose={() => setIsReviewModalOpen(false)}
                     payroll={payroll}
                     mode="send"
-                    onSend={async () => {
+                    onSend={async (payrollId, payslipHtml, emailBodyHtml) => {
+                        await api.post(`/finance/payroll/${payrollId}/send`, {
+                            payslipHtml,
+                            emailBodyHtml
+                        }, { timeout: LONG_TIMEOUT });
                         toast.success('Payslip email dispatched successfully!');
                         setPayroll(prev => ({ ...prev, status: 'sent' }));
                         setCyclePayrolls(prev => prev.map(p => p.id === payroll.id ? { ...p, status: 'sent' } : p));

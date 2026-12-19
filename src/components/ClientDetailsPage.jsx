@@ -2,8 +2,9 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Phone, Building2, MapPin, Plus, Edit2, FileText, ExternalLink,
-  MessageSquare, Eye, Trash2, PlusCircle, ArrowLeft
+  MessageSquare, Eye, Trash2, PlusCircle, ArrowLeft, Mail
 } from 'lucide-react';
+import SendEmailModal from './ui/SendEmailModal';
 import { DetailSkeleton } from './ui/Skeleton';
 import { useClientStore } from '../store/useClientStore';
 import useProjectStore from '../store/useProjectStore';
@@ -33,6 +34,7 @@ const ClientDetailsPage = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [viewProjectId, setViewProjectId] = useState(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isSendEmailOpen, setIsSendEmailOpen] = useState(false);
   const [editProjectId, setEditProjectId] = useState(null);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
 
@@ -207,6 +209,14 @@ const ClientDetailsPage = () => {
                 <span className="hidden sm:inline text-[11px] text-muted-foreground">
                   {projectCount} {projectCount === 1 ? 'project' : 'projects'}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setIsSendEmailOpen(true)}
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-border bg-card text-foreground text-xs font-medium hover:bg-muted transition-colors"
+                >
+                  <Mail size={14} className="text-primary" />
+                  Send Email
+                </button>
                 <button
                   type="button"
                   onClick={() => setIsProjectFormOpen(true)}
@@ -419,6 +429,20 @@ const ClientDetailsPage = () => {
           onUpdate={() => { fetchProjects(); setIsEditModalOpen(false); }}
         />
       )}
+      <SendEmailModal
+        isOpen={isSendEmailOpen}
+        onClose={() => setIsSendEmailOpen(false)}
+        recipientEmail={client.email || ''}
+        recipientName={client.name || ''}
+        recipientType="Client"
+        context={{
+          name: client.name || '',
+          email: client.email || '',
+          company: client.company || user?.company?.name || '',
+        }}
+        title={`Send Email to ${client.name || 'Client'}`}
+        subtitle="Select a template, preview the message, and send to this client."
+      />
     </div>
   );
 };
