@@ -10,8 +10,8 @@ import { toast } from 'react-hot-toast';
  */
 export const LONG_TIMEOUT = 180000; // 3 minutes
 
-// api.dashflow.difmo.com currently returns 502; use the working Vercel API.
-const PRODUCTION_API_URL = 'https://dashflow-backend.vercel.app/api';
+// Use live VPS API (supports WebSockets, real-time FCM push, and zero cold starts).
+const PRODUCTION_API_URL = 'https://api.dashflow.difmo.com/api';
 
 // Create an Axios instance with the base URL of the backend API
 const apiClient = axios.create({
