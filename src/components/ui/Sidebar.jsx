@@ -143,6 +143,7 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
           label: 'Overview',
           items: [
             { key: 'dashboard', label: 'Dashboard', icon: 'LayoutDashboard', path: '/dashboard', alwaysShow: true },
+            { key: 'team-chat', label: 'Team Chat', icon: 'MessageSquare', path: '/chat', alwaysShow: true },
             { key: 'assistant', label: 'Ask Dashflow', icon: 'Sparkles', path: '/assistant', alwaysShow: true },
             { key: 'notifications', label: 'Notifications', icon: 'Bell', path: '/notifications', alwaysShow: true },
             isManager && { key: 'team-approvals', label: 'Team Approvals', icon: 'Inbox', path: '/hr/approvals', alwaysShow: true },
@@ -195,6 +196,7 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
         label: 'Overview',
         items: [
           { key: 'dashboard', label: 'Dashboard', icon: 'LayoutDashboard', path: '/dashboard', alwaysShow: true },
+          { key: 'team-chat', label: 'Team Chat', icon: 'MessageSquare', path: '/chat', alwaysShow: true },
           { key: 'assistant', label: 'Ask Dashflow', icon: 'Sparkles', path: '/assistant', alwaysShow: true },
           { key: 'notifications', label: 'Notifications', icon: 'Bell', path: '/notifications', permission: { action: 'read', resource: 'notification' } },
           { key: 'email-templates', label: 'Email Templates', icon: 'Mail', path: '/notifications/templates', permission: { action: 'manage', resource: 'notification' } },

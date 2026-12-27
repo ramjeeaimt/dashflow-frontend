@@ -34,6 +34,7 @@ import RolesManagement from './features/settings/pages/RolesManagementPage';
 import UserPermissionsPage from './features/settings/pages/UserPermissionsPage';
 import ConnectorsPage from './features/connectors/pages/ConnectorsPage';
 import AssistantDrawer from './features/assistant/components/AssistantDrawer';
+import TeamChatPage from './features/team-chat/pages/TeamChatPage';
 import PayrollPage from './features/payroll/pages/PayrollPage';
 import PayrollDetailsPage from './features/payroll/pages/PayrollDetailsPage';
 import PayrollAttendancePage from './features/payroll/pages/PayrollAttendancePage';
@@ -128,6 +129,7 @@ const Routes = () => {
           <Route path="/d/:token" element={<Lazy><SharedDocumentPage /></Lazy>} />
           <Route path="/tasks/share/:id" element={<SharedTaskPage />} />
           <Route path="/connectors" element={<ProtectedRoute><ConnectorsPage /></ProtectedRoute>} />
+          <Route path="/chat" element={<ProtectedRoute><TeamChatPage /></ProtectedRoute>} />
           <Route path="/company-registration" element={<CompanyRegistration />} />
 
           {/* Protected Routes */}
