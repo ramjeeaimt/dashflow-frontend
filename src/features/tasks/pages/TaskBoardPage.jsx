@@ -73,6 +73,14 @@ const TaskBoardPage = () => {
     [setSearchParams],
   );
 
+  // Creating needs `create task` on the role (same rule the API applies).
+  const canCreate = Boolean(can?.('create', 'task'));
+
+  const canManage = useMemo(() => {
+    const roles = (user?.roles || []).map((r) => String(r.name || r).toLowerCase());
+    return roles.some((r) => PRIVILEGED.includes(r));
+  }, [user]);
+
   const visibleEmployees = useMemo(() => {
     if (canManage) return employees;
     const idsInTasks = new Map();
@@ -91,14 +99,6 @@ const TaskBoardPage = () => {
     () => (canManage ? VIEWS : VIEWS.filter((v) => v.key !== 'workload')),
     [canManage],
   );
-
-  // Creating needs `create task` on the role (same rule the API applies).
-  const canCreate = Boolean(can?.('create', 'task'));
-
-  const canManage = useMemo(() => {
-    const roles = (user?.roles || []).map((r) => String(r.name || r).toLowerCase());
-    return roles.some((r) => PRIVILEGED.includes(r));
-  }, [user]);
 
   const loadTasks = useCallback(async () => {
     try {
