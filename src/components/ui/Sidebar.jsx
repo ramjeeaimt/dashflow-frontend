@@ -503,7 +503,8 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
             </button>
           ) : (
             currentRailGroup.createLabel &&
-            currentRailGroup.createPath && (
+            currentRailGroup.createPath &&
+            (currentRailGroup.key !== 'work' || isCompanyAdmin || can('manage', 'project')) && (
               <button
                 type="button"
                 onClick={() => handleLeafNavigation(currentRailGroup.createPath)}

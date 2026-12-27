@@ -73,6 +73,25 @@ const TaskBoardPage = () => {
     [setSearchParams],
   );
 
+  const visibleEmployees = useMemo(() => {
+    if (canManage) return employees;
+    const idsInTasks = new Map();
+    for (const t of tasks) {
+      if (t.assigneeId && t.assigneeName) {
+        idsInTasks.set(t.assigneeId, t.assigneeName);
+      }
+    }
+    if (idsInTasks.size <= 1) return [];
+    return Array.from(idsInTasks.entries())
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [canManage, employees, tasks]);
+
+  const visibleViews = useMemo(
+    () => (canManage ? VIEWS : VIEWS.filter((v) => v.key !== 'workload')),
+    [canManage],
+  );
+
   // Creating needs `create task` on the role (same rule the API applies).
   const canCreate = Boolean(can?.('create', 'task'));
 
@@ -284,7 +303,7 @@ const TaskBoardPage = () => {
               </p>
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex bg-muted rounded-md p-0.5 gap-0.5">
-                {VIEWS.map((v) => {
+                {visibleViews.map((v) => {
                   const Icon = v.icon;
                   return (
                     <button
@@ -335,13 +354,15 @@ const TaskBoardPage = () => {
                 <option key={p.id} value={p.id}>{p.projectName}</option>
               ))}
             </select>
-            <select value={assigneeFilter} onChange={(e) => setAssigneeFilter(e.target.value)} className={selectClass}>
-              <option value="">All employees</option>
-              <option value="__unassigned__">Unassigned</option>
-              {employees.map((e) => (
-                <option key={e.id} value={e.id}>{e.name}</option>
-              ))}
-            </select>
+            {visibleEmployees.length > 0 && (
+              <select value={assigneeFilter} onChange={(e) => setAssigneeFilter(e.target.value)} className={selectClass}>
+                <option value="">All employees</option>
+                <option value="__unassigned__">Unassigned</option>
+                {visibleEmployees.map((e) => (
+                  <option key={e.id} value={e.id}>{e.name}</option>
+                ))}
+              </select>
+            )}
             <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={selectClass}>
               <option value="">All statuses</option>
               {statuses.map((c) => (
@@ -385,7 +406,7 @@ const TaskBoardPage = () => {
           </div>
 
           {/* 1-click Employee Quick Filter Pills (ClickUp / Monday style) */}
-          {employees.length > 0 && (
+          {visibleEmployees.length > 0 && (
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
               <span className="text-[11px] font-medium text-muted-foreground shrink-0 mr-1">Filter by employee:</span>
               <button
@@ -406,7 +427,7 @@ const TaskBoardPage = () => {
               >
                 Unassigned
               </button>
-              {employees.slice(0, 10).map((emp) => {
+              {visibleEmployees.slice(0, 10).map((emp) => {
                 const active = assigneeFilter === emp.id;
                 return (
                   <button
