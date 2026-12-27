@@ -7,7 +7,6 @@ import usePushNotifications from "./hooks/usePushNotifications";
 
 import { Toaster } from "react-hot-toast";
 import { BootScreen } from "./components/ui/Skeleton";
-import AssistantDrawer from "./features/assistant/components/AssistantDrawer";
 
 function App() {
   const { fetchProfile, token, user, isLoading } = useAuthStore();
@@ -70,7 +69,6 @@ function App() {
     <div className="professional-ui">
       <Toaster />
       <Routes />
-      {user && <AssistantDrawer />}
     </div>
   );
 }

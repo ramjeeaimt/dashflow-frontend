@@ -33,6 +33,7 @@ import SubscriptionPage from './features/subscription/pages/SubscriptionPage';
 import RolesManagement from './features/settings/pages/RolesManagementPage';
 import UserPermissionsPage from './features/settings/pages/UserPermissionsPage';
 import ConnectorsPage from './features/connectors/pages/ConnectorsPage';
+import AssistantDrawer from './features/assistant/components/AssistantDrawer';
 import PayrollPage from './features/payroll/pages/PayrollPage';
 import PayrollDetailsPage from './features/payroll/pages/PayrollDetailsPage';
 import PayrollAttendancePage from './features/payroll/pages/PayrollAttendancePage';
@@ -113,6 +114,7 @@ const Routes = () => {
     <BrowserRouter>
       <ErrorBoundary>
         <ScrollToTop />
+        {isAuthenticated && <AssistantDrawer />}
         <RouterRoutes>
           {/* Public Routes */}
           <Route path="/" element={
