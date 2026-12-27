@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, IndianRupee, Tag, FileText, Calendar, Loader2, Briefcase, Paperclip, Trash2 } from 'lucide-react';
+import { X, IndianRupee, Tag, FileText, Calendar, Loader2, Briefcase, Paperclip, Trash2, Plus, Check } from 'lucide-react';
 import Button from '../../../components/ui/Button';
 import Icon from '../../../components/AppIcon';
 import financeService from '../../../services/finance.service';
@@ -9,11 +9,44 @@ import uploadService from '../../upload/uploadService';
 import { toast } from 'react-hot-toast';
 import useModalBehavior from '../../../hooks/useModalBehavior';
 
+const DEFAULT_CATEGORIES = [
+    'Operating',
+    'Rent',
+    'Project',
+    'Salaries',
+    'Marketing',
+    'Infrastructure',
+    'Maintenance',
+    'Tax',
+    'Misc',
+    'Glocery',
+    'Electricity',
+    'Water',
+    'Internet',
+    'Travel',
+    'Other'
+];
+
+const CUSTOM_CATEGORIES_KEY = 'dashflow_custom_expense_categories';
+const ADD_CUSTOM_VALUE = '__add_custom__';
+
+const readCustomCategories = () => {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(CUSTOM_CATEGORIES_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed.filter((c) => typeof c === 'string' && c.trim()) : [];
+    } catch {
+        return [];
+    }
+};
+
 const ExpenseModal = ({ isOpen, onClose, onSuccess, expenseToEdit = null }) => {
   useModalBehavior(isOpen, onClose);
     const { user } = useAuthStore();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
+    const [customCategories, setCustomCategories] = useState(readCustomCategories);
+    const [isAddingCategory, setIsAddingCategory] = useState(false);
+    const [newCategoryName, setNewCategoryName] = useState('');
     const [formData, setFormData] = useState({
         title: '',
         description: '',
@@ -27,23 +60,33 @@ const ExpenseModal = ({ isOpen, onClose, onSuccess, expenseToEdit = null }) => {
         attachmentUrl: ''
     });
 
-    const categories = [
-        'Operating',
-        'Rent',
-        'Project',
-        'Salaries',
-        'Marketing',
-        'Infrastructure',
-        'Maintenance',
-        'Tax',
-        'Misc',
-        'Glocery',
-        'Electricity',
-        'Water',
-        'Internet',
-        'Travel',
-        'Other'
-    ];
+    const categories = Array.from(
+        new Set([
+            ...DEFAULT_CATEGORIES,
+            ...customCategories,
+            ...(expenseToEdit?.category ? [expenseToEdit.category] : []),
+        ])
+    );
+
+    const handleAddCustomCategory = () => {
+        const trimmed = newCategoryName.trim();
+        if (!trimmed) {
+            toast.error('Please enter a category name');
+            return;
+        }
+        const existing = categories.find((c) => c.toLowerCase() === trimmed.toLowerCase());
+        const targetCategory = existing || trimmed;
+        if (!existing) {
+            const nextCustom = [...customCategories, trimmed];
+            setCustomCategories(nextCustom);
+            try {
+                localStorage.setItem(CUSTOM_CATEGORIES_KEY, JSON.stringify(nextCustom));
+            } catch {}
+        }
+        setFormData((prev) => ({ ...prev, category: targetCategory }));
+        setNewCategoryName('');
+        setIsAddingCategory(false);
+    };
 
     // Initialize form with expense data when editing
     const { projects, fetchProjects } = useProjectStore();
@@ -211,19 +254,78 @@ const ExpenseModal = ({ isOpen, onClose, onSuccess, expenseToEdit = null }) => {
                     <div className="grid grid-cols-2 gap-4">
                         {/* Category */}
                         <div className="space-y-1.5">
-                            <label className="text-sm font-semibold flex items-center gap-2">
-                                <Tag size={14} className="text-primary" /> Category
-                            </label>
-                            <select
-                                name="category"
-                                value={formData.category}
-                                onChange={handleChange}
-                                className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none appearance-none transition-all cursor-pointer"
-                            >
-                                {categories.map(cat => (
-                                    <option key={cat} value={cat}>{cat}</option>
-                                ))}
-                            </select>
+                            <div className="flex items-center justify-between">
+                                <label className="text-sm font-semibold flex items-center gap-2">
+                                    <Tag size={14} className="text-primary" /> Category
+                                </label>
+                                {!isAddingCategory && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsAddingCategory(true)}
+                                        className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-0.5"
+                                    >
+                                        <Plus size={12} /> Add new
+                                    </button>
+                                )}
+                            </div>
+                            {isAddingCategory ? (
+                                <div className="flex items-center gap-1.5">
+                                    <input
+                                        type="text"
+                                        value={newCategoryName}
+                                        onChange={(e) => setNewCategoryName(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                handleAddCustomCategory();
+                                            } else if (e.key === 'Escape') {
+                                                setIsAddingCategory(false);
+                                                setNewCategoryName('');
+                                            }
+                                        }}
+                                        placeholder="New category name"
+                                        autoFocus
+                                        className="flex-1 min-w-0 bg-background border border-primary rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={handleAddCustomCategory}
+                                        className="p-2 rounded-xl bg-primary text-white hover:bg-primary/90 transition-colors"
+                                        title="Save category"
+                                    >
+                                        <Check size={15} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setIsAddingCategory(false);
+                                            setNewCategoryName('');
+                                        }}
+                                        className="p-2 rounded-xl border border-border text-muted-foreground hover:bg-muted transition-colors"
+                                        title="Cancel"
+                                    >
+                                        <X size={15} />
+                                    </button>
+                                </div>
+                            ) : (
+                                <select
+                                    name="category"
+                                    value={formData.category}
+                                    onChange={(e) => {
+                                        if (e.target.value === ADD_CUSTOM_VALUE) {
+                                            setIsAddingCategory(true);
+                                        } else {
+                                            handleChange(e);
+                                        }
+                                    }}
+                                    className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none appearance-none transition-all cursor-pointer"
+                                >
+                                    {categories.map(cat => (
+                                        <option key={cat} value={cat}>{cat}</option>
+                                    ))}
+                                    <option value={ADD_CUSTOM_VALUE}>+ Add custom category...</option>
+                                </select>
+                            )}
                         </div>
 
                         {/* Date */}
