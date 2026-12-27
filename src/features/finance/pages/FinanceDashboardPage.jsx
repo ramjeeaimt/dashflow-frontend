@@ -85,12 +85,13 @@ const FinanceDashboardPage = () => {
     const PAGE_SIZE = 10;
 
     // Period & Timeframe filters for Dashboard Cards & Overview
-    const [periodFilter, setPeriodFilter] = useState('all'); // 'all' | 'year' | 'month'
+    const [periodFilter, setPeriodFilter] = useState('month'); // 'all' | 'year' | 'month' | 'week'
     const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
     const [selectedMonth, setSelectedMonth] = useState(() => new Date().getMonth());
+    const [weekOffset, setWeekOffset] = useState(0); // 0 = current week (Mon-Sun), -1 = last week, etc.
 
     // Cash Flow Chart Controls
-    const [chartViewMode, setChartViewMode] = useState('monthly'); // 'monthly' | 'yearly'
+    const [chartViewMode, setChartViewMode] = useState('weekly'); // 'weekly' | 'monthly' | 'yearly'
     const [chartRange, setChartRange] = useState('last6'); // 'last6' | 'last12' | 'year'
 
     // Active section tab
@@ -156,7 +157,19 @@ const FinanceDashboardPage = () => {
         return Array.from(yrs).sort((a, b) => b - a);
     }, [expenses, payrolls]);
 
-    // Period summary calculation based on active filter (All Time, Specific Year, or Specific Month)
+    const activeWeekRange = useMemo(() => {
+        const now = new Date();
+        const day = now.getDay();
+        const diffToMon = (day === 0 ? -6 : 1 - day) + weekOffset * 7;
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+        end.setHours(23, 59, 59, 999);
+        const fmt = (d) => `${SHORT_MONTHS[d.getMonth()]} ${d.getDate()}`;
+        return { start, end, label: `${fmt(start)} – ${fmt(end)}, ${end.getFullYear()}` };
+    }, [weekOffset]);
+
+    // Period summary calculation based on active filter (All Time, Specific Year, Specific Month, or Weekly)
     const periodSummary = useMemo(() => {
         if (periodFilter === 'all') {
             return summary;
@@ -165,20 +178,31 @@ const FinanceDashboardPage = () => {
         let filteredExp = expenses.filter(e => e.status === 'approved');
         let filteredPay = payrolls.filter(p => p.financeStatus === 'approved');
 
-        if (periodFilter === 'year' || periodFilter === 'month') {
-            filteredExp = filteredExp.filter(e => safeParse(e.date).getFullYear() === selectedYear);
-            filteredPay = filteredPay.filter(p => {
-                const y = p.year || safeParse(p.createdAt).getFullYear();
-                return y === selectedYear;
+        if (periodFilter === 'week') {
+            filteredExp = filteredExp.filter(e => {
+                const d = safeParse(e.date);
+                return d >= activeWeekRange.start && d <= activeWeekRange.end;
             });
-        }
+            filteredPay = filteredPay.filter(p => {
+                const d = safeParse(p.paidAt || p.updatedAt || p.createdAt);
+                return d >= activeWeekRange.start && d <= activeWeekRange.end;
+            });
+        } else {
+            if (periodFilter === 'year' || periodFilter === 'month') {
+                filteredExp = filteredExp.filter(e => safeParse(e.date).getFullYear() === selectedYear);
+                filteredPay = filteredPay.filter(p => {
+                    const y = p.year || safeParse(p.createdAt).getFullYear();
+                    return y === selectedYear;
+                });
+            }
 
-        if (periodFilter === 'month') {
-            filteredExp = filteredExp.filter(e => safeParse(e.date).getMonth() === selectedMonth);
-            filteredPay = filteredPay.filter(p => {
-                const m = p.month ? p.month - 1 : safeParse(p.createdAt).getMonth();
-                return m === selectedMonth;
-            });
+            if (periodFilter === 'month') {
+                filteredExp = filteredExp.filter(e => safeParse(e.date).getMonth() === selectedMonth);
+                filteredPay = filteredPay.filter(p => {
+                    const m = p.month ? p.month - 1 : safeParse(p.createdAt).getMonth();
+                    return m === selectedMonth;
+                });
+            }
         }
 
         const totalCredit = filteredExp.reduce((acc, e) => acc + (e.type === 'credit' ? Number(e.amount || 0) : 0), 0);
@@ -193,15 +217,16 @@ const FinanceDashboardPage = () => {
             totalPayroll,
             disbursementsCount: filteredPay.length
         };
-    }, [summary, expenses, payrolls, periodFilter, selectedYear, selectedMonth]);
+    }, [summary, expenses, payrolls, periodFilter, selectedYear, selectedMonth, activeWeekRange]);
 
     const activeSummary = periodFilter === 'all' ? summary : periodSummary;
 
     const periodBadgeText = useMemo(() => {
         if (periodFilter === 'all') return 'All Time';
+        if (periodFilter === 'week') return activeWeekRange.label;
         if (periodFilter === 'year') return `Year ${selectedYear}`;
         return `${SHORT_MONTHS[selectedMonth]} ${selectedYear}`;
-    }, [periodFilter, selectedYear, selectedMonth]);
+    }, [periodFilter, selectedYear, selectedMonth, activeWeekRange]);
 
     // Dynamic Category pie data reacting to period filter
     const categoryData = useMemo(() => {
@@ -209,13 +234,24 @@ const FinanceDashboardPage = () => {
         let filteredExp = expenses.filter(exp => exp.type !== 'credit' && exp.status === 'approved');
         let filteredPay = payrolls.filter(p => p.financeStatus === 'approved');
 
-        if (periodFilter === 'year' || periodFilter === 'month') {
-            filteredExp = filteredExp.filter(e => safeParse(e.date).getFullYear() === selectedYear);
-            filteredPay = filteredPay.filter(p => (p.year || safeParse(p.createdAt).getFullYear()) === selectedYear);
-        }
-        if (periodFilter === 'month') {
-            filteredExp = filteredExp.filter(e => safeParse(e.date).getMonth() === selectedMonth);
-            filteredPay = filteredPay.filter(p => (p.month ? p.month - 1 : safeParse(p.createdAt).getMonth()) === selectedMonth);
+        if (periodFilter === 'week') {
+            filteredExp = filteredExp.filter(e => {
+                const d = safeParse(e.date);
+                return d >= activeWeekRange.start && d <= activeWeekRange.end;
+            });
+            filteredPay = filteredPay.filter(p => {
+                const d = safeParse(p.paidAt || p.updatedAt || p.createdAt);
+                return d >= activeWeekRange.start && d <= activeWeekRange.end;
+            });
+        } else {
+            if (periodFilter === 'year' || periodFilter === 'month') {
+                filteredExp = filteredExp.filter(e => safeParse(e.date).getFullYear() === selectedYear);
+                filteredPay = filteredPay.filter(p => (p.year || safeParse(p.createdAt).getFullYear()) === selectedYear);
+            }
+            if (periodFilter === 'month') {
+                filteredExp = filteredExp.filter(e => safeParse(e.date).getMonth() === selectedMonth);
+                filteredPay = filteredPay.filter(p => (p.month ? p.month - 1 : safeParse(p.createdAt).getMonth()) === selectedMonth);
+            }
         }
 
         filteredExp.forEach(exp => {
@@ -229,11 +265,56 @@ const FinanceDashboardPage = () => {
         return Object.entries(categoryMap)
             .sort((a, b) => b[1] - a[1])
             .map(([name, value], i) => ({ name, value, color: PIE_COLORS[i % PIE_COLORS.length] }));
-    }, [expenses, payrolls, periodFilter, selectedYear, selectedMonth]);
+    }, [expenses, payrolls, periodFilter, selectedYear, selectedMonth, activeWeekRange]);
 
-    // Cash Flow Chart Data supporting Monthly (with Month + Year) & Yearly views
+    // Cash Flow Chart Data supporting Weekly, Monthly & Yearly views
     const chartData = useMemo(() => {
         if (!expenses.length && !payrolls.length) return [];
+
+        if (chartViewMode === 'weekly') {
+            const weeks = [];
+            const now = new Date();
+            const day = now.getDay();
+            const diffToMon = day === 0 ? -6 : 1 - day;
+            const currentMon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+            currentMon.setHours(0, 0, 0, 0);
+
+            for (let i = 7; i >= 0; i--) {
+                const start = new Date(currentMon.getFullYear(), currentMon.getMonth(), currentMon.getDate() - i * 7);
+                const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+                end.setHours(23, 59, 59, 999);
+                weeks.push({
+                    start,
+                    end,
+                    label: `${SHORT_MONTHS[start.getMonth()]} ${start.getDate()}`,
+                    fullLabel: `${SHORT_MONTHS[start.getMonth()]} ${start.getDate()} – ${SHORT_MONTHS[end.getMonth()]} ${end.getDate()}`,
+                    revenue: 0,
+                    expenses: 0,
+                    payroll: 0
+                });
+            }
+
+            expenses.forEach(exp => {
+                if (exp.status !== 'approved') return;
+                const d = safeParse(exp.date);
+                const bucket = weeks.find(w => d >= w.start && d <= w.end);
+                if (bucket) {
+                    if (exp.type === 'credit') bucket.revenue += Number(exp.amount || 0);
+                    else bucket.expenses += Number(exp.amount || 0);
+                }
+            });
+
+            payrolls.forEach(p => {
+                if (p.financeStatus !== 'approved') return;
+                const d = safeParse(p.paidAt || p.updatedAt || p.createdAt);
+                const bucket = weeks.find(w => d >= w.start && d <= w.end);
+                if (bucket) {
+                    bucket.payroll += Number(p.netSalary || p.amount || p.total || 0);
+                }
+            });
+
+            return weeks;
+        }
 
         if (chartViewMode === 'yearly') {
             const yearMap = {};
@@ -548,6 +629,7 @@ const FinanceDashboardPage = () => {
                                     { key: 'all', label: 'All Time' },
                                     { key: 'year', label: 'Yearly' },
                                     { key: 'month', label: 'Monthly' },
+                                    { key: 'week', label: 'Weekly' },
                                 ].map((opt) => (
                                     <button
                                         key={opt.key}
@@ -555,6 +637,8 @@ const FinanceDashboardPage = () => {
                                         onClick={() => {
                                             setPeriodFilter(opt.key);
                                             if (opt.key === 'year' && chartViewMode === 'monthly') setChartRange('year');
+                                            if (opt.key === 'week') setChartViewMode('weekly');
+                                            if (opt.key === 'month' && chartViewMode === 'yearly') setChartViewMode('monthly');
                                         }}
                                         className={`px-2.5 py-1 rounded transition-colors ${periodFilter === opt.key ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
                                     >
@@ -562,6 +646,31 @@ const FinanceDashboardPage = () => {
                                     </button>
                                 ))}
                             </div>
+
+                            {periodFilter === 'week' && (
+                                <div className="flex items-center gap-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => setWeekOffset((w) => w - 1)}
+                                        className="h-7 px-2 bg-background border border-border rounded-md text-[11px] font-medium hover:bg-muted"
+                                        title="Previous week"
+                                    >
+                                        ‹
+                                    </button>
+                                    <span className="text-[11px] font-medium text-foreground px-1.5 tabular-nums">
+                                        {activeWeekRange.label}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setWeekOffset((w) => Math.min(0, w + 1))}
+                                        disabled={weekOffset >= 0}
+                                        className="h-7 px-2 bg-background border border-border rounded-md text-[11px] font-medium hover:bg-muted disabled:opacity-40"
+                                        title="Next week"
+                                    >
+                                        ›
+                                    </button>
+                                </div>
+                            )}
 
                             {(periodFilter === 'year' || periodFilter === 'month') && (
                                 <select
@@ -591,6 +700,7 @@ const FinanceDashboardPage = () => {
                                 {periodFilter === 'all' && 'All-time'}
                                 {periodFilter === 'year' && selectedYear}
                                 {periodFilter === 'month' && `${SHORT_MONTHS[selectedMonth]} ${selectedYear}`}
+                                {periodFilter === 'week' && (weekOffset === 0 ? 'This Week' : `${Math.abs(weekOffset)}w ago`)}
                             </span>
                         </div>
 
@@ -686,16 +796,23 @@ const FinanceDashboardPage = () => {
                                         <div>
                                             <div className="flex items-center gap-2">
                                                 <h3 className="text-sm font-semibold text-foreground">
-                                                    {chartViewMode === 'yearly' ? 'Yearly Cash Flow' : 'Monthly Cash Flow'}
+                                                    {chartViewMode === 'yearly' ? 'Yearly Cash Flow' : chartViewMode === 'weekly' ? 'Weekly Cash Flow' : 'Monthly Cash Flow'}
                                                 </h3>
                                                 <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                                                    {chartViewMode === 'yearly' ? 'Annual' : (chartRange === 'year' ? selectedYear : chartRange === 'last12' ? '12 mo' : '6 mo')}
+                                                    {chartViewMode === 'yearly' ? 'Annual' : chartViewMode === 'weekly' ? 'Last 8 Weeks' : (chartRange === 'year' ? selectedYear : chartRange === 'last12' ? '12 mo' : '6 mo')}
                                                 </span>
                                             </div>
                                         </div>
 
                                         <div className="flex flex-wrap items-center gap-2">
                                             <div className="flex items-center bg-muted/50 p-0.5 rounded-md text-[11px] font-medium">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setChartViewMode('weekly')}
+                                                    className={`px-2 py-1 rounded transition-colors ${chartViewMode === 'weekly' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+                                                >
+                                                    Weekly
+                                                </button>
                                                 <button
                                                     type="button"
                                                     onClick={() => setChartViewMode('monthly')}
