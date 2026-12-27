@@ -37,7 +37,9 @@ const Login = () => {
         }
       }
 
-      const from = location.state?.from?.pathname || targetPath;
+      const postLogin = sessionStorage.getItem('dashflow.postLoginRedirect');
+      if (postLogin) sessionStorage.removeItem('dashflow.postLoginRedirect');
+      const from = postLogin || location.state?.from?.pathname || targetPath;
       navigate(from, { replace: true });
     } catch (err) {
       console.error('[Login] Login failed:', err);

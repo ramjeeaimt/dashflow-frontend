@@ -10,6 +10,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import NotFound from "./features/misc/pages/NotFoundPage";
 import CompanyRegistration from './features/company/pages/CompanyRegistrationPage';
 import TaskManagement from './features/tasks/pages/TaskBoardPage';
+import SharedTaskPage from './features/tasks/pages/SharedTaskPage';
 import Dashboard from './features/dashboard/pages/DashboardPage';
 import EmployeeManagement from './features/employee/pages/EmployeeManagementPage';
 import TimeTrackingPage from './features/time-tracking/pages/TimeTrackingPage';
@@ -31,6 +32,7 @@ import CompanyProfile from './features/company/pages/CompanyProfilePage';
 import SubscriptionPage from './features/subscription/pages/SubscriptionPage';
 import RolesManagement from './features/settings/pages/RolesManagementPage';
 import UserPermissionsPage from './features/settings/pages/UserPermissionsPage';
+import ConnectorsPage from './features/connectors/pages/ConnectorsPage';
 import PayrollPage from './features/payroll/pages/PayrollPage';
 import PayrollDetailsPage from './features/payroll/pages/PayrollDetailsPage';
 import PayrollAttendancePage from './features/payroll/pages/PayrollAttendancePage';
@@ -122,6 +124,8 @@ const Routes = () => {
           <Route path="/login" element={<Login />} />
           <Route path="/global-users" element={<ProtectedRoute><GlobalUsersPage /></ProtectedRoute>} />
           <Route path="/d/:token" element={<Lazy><SharedDocumentPage /></Lazy>} />
+          <Route path="/tasks/share/:id" element={<SharedTaskPage />} />
+          <Route path="/connectors" element={<ProtectedRoute><ConnectorsPage /></ProtectedRoute>} />
           <Route path="/company-registration" element={<CompanyRegistration />} />
 
           {/* Protected Routes */}

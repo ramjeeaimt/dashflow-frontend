@@ -9,7 +9,7 @@ const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
  * Create / edit a task. Controlled form; the parent owns persistence and passes
  * `task` when editing. Kept intentionally flat — one screen, no wizard.
  */
-const TaskFormModal = ({ open, onClose, onSubmit, task, projects, employees, defaultStatus }) => {
+const TaskFormModal = ({ open, onClose, onSubmit, task, projects, employees, defaultStatus, statuses = STATUS_COLUMNS }) => {
   useModalBehavior(open, onClose);
   const empty = {
     title: '',
@@ -119,7 +119,7 @@ const TaskFormModal = ({ open, onClose, onSubmit, task, projects, employees, def
             <div>
               <label className={labelClass}>Status</label>
               <select value={form.status} onChange={(e) => set('status', e.target.value)} className={field}>
-                {STATUS_COLUMNS.map((s) => (
+                {statuses.map((s) => (
                   <option key={s.key} value={s.key}>{s.label}</option>
                 ))}
               </select>

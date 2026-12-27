@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import {
-  LayoutGrid, List as ListIcon, Calendar as CalendarIcon, Plus, Search, CheckSquare,
+  LayoutGrid, List as ListIcon, Calendar as CalendarIcon, Users, Plus, Search, CheckSquare, X, SlidersHorizontal,
 } from 'lucide-react';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
@@ -14,8 +14,10 @@ import hr from '../../../services/hr.service';
 import TaskKanban from '../components/TaskKanban';
 import TaskListView from '../components/TaskListView';
 import TaskCalendar from '../components/TaskCalendar';
+import TaskWorkloadView from '../components/TaskWorkloadView';
 import TaskFormModal from '../components/TaskFormModal';
-import { apiError } from '../taskConstants';
+import StatusManagerModal from '../components/StatusManagerModal';
+import { apiError, initials, loadStatuses, saveStatuses } from '../taskConstants';
 import TaskDetailDrawer from '../components/TaskDetailDrawer';
 import { PageSkeleton } from '../../../components/ui/Skeleton';
 
@@ -23,6 +25,7 @@ const VIEWS = [
   { key: 'board', label: 'Board', icon: LayoutGrid },
   { key: 'list', label: 'List', icon: ListIcon },
   { key: 'calendar', label: 'Calendar', icon: CalendarIcon },
+  { key: 'workload', label: 'Workload', icon: Users },
 ];
 
 const PRIVILEGED = ['admin', 'super admin', 'owner', 'manager', 'cto', 'hr'];
@@ -41,10 +44,15 @@ const TaskBoardPage = () => {
   const [search, setSearch] = useState('');
   const [projectFilter, setProjectFilter] = useState('');
   const [assigneeFilter, setAssigneeFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [dueFilter, setDueFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
+  const [groupBy, setGroupBy] = useState('status');
   const [mineOnly, setMineOnly] = useState(false);
 
   const [formOpen, setFormOpen] = useState(false);
+  const [statusModalOpen, setStatusModalOpen] = useState(false);
+  const [statuses, setStatuses] = useState(() => loadStatuses(user?.company?.id));
   const [editingTask, setEditingTask] = useState(null);
   const [defaultStatus, setDefaultStatus] = useState('todo');
   const [searchParams, setSearchParams] = useSearchParams();
@@ -128,15 +136,43 @@ const TaskBoardPage = () => {
   }, [projectFilter]);
 
   const filtered = useMemo(() => {
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const endOfToday = startOfToday + 86_400_000;
+    const endOfWeek = startOfToday + 7 * 86_400_000;
+
     return tasks.filter((t) => {
-      if (search && !`${t.title} ${t.description || ''}`.toLowerCase().includes(search.toLowerCase()))
+      if (search && !`${t.title} ${t.description || ''} ${t.assigneeName || ''}`.toLowerCase().includes(search.toLowerCase()))
         return false;
-      if (assigneeFilter && t.assigneeId !== assigneeFilter) return false;
+      if (assigneeFilter === '__unassigned__' && t.assigneeId) return false;
+      if (assigneeFilter && assigneeFilter !== '__unassigned__' && t.assigneeId !== assigneeFilter) return false;
+      if (statusFilter && t.status !== statusFilter) return false;
       if (priorityFilter && t.priority !== priorityFilter) return false;
       if (mineOnly && !t.isMine) return false;
+      if (dueFilter === 'overdue' && !(t.isOverdue && t.status !== 'done')) return false;
+      if (dueFilter === 'today') {
+        const d = t.deadline ? new Date(t.deadline).getTime() : NaN;
+        if (Number.isNaN(d) || d < startOfToday || d >= endOfToday) return false;
+      }
+      if (dueFilter === 'week') {
+        const d = t.deadline ? new Date(t.deadline).getTime() : NaN;
+        if (Number.isNaN(d) || d < startOfToday || d >= endOfWeek) return false;
+      }
+      if (dueFilter === 'none' && t.deadline) return false;
       return true;
     });
-  }, [tasks, search, assigneeFilter, priorityFilter, mineOnly]);
+  }, [tasks, search, assigneeFilter, statusFilter, dueFilter, priorityFilter, mineOnly]);
+
+  const hasActiveFilters = Boolean(search || projectFilter || assigneeFilter || statusFilter || dueFilter || priorityFilter || mineOnly);
+  const clearFilters = () => {
+    setSearch('');
+    setProjectFilter('');
+    setAssigneeFilter('');
+    setStatusFilter('');
+    setDueFilter('');
+    setPriorityFilter('');
+    setMineOnly(false);
+  };
 
   const counts = useMemo(
     () => ({
@@ -187,6 +223,27 @@ const TaskBoardPage = () => {
     } catch (err) {
       toast.error(apiError(err, 'Could not add the task.'));
       return false;
+    }
+  };
+
+  const handleBulkUpdate = async (ids, payload) => {
+    try {
+      await Promise.all(ids.map((id) => taskService.update(id, payload)));
+      toast.success(`Updated ${ids.length} task${ids.length > 1 ? 's' : ''}`);
+      await loadTasks();
+    } catch (err) {
+      toast.error(apiError(err, 'Could not update selected tasks.'));
+    }
+  };
+
+  const handleBulkDelete = async (ids) => {
+    if (!window.confirm(`Delete ${ids.length} selected task(s)?`)) return;
+    try {
+      await Promise.all(ids.map((id) => taskService.remove(id)));
+      toast.success(`Deleted ${ids.length} task${ids.length > 1 ? 's' : ''}`);
+      await loadTasks();
+    } catch (err) {
+      toast.error(apiError(err, 'Could not delete selected tasks.'));
     }
   };
 
@@ -244,6 +301,14 @@ const TaskBoardPage = () => {
                 })}
               </div>
               {canCreate && <button
+                onClick={() => setStatusModalOpen(true)}
+                className="inline-flex items-center gap-1.5 h-8 px-2.5 bg-card border border-border text-foreground text-xs font-medium rounded-md hover:bg-muted transition-colors"
+                title="Customize task statuses"
+              >
+                <SlidersHorizontal size={13} />
+                <span className="hidden sm:inline">Statuses</span>
+              </button>}
+              {canCreate && <button
                 onClick={() => openCreate('todo')}
                 className="inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-primary-foreground text-xs font-medium rounded-md hover:bg-primary/90 transition-colors"
               >
@@ -270,25 +335,97 @@ const TaskBoardPage = () => {
                 <option key={p.id} value={p.id}>{p.projectName}</option>
               ))}
             </select>
-            {canManage && (
-              <select value={assigneeFilter} onChange={(e) => setAssigneeFilter(e.target.value)} className={selectClass}>
-                <option value="">Anyone</option>
-                {employees.map((e) => (
-                  <option key={e.id} value={e.id}>{e.name}</option>
-                ))}
-              </select>
-            )}
+            <select value={assigneeFilter} onChange={(e) => setAssigneeFilter(e.target.value)} className={selectClass}>
+              <option value="">All employees</option>
+              <option value="__unassigned__">Unassigned</option>
+              {employees.map((e) => (
+                <option key={e.id} value={e.id}>{e.name}</option>
+              ))}
+            </select>
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={selectClass}>
+              <option value="">All statuses</option>
+              {statuses.map((c) => (
+                <option key={c.key} value={c.key}>{c.label}</option>
+              ))}
+            </select>
+            <select value={dueFilter} onChange={(e) => setDueFilter(e.target.value)} className={selectClass}>
+              <option value="">Any due date</option>
+              <option value="overdue">Overdue</option>
+              <option value="today">Due today</option>
+              <option value="week">Due this week</option>
+              <option value="none">No due date</option>
+            </select>
             <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} className={`${selectClass} capitalize`}>
               <option value="">Any priority</option>
               {['urgent', 'high', 'medium', 'low'].map((p) => (
                 <option key={p} value={p} className="capitalize">{p}</option>
               ))}
             </select>
+            {view === 'list' && (
+              <select value={groupBy} onChange={(e) => setGroupBy(e.target.value)} className={selectClass}>
+                <option value="status">Group: Status</option>
+                <option value="assignee">Group: Employee</option>
+                <option value="priority">Group: Priority</option>
+                <option value="project">Group: Project</option>
+              </select>
+            )}
             <label className="inline-flex items-center gap-1.5 h-8 px-2 text-xs text-muted-foreground cursor-pointer select-none">
               <input type="checkbox" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} className="rounded border-border accent-primary" />
               My tasks
             </label>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-muted text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <X size={12} /> Clear
+              </button>
+            )}
           </div>
+
+          {/* 1-click Employee Quick Filter Pills (ClickUp / Monday style) */}
+          {employees.length > 0 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <span className="text-[11px] font-medium text-muted-foreground shrink-0 mr-1">Filter by employee:</span>
+              <button
+                type="button"
+                onClick={() => setAssigneeFilter('')}
+                className={`h-7 px-2.5 rounded-full text-xs font-medium shrink-0 transition-colors ${
+                  assigneeFilter === '' ? 'bg-primary text-primary-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                All
+              </button>
+              <button
+                type="button"
+                onClick={() => setAssigneeFilter(assigneeFilter === '__unassigned__' ? '' : '__unassigned__')}
+                className={`h-7 px-2.5 rounded-full text-xs font-medium shrink-0 transition-colors ${
+                  assigneeFilter === '__unassigned__' ? 'bg-primary text-primary-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Unassigned
+              </button>
+              {employees.slice(0, 10).map((emp) => {
+                const active = assigneeFilter === emp.id;
+                return (
+                  <button
+                    key={emp.id}
+                    type="button"
+                    onClick={() => setAssigneeFilter(active ? '' : emp.id)}
+                    className={`inline-flex items-center gap-1.5 h-7 pl-1 pr-2.5 rounded-full text-xs font-medium shrink-0 transition-colors ${
+                      active ? 'bg-primary text-primary-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-semibold ${active ? 'bg-white/20 text-white' : 'bg-muted text-foreground'}`}>
+                      {initials(emp.name)}
+                    </span>
+                    <span>{emp.name.split(' ')[0]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Content */}
           {loading ? (
@@ -319,12 +456,35 @@ const TaskBoardPage = () => {
               )}
             </div>
           ) : view === 'board' ? (
-            <TaskKanban tasks={topLevel} onTaskClick={(t) => setOpenTaskId(t.id)} onMove={handleMove} onCreateInColumn={canCreate ? openCreate : null} />
+            <TaskKanban
+              tasks={topLevel}
+              statuses={statuses}
+              onTaskClick={(t) => setOpenTaskId(t.id)}
+              onMove={handleMove}
+              onCreateInColumn={canCreate ? openCreate : null}
+              onCustomizeStatuses={canCreate ? () => setStatusModalOpen(true) : null}
+            />
           ) : view === 'list' ? (
             <TaskListView
               tasks={filtered}
+              statuses={statuses}
               onTaskClick={(t) => setOpenTaskId(t.id)}
               onQuickAdd={canCreate ? handleQuickAdd : null}
+              groupBy={groupBy}
+              employees={employees}
+              onBulkUpdate={handleBulkUpdate}
+              onBulkDelete={canManage ? handleBulkDelete : null}
+            />
+          ) : view === 'workload' ? (
+            <TaskWorkloadView
+              tasks={topLevel}
+              employees={employees}
+              onTaskClick={(t) => setOpenTaskId(t.id)}
+              onQuickAddForEmployee={canCreate ? (empId) => {
+                setEditingTask({ assigneeId: empId });
+                setDefaultStatus('todo');
+                setFormOpen(true);
+              } : null}
             />
           ) : (
             <TaskCalendar tasks={topLevel} onTaskClick={(t) => setOpenTaskId(t.id)} />
@@ -343,6 +503,18 @@ const TaskBoardPage = () => {
         projects={projects}
         employees={employees}
         defaultStatus={defaultStatus}
+        statuses={statuses}
+      />
+
+      <StatusManagerModal
+        open={statusModalOpen}
+        statuses={statuses}
+        onClose={() => setStatusModalOpen(false)}
+        onSave={(next) => {
+          setStatuses(next);
+          saveStatuses(user?.company?.id, next);
+          toast.success('Statuses updated');
+        }}
       />
 
       {openTaskId && (
@@ -353,6 +525,7 @@ const TaskBoardPage = () => {
           onEdit={openEdit}
           onOpenTask={(id) => setOpenTaskId(id)}
           canCreate={canCreate}
+          statuses={statuses}
         />
       )}
     </div>

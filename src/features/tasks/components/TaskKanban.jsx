@@ -11,7 +11,7 @@ import { STATUS_COLUMNS, statusMeta } from '../taskConstants';
  * and refreshes. `order` is chosen so the card lands where it was dropped
  * relative to its new neighbours.
  */
-const TaskKanban = ({ tasks, onTaskClick, onMove, onCreateInColumn }) => {
+const TaskKanban = ({ tasks, statuses = STATUS_COLUMNS, onTaskClick, onMove, onCreateInColumn, onCustomizeStatuses }) => {
   const [dragId, setDragId] = useState(null);
   const [overCol, setOverCol] = useState(null);
 
@@ -35,8 +35,8 @@ const TaskKanban = ({ tasks, onTaskClick, onMove, onCreateInColumn }) => {
 
   return (
     <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">
-      {STATUS_COLUMNS.map((col) => {
-        const meta = statusMeta(col.key);
+      {statuses.map((col) => {
+        const meta = statusMeta(col.key, statuses);
         const columnTasks = byStatus(col.key);
         const isOver = overCol === col.key;
 
@@ -105,6 +105,15 @@ const TaskKanban = ({ tasks, onTaskClick, onMove, onCreateInColumn }) => {
           </div>
         );
       })}
+      {onCustomizeStatuses && (
+        <button
+          type="button"
+          onClick={onCustomizeStatuses}
+          className="flex-shrink-0 w-[200px] h-12 rounded-lg border border-dashed border-border text-xs font-medium text-muted-foreground hover:border-primary/50 hover:text-foreground flex items-center justify-center gap-1.5 transition-colors"
+        >
+          <Plus size={14} /> Add / Edit Status
+        </button>
+      )}
     </div>
   );
 };

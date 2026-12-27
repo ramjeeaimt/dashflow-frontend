@@ -5,6 +5,7 @@ import UserProfileDropdown from './UserProfileDropdown';
 import NotificationCenter from './NotificationCenter';
 import useAuthStore from '../../store/useAuthStore';
 import useThemeStore from '../../store/useThemeStore';
+import useAssistantStore from '../../store/useAssistantStore';
 import CompanySwitcher from './CompanySwitcher';
 import SubscriptionChip from '../../features/subscription/SubscriptionChip';
 import ImpersonationBar from '../../features/subscription/ImpersonationBar';
@@ -292,6 +293,16 @@ const Header = ({ onToggleSidebar }) => {
 
         <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
           {isAdmin && <CompanySwitcher />}
+          <button
+            type="button"
+            onClick={() => useAssistantStore.getState().toggle()}
+            aria-label="Ask Dashflow AI"
+            title="Ask Dashflow AI"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-primary bg-primary/10 hover:bg-primary/15 transition-colors"
+          >
+            <Icon name="Sparkles" size={14} />
+            <span className="hidden sm:inline">Ask AI</span>
+          </button>
           <button
             type="button"
             onClick={toggleTheme}

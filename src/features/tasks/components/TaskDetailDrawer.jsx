@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   X, Loader2, Pencil, Trash2, Send, Clock, MessageSquare, Activity as ActivityIcon,
-  CheckSquare, Plus, GitCommit, UserPlus, CheckCircle2, RotateCcw, Timer, ArrowLeft,
+  CheckSquare, Plus, GitCommit, UserPlus, CheckCircle2, RotateCcw, Timer, ArrowLeft, Share2,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { taskService } from '../../../services/task.service';
@@ -32,7 +32,7 @@ const ACTIVITY_ICON = {
   subtask_added: CheckSquare,
 };
 
-const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canCreate }) => {
+const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canCreate, statuses = STATUS_COLUMNS }) => {
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -202,6 +202,19 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canC
                       <Pencil size={16} />
                     </button>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = `${window.location.origin}/tasks/share/${task.id}`;
+                      navigator.clipboard?.writeText(url);
+                      toast.success('Share link copied (requires login to edit status)');
+                    }}
+                    title="Copy shareable task link"
+                    className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
+                    aria-label="Share task"
+                  >
+                    <Share2 size={15} />
+                  </button>
                   {task.canDelete && (
                     <button onClick={handleDelete} className="p-1.5 text-muted-foreground hover:text-error hover:bg-error/10 rounded-lg transition-colors" aria-label="Delete">
                       <Trash2 size={16} />
@@ -239,7 +252,7 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canC
                       onChange={(e) => patch({ status: e.target.value })}
                       className="w-full px-2.5 py-2 bg-card border border-border rounded-lg text-sm focus:border-primary outline-none"
                     >
-                      {STATUS_COLUMNS.map((s) => (
+                      {statuses.map((s) => (
                         <option key={s.key} value={s.key}>{s.label}</option>
                       ))}
                     </select>

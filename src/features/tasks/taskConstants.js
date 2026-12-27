@@ -2,18 +2,57 @@
 // agree on labels, order and colour. Keys match the values the API stores.
 
 export const STATUS_COLUMNS = [
-  { key: 'todo', label: 'To do' },
-  { key: 'in-progress', label: 'In progress' },
-  { key: 'review', label: 'In review' },
-  { key: 'done', label: 'Done' },
+  { key: 'todo', label: 'To do', color: 'slate' },
+  { key: 'in-progress', label: 'In progress', color: 'blue' },
+  { key: 'review', label: 'In review', color: 'amber' },
+  { key: 'done', label: 'Done', color: 'emerald' },
 ];
 
-export const STATUS_META = {
-  todo: { label: 'To do', dot: 'bg-muted-foreground', badge: 'bg-muted text-muted-foreground', accent: 'border-t-muted-foreground/40' },
-  'in-progress': { label: 'In progress', dot: 'bg-primary', badge: 'bg-primary/10 text-primary', accent: 'border-t-primary' },
-  review: { label: 'In review', dot: 'bg-warning', badge: 'bg-warning/10 text-warning', accent: 'border-t-warning' },
-  done: { label: 'Done', dot: 'bg-success', badge: 'bg-success/10 text-success', accent: 'border-t-success' },
+export const STATUS_COLOR_PRESETS = {
+  slate: { label: 'Slate', dot: 'bg-muted-foreground', badge: 'bg-muted text-muted-foreground', accent: 'border-t-muted-foreground/40' },
+  blue: { label: 'Blue', dot: 'bg-primary', badge: 'bg-primary/10 text-primary', accent: 'border-t-primary' },
+  amber: { label: 'Amber', dot: 'bg-warning', badge: 'bg-warning/10 text-warning', accent: 'border-t-warning' },
+  emerald: { label: 'Green', dot: 'bg-success', badge: 'bg-success/10 text-success', accent: 'border-t-success' },
+  purple: { label: 'Purple', dot: 'bg-purple-500', badge: 'bg-purple-500/10 text-purple-600 dark:text-purple-400', accent: 'border-t-purple-500' },
+  rose: { label: 'Red', dot: 'bg-error', badge: 'bg-error/10 text-error', accent: 'border-t-error' },
 };
+
+export const STATUS_META = {
+  todo: STATUS_COLOR_PRESETS.slate,
+  'in-progress': STATUS_COLOR_PRESETS.blue,
+  review: STATUS_COLOR_PRESETS.amber,
+  done: STATUS_COLOR_PRESETS.emerald,
+};
+
+const statusStorageKey = (companyId) => `dashflow.taskStatuses.${companyId || 'default'}`;
+
+export const loadStatuses = (companyId) => {
+  try {
+    const raw = localStorage.getItem(statusStorageKey(companyId));
+    if (!raw) return STATUS_COLUMNS;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+  } catch {
+    // ignore storage errors
+  }
+  return STATUS_COLUMNS;
+};
+
+export const saveStatuses = (companyId, list) => {
+  try {
+    localStorage.setItem(statusStorageKey(companyId), JSON.stringify(list));
+  } catch {
+    // ignore storage errors
+  }
+};
+
+export const toStatusSlug = (name = '') =>
+  String(name)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40) || `status-${Date.now()}`;
 
 export const PRIORITY_META = {
   urgent: { label: 'Urgent', badge: 'bg-error/10 text-error border-error/20', dot: 'bg-error', rank: 0 },
@@ -22,7 +61,17 @@ export const PRIORITY_META = {
   low: { label: 'Low', badge: 'bg-muted text-muted-foreground border-border', dot: 'bg-muted-foreground', rank: 3 },
 };
 
-export const statusMeta = (s) => STATUS_META[s] || STATUS_META.todo;
+export const statusMeta = (s, customStatuses = null) => {
+  if (Array.isArray(customStatuses)) {
+    const found = customStatuses.find((x) => x.key === s);
+    if (found) {
+      const preset = STATUS_COLOR_PRESETS[found.color] || STATUS_COLOR_PRESETS.slate;
+      return { ...preset, label: found.label };
+    }
+  }
+  if (STATUS_META[s]) return STATUS_META[s];
+  return { ...STATUS_COLOR_PRESETS.purple, label: String(s || 'To do').replace(/-/g, ' ') };
+};
 export const priorityMeta = (p) => PRIORITY_META[p] || PRIORITY_META.medium;
 
 export const initials = (name = '') => {

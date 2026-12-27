@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../AppIcon';
 import useAuthStore from '../../store/useAuthStore';
+import useAssistantStore from '../../store/useAssistantStore';
 import BrandMark, { BrandGlyph } from '../BrandMark';
 import hr from '../../services/hr.service';
 import {
@@ -272,6 +273,7 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
           isCompanyAdmin && { key: 'subscription', label: 'Subscription', icon: 'CreditCard', path: '/subscription', alwaysShow: true },
           isCompanyAdmin && { key: 'roles', label: 'Roles & Permissions', icon: 'ShieldCheck', path: '/settings/roles', alwaysShow: true },
           isCompanyAdmin && { key: 'user-permissions', label: 'User Permissions', icon: 'UserCog', path: '/settings/user-permissions', alwaysShow: true },
+          isCompanyAdmin && { key: 'connectors', label: 'Connectors & MCP', icon: 'Plug', path: '/connectors', alwaysShow: true },
         ].filter(Boolean),
       },
     ].filter(Boolean);
@@ -361,6 +363,11 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
   };
 
   const handleLeafNavigation = (path) => {
+    if (path === '/assistant') {
+      useAssistantStore.getState().toggle();
+      onMobileClose?.();
+      return;
+    }
     if (desktopNavRef.current) {
       savedDesktopScroll = desktopNavRef.current.scrollTop;
       try {

@@ -19,10 +19,55 @@ const StatusIcon = ({ status, className = '' }) => {
   return <CircleDashed {...common} className={`text-muted-foreground ${className}`} />;
 };
 
-const TaskListView = ({ tasks, onTaskClick, onQuickAdd }) => {
+const TaskListView = ({
+  tasks,
+  statuses = STATUS_COLUMNS,
+  onTaskClick,
+  onQuickAdd,
+  groupBy = 'status',
+  employees = [],
+  onBulkUpdate,
+  onBulkDelete,
+}) => {
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+
+  const toggleOne = (id) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleGroup = (items) => {
+    const ids = items.map((t) => t.id);
+    const allSelected = ids.length > 0 && ids.every((id) => selectedIds.has(id));
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (allSelected) ids.forEach((id) => next.delete(id));
+      else ids.forEach((id) => next.add(id));
+      return next;
+    });
+  };
+
+  const runBulk = async (action, payload) => {
+    if (!selectedIds.size || bulkBusy) return;
+    setBulkBusy(true);
+    try {
+      const ids = [...selectedIds];
+      if (action === 'delete' && onBulkDelete) await onBulkDelete(ids);
+      else if (onBulkUpdate) await onBulkUpdate(ids, payload);
+      setSelectedIds(new Set());
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
   // Build the parent → children map once; a row is "top level" when it has no
   // parent (or its parent isn't in view, so it isn't orphaned out of the list).
-  const { topByStatus, childrenOf } = useMemo(() => {
+  const { groups, childrenOf } = useMemo(() => {
     const ids = new Set(tasks.map((t) => t.id));
     const childrenOf = new Map();
     const top = [];
@@ -34,35 +79,127 @@ const TaskListView = ({ tasks, onTaskClick, onQuickAdd }) => {
         top.push(t);
       }
     }
-    const topByStatus = {};
-    for (const col of STATUS_COLUMNS) topByStatus[col.key] = [];
-    for (const t of top) (topByStatus[t.status] || (topByStatus[t.status] = [])).push(t);
-    return { topByStatus, childrenOf };
-  }, [tasks]);
+
+    if (groupBy === 'assignee') {
+      const map = new Map();
+      for (const t of top) {
+        const key = t.assigneeId || '__unassigned__';
+        const label = t.assigneeName || 'Unassigned';
+        if (!map.has(key)) map.set(key, { key, label, meta: statusMeta('in-progress'), items: [], statusForAdd: 'todo' });
+        map.get(key).items.push(t);
+      }
+      return { groups: [...map.values()].sort((a, b) => a.label.localeCompare(b.label)), childrenOf };
+    }
+
+    if (groupBy === 'priority') {
+      const order = ['urgent', 'high', 'medium', 'low'];
+      const groups = order.map((p) => ({
+        key: p,
+        label: priorityMeta(p).label,
+        meta: { badge: priorityMeta(p).badge },
+        items: top.filter((t) => (t.priority || 'medium') === p),
+        statusForAdd: 'todo',
+      }));
+      return { groups, childrenOf };
+    }
+
+    if (groupBy === 'project') {
+      const map = new Map();
+      for (const t of top) {
+        const key = t.projectId || '__none__';
+        const label = t.projectName || 'No Project';
+        if (!map.has(key)) map.set(key, { key, label, meta: statusMeta('todo'), items: [], statusForAdd: 'todo' });
+        map.get(key).items.push(t);
+      }
+      return { groups: [...map.values()].sort((a, b) => a.label.localeCompare(b.label)), childrenOf };
+    }
+
+    const groups = statuses.map((col) => ({
+      key: col.key,
+      label: col.label,
+      meta: statusMeta(col.key, statuses),
+      items: top.filter((t) => t.status === col.key),
+      statusForAdd: col.key,
+    }));
+    return { groups, childrenOf };
+  }, [tasks, groupBy]);
 
   return (
-    <div className="space-y-3">
-      {STATUS_COLUMNS.map((col) => {
-        const items = topByStatus[col.key] || [];
-        const meta = statusMeta(col.key);
-        return (
-          <StatusGroup
-            key={col.key}
-            status={col.key}
-            label={col.label}
-            meta={meta}
-            items={items}
-            childrenOf={childrenOf}
-            onTaskClick={onTaskClick}
-            onQuickAdd={onQuickAdd}
-          />
-        );
-      })}
+    <div className="space-y-3 pb-14">
+      {groups.map((g) => (
+        <StatusGroup
+          key={g.key}
+          status={g.statusForAdd}
+          label={g.label}
+          meta={g.meta}
+          items={g.items}
+          childrenOf={childrenOf}
+          onTaskClick={onTaskClick}
+          onQuickAdd={groupBy === 'status' ? onQuickAdd : undefined}
+          selectedIds={selectedIds}
+          onToggleOne={toggleOne}
+          onToggleGroup={() => toggleGroup(g.items)}
+        />
+      ))}
+
+      {selectedIds.size > 0 && (onBulkUpdate || onBulkDelete) && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 shadow-xl">
+          <span className="text-xs font-semibold text-foreground">{selectedIds.size} selected</span>
+          <select
+            disabled={bulkBusy}
+            defaultValue=""
+            onChange={(e) => { if (e.target.value) runBulk('update', { status: e.target.value }); e.target.value = ''; }}
+            className="h-7 px-2 rounded border border-border bg-background text-xs"
+          >
+            <option value="">Move status…</option>
+            {statuses.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+          </select>
+          <select
+            disabled={bulkBusy}
+            defaultValue=""
+            onChange={(e) => {
+              if (e.target.value) runBulk('update', { assigneeId: e.target.value === '__unassign__' ? null : e.target.value });
+              e.target.value = '';
+            }}
+            className="h-7 px-2 rounded border border-border bg-background text-xs"
+          >
+            <option value="">Assign employee…</option>
+            <option value="__unassign__">Unassigned</option>
+            {employees.map((emp) => <option key={emp.id} value={emp.id}>{emp.name}</option>)}
+          </select>
+          <select
+            disabled={bulkBusy}
+            defaultValue=""
+            onChange={(e) => { if (e.target.value) runBulk('update', { priority: e.target.value }); e.target.value = ''; }}
+            className="h-7 px-2 rounded border border-border bg-background text-xs"
+          >
+            <option value="">Priority…</option>
+            {['urgent', 'high', 'medium', 'low'].map((p) => <option key={p} value={p} className="capitalize">{p}</option>)}
+          </select>
+          {onBulkDelete && (
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => runBulk('delete')}
+              className="h-7 px-2.5 rounded bg-error/10 text-error text-xs font-medium hover:bg-error/20"
+            >
+              Delete
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setSelectedIds(new Set())}
+            className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+          >
+            Clear
+          </button>
+        </div>
+      )}
     </div>
   );
 };
 
-const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQuickAdd }) => {
+const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQuickAdd, selectedIds, onToggleOne, onToggleGroup }) => {
   const [collapsed, setCollapsed] = useState(false);
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState('');
@@ -101,7 +238,14 @@ const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQu
       {!collapsed && (
         <div className="bg-card border border-border rounded-lg overflow-hidden">
           {/* Column header */}
-          <div className="hidden md:grid grid-cols-[1fr_130px_120px_110px] gap-2 px-4 py-2 border-b border-border bg-muted/30">
+          <div className="hidden md:grid grid-cols-[24px_1fr_130px_120px_110px] gap-2 px-4 py-2 border-b border-border bg-muted/30 items-center">
+            <input
+              type="checkbox"
+              checked={items.length > 0 && items.every((t) => selectedIds.has(t.id))}
+              onChange={onToggleGroup}
+              className="rounded border-border accent-primary cursor-pointer"
+              aria-label={`Select all in ${label}`}
+            />
             <span className="text-xs font-medium text-muted-foreground">Name</span>
             <span className="text-xs font-medium text-muted-foreground">Assignee</span>
             <span className="text-xs font-medium text-muted-foreground">Due date</span>
@@ -116,6 +260,8 @@ const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQu
                 depth={0}
                 childrenOf={childrenOf}
                 onTaskClick={onTaskClick}
+                selectedIds={selectedIds}
+                onToggleOne={onToggleOne}
               />
             ))}
 
@@ -159,7 +305,7 @@ const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQu
   );
 };
 
-const TaskRow = ({ task, depth, childrenOf, onTaskClick }) => {
+const TaskRow = ({ task, depth, childrenOf, onTaskClick, selectedIds, onToggleOne }) => {
   const [expanded, setExpanded] = useState(false);
   const children = childrenOf.get(task.id) || [];
   const hasChildren = children.length > 0;
@@ -170,9 +316,17 @@ const TaskRow = ({ task, depth, childrenOf, onTaskClick }) => {
     <>
       <div
         onClick={() => onTaskClick(task)}
-        className="grid grid-cols-[1fr_auto] md:grid-cols-[1fr_130px_120px_110px] gap-2 px-4 py-2.5 items-center hover:bg-muted/40 transition-colors cursor-pointer group"
+        className="grid grid-cols-[1fr_auto] md:grid-cols-[24px_1fr_130px_120px_110px] gap-2 px-4 py-2.5 items-center hover:bg-muted/40 transition-colors cursor-pointer group"
         style={{ paddingLeft: depth ? `${16 + depth * 24}px` : undefined }}
       >
+        <input
+          type="checkbox"
+          checked={selectedIds?.has(task.id) || false}
+          onClick={(e) => e.stopPropagation()}
+          onChange={() => onToggleOne?.(task.id)}
+          className="hidden md:block rounded border-border accent-primary cursor-pointer"
+          aria-label={`Select ${task.title}`}
+        />
         {/* Name cell */}
         <div className="flex items-center gap-1.5 min-w-0">
           {hasChildren ? (
@@ -254,6 +408,8 @@ const TaskRow = ({ task, depth, childrenOf, onTaskClick }) => {
           depth={depth + 1}
           childrenOf={childrenOf}
           onTaskClick={onTaskClick}
+          selectedIds={selectedIds}
+          onToggleOne={onToggleOne}
         />
       ))}
     </>
