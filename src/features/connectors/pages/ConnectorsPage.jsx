@@ -72,6 +72,8 @@ export default function ConnectorsPage() {
     );
   }, [mcpEndpoint, revealedToken]);
 
+  const unwrap = (res) => res?.data?.data ?? res?.data;
+
   const loadData = async () => {
     setLoading(true);
     try {
@@ -79,8 +81,10 @@ export default function ConnectorsPage() {
         apiClient.get('/connectors/scopes'),
         apiClient.get('/connectors/tokens'),
       ]);
-      setScopes(Array.isArray(scopesRes?.data) ? scopesRes.data : []);
-      setTokens(Array.isArray(tokensRes?.data) ? tokensRes.data : []);
+      const scopeList = unwrap(scopesRes);
+      const tokenList = unwrap(tokensRes);
+      setScopes(Array.isArray(scopeList) ? scopeList : []);
+      setTokens(Array.isArray(tokenList) ? tokenList : []);
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to load connectors & tokens');
     } finally {
@@ -128,7 +132,7 @@ export default function ConnectorsPage() {
         permissions: selectedScopes,
         expiresInDays: expiresInDays || undefined,
       });
-      setRevealedToken(res.data);
+      setRevealedToken(unwrap(res));
       setName('');
       toast.success('Connector token created');
       await loadData();
