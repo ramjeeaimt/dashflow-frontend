@@ -273,7 +273,7 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
           isCompanyAdmin && { key: 'subscription', label: 'Subscription', icon: 'CreditCard', path: '/subscription', alwaysShow: true },
           isCompanyAdmin && { key: 'roles', label: 'Roles & Permissions', icon: 'ShieldCheck', path: '/settings/roles', alwaysShow: true },
           isCompanyAdmin && { key: 'user-permissions', label: 'User Permissions', icon: 'UserCog', path: '/settings/user-permissions', alwaysShow: true },
-          isCompanyAdmin && { key: 'connectors', label: 'Connectors & MCP', icon: 'Plug', path: '/connectors', alwaysShow: true },
+          { key: 'connectors', label: 'Connectors & MCP', icon: 'Plug', path: '/connectors', alwaysShow: true },
         ].filter(Boolean),
       },
     ].filter(Boolean);
@@ -449,6 +449,20 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
         >
           <Icon name="Sparkles" size={16} />
           <span className="text-[10px] leading-tight">Copilot</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleLeafNavigation('/connectors')}
+          className={`w-full flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl transition-colors ${
+            isPathActive('/connectors')
+              ? 'bg-primary/12 text-primary font-semibold'
+              : 'text-sidebar-muted hover:bg-muted/70 hover:text-sidebar-foreground'
+          }`}
+          title="Connectors & Token Settings"
+        >
+          <Icon name="Settings" size={16} />
+          <span className="text-[10px] leading-tight">Tokens</span>
         </button>
 
         {!mobile && (
