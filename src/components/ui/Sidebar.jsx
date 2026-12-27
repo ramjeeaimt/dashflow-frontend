@@ -504,7 +504,8 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
           ) : (
             currentRailGroup.createLabel &&
             currentRailGroup.createPath &&
-            (currentRailGroup.key !== 'work' || isCompanyAdmin || can('manage', 'project')) && (
+            (currentRailGroup.key !== 'work' || isCompanyAdmin || can('manage', 'project')) &&
+            (currentRailGroup.key !== 'people' || isCompanyAdmin || can('create', 'employee')) && (
               <button
                 type="button"
                 onClick={() => handleLeafNavigation(currentRailGroup.createPath)}
@@ -582,6 +583,140 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
     );
   };
 
+  const renderSimpleEmployeeSidebar = (mobile = false) => {
+    const collapsed = !mobile && isCollapsed;
+    return (
+      <div className="w-full h-full flex flex-col bg-sidebar">
+        {/* Header */}
+        <div className={`h-14 shrink-0 px-3 border-b border-sidebar-border/70 flex items-center ${collapsed ? 'justify-center' : 'justify-between gap-2'}`}>
+          <button
+            type="button"
+            onClick={() => handleLeafNavigation('/dashboard')}
+            className="flex items-center gap-2 min-w-0"
+            title="Dashflow"
+          >
+            {collapsed ? <BrandGlyph size={28} /> : <BrandMark />}
+          </button>
+          {mobile ? (
+            <button
+              type="button"
+              onClick={onMobileClose}
+              aria-label="Close menu"
+              className="p-1.5 text-sidebar-muted hover:bg-muted hover:text-sidebar-foreground rounded-lg"
+            >
+              <Icon name="X" size={18} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              className="p-1.5 rounded-lg text-sidebar-muted hover:bg-muted/70 hover:text-sidebar-foreground transition-colors"
+              aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            >
+              <Icon name={isCollapsed ? 'PanelLeftOpen' : 'PanelLeftClose'} size={15} />
+            </button>
+          )}
+        </div>
+
+        {/* Single-pane employee navigation */}
+        <nav
+          ref={mobile ? undefined : desktopNavRef}
+          onScroll={mobile ? undefined : handleScroll}
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2.5 py-3 space-y-4 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+        >
+          {normalizedSections.map((section) => (
+            <div key={section.key} className="space-y-1">
+              {!collapsed && (
+                <p className="px-2 text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted/80">
+                  {section.label}
+                </p>
+              )}
+              <div className="space-y-0.5">
+                {section.items.map((item) => {
+                  const active = isPathActive(item.path);
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => handleLeafNavigation(item.path)}
+                      title={collapsed ? item.label : undefined}
+                      className={`w-full flex items-center ${collapsed ? 'justify-center px-1.5 py-2' : 'gap-2.5 px-2.5 py-1.5'} rounded-lg text-xs leading-snug transition-colors ${
+                        active
+                          ? 'bg-primary/12 text-primary font-semibold'
+                          : 'text-sidebar-foreground/80 hover:bg-muted/70 hover:text-sidebar-foreground font-normal'
+                      }`}
+                    >
+                      <Icon
+                        name={item.icon}
+                        size={16}
+                        strokeWidth={active ? 2.2 : 1.75}
+                        className="shrink-0"
+                      />
+                      {!collapsed && <span className="truncate">{item.label}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        {/* Bottom quick actions + User profile */}
+        <div className="shrink-0 p-2 border-t border-sidebar-border/70 space-y-1.5">
+          {!collapsed && (
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleLeafNavigation('/assistant')}
+                className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg border border-sidebar-border/80 text-[11px] font-medium text-sidebar-foreground/80 hover:bg-muted/70 transition-colors"
+                title="Ask Dashflow AI"
+              >
+                <Icon name="Sparkles" size={13} className="text-primary" />
+                <span>Copilot</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleLeafNavigation('/connectors')}
+                className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg border text-[11px] font-medium transition-colors ${
+                  isPathActive('/connectors')
+                    ? 'border-primary/40 bg-primary/10 text-primary'
+                    : 'border-sidebar-border/80 text-sidebar-foreground/80 hover:bg-muted/70'
+                }`}
+                title="Connectors & Tokens"
+              >
+                <Icon name="Settings" size={13} />
+                <span>Tokens</span>
+              </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => handleLeafNavigation('/profile')}
+            className={`w-full flex items-center ${collapsed ? 'justify-center' : 'gap-2'} rounded-xl px-2 py-1.5 hover:bg-muted/70 transition-colors text-left`}
+          >
+            <div className="w-7 h-7 rounded-full bg-primary/15 text-primary text-[11px] font-bold flex items-center justify-center shrink-0">
+              {initials}
+            </div>
+            {!collapsed && (
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold text-sidebar-foreground truncate leading-tight">
+                  {userName}
+                </p>
+                <p className="text-[10px] text-sidebar-muted truncate leading-tight">
+                  {companyLabel}
+                </p>
+              </div>
+            )}
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  const isSimpleEmployee = Boolean(user) && !isAdmin && !isPlatformAdmin;
+
   return (
     <>
       <div
@@ -597,13 +732,29 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
           isMobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {renderRail(true)}
-        {renderSubPanel(true)}
+        {isSimpleEmployee ? (
+          renderSimpleEmployeeSidebar(true)
+        ) : (
+          <>
+            {renderRail(true)}
+            {renderSubPanel(true)}
+          </>
+        )}
       </aside>
 
-      <aside className="hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:z-50 lg:w-60 lg:h-screen bg-sidebar text-sidebar-foreground border-r border-sidebar-border/80 overflow-hidden">
-        {renderRail(false)}
-        {!isCollapsed && renderSubPanel(false)}
+      <aside
+        className={`hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:z-50 ${
+          isCollapsed ? 'lg:w-16' : 'lg:w-60'
+        } lg:h-screen bg-sidebar text-sidebar-foreground border-r border-sidebar-border/80 overflow-hidden transition-all duration-200`}
+      >
+        {isSimpleEmployee ? (
+          renderSimpleEmployeeSidebar(false)
+        ) : (
+          <>
+            {renderRail(false)}
+            {!isCollapsed && renderSubPanel(false)}
+          </>
+        )}
       </aside>
     </>
   );
