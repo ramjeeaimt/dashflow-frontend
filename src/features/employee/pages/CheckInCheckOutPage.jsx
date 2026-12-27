@@ -12,8 +12,31 @@ const QuickAttendance = () => {
   const [todayAttendance, setTodayAttendance] = useState(null);
   const [employee, setEmployee] = useState(null);
   const [location, setLocation] = useState('');
+  const [coords, setCoords] = useState({ latitude: null, longitude: null });
+  const [geoLoading, setGeoLoading] = useState(false);
   const [notes, setNotes] = useState('');
   const { user, isAuthenticated } = useAuthStore();
+
+  const fetchDeviceGps = () => {
+    if (!navigator.geolocation) return;
+    setGeoLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        setCoords({ latitude, longitude });
+        setLocation(`${latitude.toFixed(6)}, ${longitude.toFixed(6)}`);
+        setGeoLoading(false);
+      },
+      () => {
+        setGeoLoading(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+    );
+  };
+
+  useEffect(() => {
+    fetchDeviceGps();
+  }, []);
 
   useEffect(() => {
     if (isAuthenticated && user?.id) {
@@ -47,13 +70,17 @@ const QuickAttendance = () => {
       alert('Attendance profile not found. Please contact your admin to link your account.');
       return;
     }
+    if (coords.latitude == null || coords.longitude == null) {
+      alert('Device GPS location is required. Please click "Get GPS" and allow location access.');
+      return;
+    }
 
     try {
       setLoading(true);
-      await attendanceService.checkIn(employee.id, location, notes);
+      const gpsLocation = `${coords.latitude.toFixed(6)}, ${coords.longitude.toFixed(6)}`;
+      await attendanceService.checkIn(employee.id, gpsLocation, notes, coords.latitude, coords.longitude);
       alert('Checked in successfully!');
       await fetchEmployeeAndAttendance();
-      setLocation('');
       setNotes('');
     } catch (err) {
       console.error('Error checking in:', err);
@@ -181,16 +208,26 @@ const QuickAttendance = () => {
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-2">
                     <MapPin className="inline h-4 w-4 mr-1" />
-                    Location (Optional)
+                    Location (Device GPS)
                   </label>
-                  <input
-                    type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="e.g., Office, Home, Client Site"
-                    className="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                    disabled={loading || (todayAttendance && todayAttendance.checkOutTime)}
-                  />
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={location}
+                      readOnly
+                      placeholder="Click Get GPS for device location..."
+                      className="w-full pl-4 pr-24 py-2 border border-border rounded-lg bg-muted/40 text-foreground cursor-not-allowed focus:outline-none"
+                      disabled={loading || (todayAttendance && todayAttendance.checkOutTime)}
+                    />
+                    <button
+                      type="button"
+                      onClick={fetchDeviceGps}
+                      disabled={geoLoading || (todayAttendance && todayAttendance.checkOutTime)}
+                      className="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-muted hover:bg-muted/80 text-xs font-medium text-foreground rounded-md transition-colors"
+                    >
+                      {geoLoading ? '...' : 'Get GPS'}
+                    </button>
+                  </div>
                 </div>
 
                 <div>

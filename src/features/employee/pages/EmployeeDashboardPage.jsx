@@ -173,31 +173,21 @@ const EmployeeDashboard = () => {
             return;
         }
 
-        if (!location) {
-            alert('Please click "Get GPS" or provide your location before Checking In.');
+        if (locationData.latitude == null || locationData.longitude == null) {
+            alert('Device GPS location is required. Please click "Get GPS" and allow location access.');
             return;
         }
 
         try {
             setLoading(true);
 
-            let lat = null;
-            let lng = null;
-            if (location && location.includes(',')) {
-                const parts = location.split(',');
-                if (parts.length === 2) {
-                    lat = parseFloat(parts[0].trim());
-                    lng = parseFloat(parts[1].trim());
-                }
-            }
+            const currentLat = locationData.latitude;
+            const currentLng = locationData.longitude;
+            const gpsLocation = `${currentLat.toFixed(6)}, ${currentLng.toFixed(6)}`;
 
-            const currentLat = locationData.latitude || lat;
-            const currentLng = locationData.longitude || lng;
-
-            await attendanceService.checkIn(employee.id, location || 'Office', notes, currentLat, currentLng);
+            await attendanceService.checkIn(employee.id, gpsLocation, notes, currentLat, currentLng);
             alert('Checked in successfully!');
             await fetchEmployeeAndData();
-            setLocation('');
             setNotes('');
         } catch (err) {
             console.error('Error checking in:', err);
@@ -213,25 +203,15 @@ const EmployeeDashboard = () => {
             return;
         }
 
-        if (!location) {
-            alert('Please click "Get GPS" or provide your location before Checking Out.');
+        if (locationData.latitude == null || locationData.longitude == null) {
+            alert('Device GPS location is required. Please click "Get GPS" and allow location access.');
             return;
         }
 
         try {
             setLoading(true);
-            let lat = null;
-            let lng = null;
-            if (location && location.includes(',')) {
-                const parts = location.split(',');
-                if (parts.length === 2) {
-                    lat = parseFloat(parts[0].trim());
-                    lng = parseFloat(parts[1].trim());
-                }
-            }
-
-            const currentLat = locationData.latitude || lat;
-            const currentLng = locationData.longitude || lng;
+            const currentLat = locationData.latitude;
+            const currentLng = locationData.longitude;
 
             await attendanceService.checkOut(todayAttendance.id, notes, currentLat, currentLng);
             alert('Checked out successfully!');
@@ -369,15 +349,15 @@ const EmployeeDashboard = () => {
                                         <div className="space-y-4">
                                             <div>
                                                 <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1.5 pl-1">
-                                                    Location
+                                                    Location (Device GPS)
                                                 </label>
                                                 <div className="relative">
                                                     <input
                                                         type="text"
                                                         value={location}
-                                                        onChange={(e) => setLocation(e.target.value)}
-                                                        placeholder="Enter location..."
-                                                        className="w-full pl-9 pr-24 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                                        readOnly
+                                                        placeholder="Click Get GPS for device location..."
+                                                        className="w-full pl-9 pr-24 py-2 text-sm border border-border rounded-lg bg-muted/40 text-foreground cursor-not-allowed focus:outline-none"
                                                         disabled={loading || (todayAttendance && todayAttendance.checkOutTime)}
                                                     />
                                                     <MapPin className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground/70" />
