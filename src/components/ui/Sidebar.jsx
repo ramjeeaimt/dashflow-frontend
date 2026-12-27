@@ -140,52 +140,17 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
       return [
         {
           key: 'overview',
-          label: 'Overview',
+          label: 'Menu',
           items: [
             { key: 'dashboard', label: 'Dashboard', icon: 'LayoutDashboard', path: '/dashboard', alwaysShow: true },
+            { key: 'my-tasks', label: 'My Tasks', icon: 'CheckSquare', path: '/task-management', alwaysShow: true },
             { key: 'team-chat', label: 'Team Chat', icon: 'MessageSquare', path: '/chat', alwaysShow: true },
-            { key: 'assistant', label: 'Ask Dashflow', icon: 'Sparkles', path: '/assistant', alwaysShow: true },
+            { key: 'quick-attendance', label: 'Attendance', icon: 'Clock3', path: '/employee-check-in-check-out', alwaysShow: true },
+            { key: 'my-leaves', label: 'Leaves', icon: 'CalendarDays', path: '/employee/leaves', alwaysShow: true },
+            { key: 'my-payroll', label: 'Payroll', icon: 'ReceiptText', path: '/employee/payroll', alwaysShow: true },
             { key: 'notifications', label: 'Notifications', icon: 'Bell', path: '/notifications', alwaysShow: true },
             isManager && { key: 'team-approvals', label: 'Team Approvals', icon: 'Inbox', path: '/hr/approvals', alwaysShow: true },
           ].filter(Boolean),
-        },
-        {
-          key: 'work',
-          label: 'Work',
-          items: [
-            { key: 'my-tasks', label: 'My Tasks', icon: 'CheckSquare', path: '/task-management', alwaysShow: true },
-            { key: 'quick-attendance', label: 'Quick Attendance', icon: 'Clock3', path: '/employee-check-in-check-out', alwaysShow: true },
-            { key: 'my-attendance', label: 'My Attendance', icon: 'CalendarCheck', path: '/employee-attendance', alwaysShow: true },
-            { key: 'my-leaves', label: 'My Leaves', icon: 'CalendarDays', path: '/employee/leaves', alwaysShow: true },
-            { key: 'holiday-calendar', label: 'Holiday Calendar', icon: 'Calendar', path: '/holiday-calendar', alwaysShow: true },
-          ],
-        },
-        {
-          key: 'people',
-          label: 'People & HR',
-          items: [
-            { key: 'my-hr', label: 'My HR Profile', icon: 'IdCard', path: '/my/hr', alwaysShow: true },
-            { key: 'my-documents', label: 'My Documents', icon: 'FolderOpen', path: '/employee/documents', alwaysShow: true },
-            { key: 'my-requests', label: 'My Requests', icon: 'ClipboardList', path: '/my/requests', alwaysShow: true },
-            { key: 'my-performance', label: 'My Performance', icon: 'Target', path: '/my/performance', alwaysShow: true },
-            { key: 'engage', label: 'Engage', icon: 'Megaphone', path: '/engage', alwaysShow: true },
-            { key: 'org-chart', label: 'Org Chart', icon: 'Network', path: '/org-chart', alwaysShow: true },
-            { key: 'resignation', label: 'Resignation', icon: 'LogOut', path: '/employee/resignation', alwaysShow: true },
-          ],
-        },
-        {
-          key: 'finance',
-          label: 'Pay',
-          items: [
-            { key: 'my-payroll', label: 'My Payroll', icon: 'ReceiptText', path: '/employee/payroll', alwaysShow: true },
-          ],
-        },
-        {
-          key: 'administration',
-          label: 'Account',
-          items: [
-            { key: 'profile', label: 'Profile', icon: 'UserCircle2', path: '/profile', alwaysShow: true },
-          ],
         },
       ];
     }
