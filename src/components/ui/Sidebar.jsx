@@ -105,12 +105,16 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
   const isSystemAdmin = isSystemAdminUser(user);
   const isPlatformAdmin = isPlatformSuperAdmin(user);
   const isCompanyAdmin = isSystemAdmin || hasRole(user, ROLES.ADMIN);
-  const isAdmin =
+  const hasElevatedRole =
     isCompanyAdmin ||
-    hasRole(user, ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.HR_MANAGER) ||
-    hasNonEmployeeRole(user) ||
-    (user?.permissions && user.permissions.length > 0) ||
-    isGlobalOwner;
+    isSystemAdmin ||
+    isPlatformAdmin ||
+    isGlobalOwner ||
+    hasRole(user, ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.HR_MANAGER, ROLES.FINANCE) ||
+    hasNonEmployeeRole(user);
+  const isAdmin =
+    hasElevatedRole ||
+    (user?.permissions && user.permissions.length > 0);
 
   const canAccess = (permission, alwaysShow = false) => {
     if (alwaysShow) return true;
@@ -136,7 +140,7 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
       return [systemAdminSection];
     }
 
-    if (!isAdmin) {
+    if (!hasElevatedRole) {
       return [
         {
           key: 'overview',
@@ -680,7 +684,7 @@ const Sidebar = ({ isMobileOpen = false, onMobileClose }) => {
     );
   };
 
-  const isSimpleEmployee = Boolean(user) && !isAdmin && !isPlatformAdmin;
+  const isSimpleEmployee = Boolean(user) && !hasElevatedRole;
 
   return (
     <>
