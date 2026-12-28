@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { DetailSkeleton } from "../../../components/ui/Skeleton";
 import { useParams, useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
 import {
   ArrowLeft,
   Pencil,
@@ -12,11 +13,18 @@ import {
   CalendarClock,
   Users,
   Wallet,
+  LayoutDashboard,
+  CheckSquare,
 } from "lucide-react";
 import apiClient from "../../../api/client";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import Sidebar from "../../../components/ui/Sidebar";
 import Header from "../../../components/ui/Header";
+import useAuthStore from "../../../store/useAuthStore";
+import { taskService } from "../../../services/task.service";
+import TaskListView from "../../tasks/components/TaskListView";
+import TaskDetailDrawer from "../../tasks/components/TaskDetailDrawer";
+import { loadStatuses, apiError } from "../../tasks/taskConstants";
 import {
   decorateProject,
   HEALTH_META,
@@ -27,13 +35,34 @@ import {
   initials,
 } from "../projectUtils";
 
+const TABS = [
+  { key: "overview", label: "Overview", icon: LayoutDashboard },
+  { key: "tasks", label: "Tasks", icon: CheckSquare },
+  { key: "finance", label: "Finance", icon: Wallet },
+  { key: "team", label: "Team", icon: Users },
+];
+
 const ProjectDetails = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const { user } = useAuthStore();
   const [project, setProject] = useState(null);
+  const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("overview");
+  const [openTaskId, setOpenTaskId] = useState(null);
+  const [statuses] = useState(() => loadStatuses(user?.company?.id));
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  const loadTasks = useCallback(async () => {
+    try {
+      const data = await taskService.list({ projectId: id });
+      setTasks(Array.isArray(data) ? data : []);
+    } catch {
+      setTasks([]);
+    }
+  }, [id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -53,12 +82,88 @@ const ProjectDetails = () => {
     };
 
     fetchProject();
+    loadTasks();
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, loadTasks]);
+
+  const handleQuickAdd = async ({ title, status }) => {
+    try {
+      await taskService.create({ title, status: status || "todo", projectId: id });
+      await loadTasks();
+      return true;
+    } catch (err) {
+      toast.error(apiError(err, "Could not add the task."));
+      return false;
+    }
+  };
+
+  const handleInlineUpdate = async (taskId, payload) => {
+    try {
+      const updated = await taskService.update(taskId, payload);
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, ...updated } : t)));
+      toast.success("Task updated");
+      return true;
+    } catch (err) {
+      toast.error(apiError(err, "Could not update task."));
+      return false;
+    }
+  };
 
   const health = project ? HEALTH_META[project.health] : null;
+
+  // Merge explicitly assigned project members with anyone assigned to a task
+  // in this project (deduplicating by id or email so nobody appears twice).
+  const teamMembers = useMemo(() => {
+    const map = new Map();
+    const seenEmails = new Set();
+
+    const addMember = (m) => {
+      if (!m) return;
+      const id = m.id || m.userId || null;
+      const email = String(m.email || m.user?.email || "").trim().toLowerCase();
+      const name = String(
+        m.name ||
+          (m.user
+            ? `${m.user.firstName || ""} ${m.user.lastName || ""}`.trim()
+            : "") ||
+          email ||
+          "",
+      ).trim();
+      if (!id && !email && !name) return;
+      const key = id || email || name.toLowerCase();
+      if (map.has(key)) return;
+      if (email && seenEmails.has(email)) return;
+      if (email) seenEmails.add(email);
+      map.set(key, {
+        id: key,
+        name: name || "Team member",
+        email: m.email || m.user?.email || "",
+        designation: m.designation || m.role || "",
+        avatar: m.avatar || null,
+      });
+    };
+
+    for (const member of project?.assignedEmployees || []) {
+      addMember(member);
+    }
+
+    for (const task of tasks || []) {
+      const assignees = Array.isArray(task.assignees) && task.assignees.length
+        ? task.assignees
+        : task.assignee
+        ? [task.assignee]
+        : task.assigneeId || task.assigneeName
+        ? [{ id: task.assigneeId, name: task.assigneeName, avatar: task.assigneeAvatar }]
+        : [];
+      for (const person of assignees) {
+        addMember(person);
+      }
+    }
+
+    return [...map.values()];
+  }, [project, tasks]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -138,122 +243,194 @@ const ProjectDetails = () => {
                 </div>
               </div>
 
-              {/* Key figures */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-                <Stat
-                  icon={<Wallet size={14} />}
-                  label="Contract value"
-                  value={formatCurrency(project.totalPayment)}
-                />
-                <Stat
-                  icon={<Wallet size={14} />}
-                  label="Outstanding"
-                  value={formatCurrency(project.outstandingPayment)}
-                  emphasis={project.outstandingPayment > 0 ? "text-error" : undefined}
-                />
-                <Stat
-                  icon={<CalendarClock size={14} />}
-                  label="Deadline"
-                  value={formatDate(project.deadline)}
-                  hint={deadlineLabel(project)}
-                  hintClass={health.text}
-                />
-                <Stat
-                  icon={<Users size={14} />}
-                  label="Team size"
-                  value={project.assignedEmployees.length}
-                />
+              {/* Tabs */}
+              <div className="flex items-center gap-1 border-b border-border overflow-x-auto">
+                {TABS.map((tab) => {
+                  const Icon = tab.icon;
+                  const active = activeTab === tab.key;
+                  const badge =
+                    tab.key === "tasks"
+                      ? tasks.length
+                      : tab.key === "team"
+                      ? teamMembers.length
+                      : null;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setActiveTab(tab.key)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap -mb-px ${
+                        active
+                          ? "border-primary text-primary"
+                          : "border-transparent text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <Icon size={14} />
+                      <span>{tab.label}</span>
+                      {badge !== null && (
+                        <span
+                          className={`px-1.5 py-0.5 rounded-full text-[10px] leading-none ${
+                            active
+                              ? "bg-primary/10 text-primary"
+                              : "bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          {badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-start">
-                {/* Main column */}
-                <div className="lg:col-span-2 space-y-3">
-                  <Card title="Overview">
-                    {project.description ? (
-                      <p className="text-xs text-foreground leading-relaxed">
-                        {project.description}
-                      </p>
-                    ) : (
-                      <p className="text-xs text-muted-foreground">
-                        No description added yet.
-                      </p>
-                    )}
+              {activeTab === "overview" && (
+                <>
+                  {/* Key figures */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                    <Stat
+                      icon={<Wallet size={14} />}
+                      label="Contract value"
+                      value={formatCurrency(project.totalPayment)}
+                    />
+                    <Stat
+                      icon={<Wallet size={14} />}
+                      label="Outstanding"
+                      value={formatCurrency(project.outstandingPayment)}
+                      emphasis={project.outstandingPayment > 0 ? "text-error" : undefined}
+                    />
+                    <Stat
+                      icon={<CalendarClock size={14} />}
+                      label="Deadline"
+                      value={formatDate(project.deadline)}
+                      hint={deadlineLabel(project)}
+                      hintClass={health.text}
+                    />
+                    <Stat
+                      icon={<Users size={14} />}
+                      label="Team size"
+                      value={teamMembers.length}
+                    />
+                  </div>
 
-                    <dl className="grid grid-cols-2 gap-x-4 gap-y-2 mt-3 pt-3 border-t-[0.5px] border-border">
-                      <Field
-                        icon={<Calendar size={14} />}
-                        label="Start date"
-                        value={formatDate(project.assigningDate)}
-                      />
-                      <Field
-                        icon={<CalendarClock size={14} />}
-                        label="Deadline"
-                        value={formatDate(project.deadline)}
-                      />
-                      <Field label="Phase" value={project.phase || "Planning"} />
-                      <Field
-                        label="Status"
-                        value={project.derivedStatus || project.status || "active"}
-                      />
-                    </dl>
-                  </Card>
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-start">
+                    {/* Main column */}
+                    <div className="lg:col-span-2 space-y-3">
+                      <Card title="Overview">
+                        {project.description ? (
+                          <p className="text-xs text-foreground leading-relaxed">
+                            {project.description}
+                          </p>
+                        ) : (
+                          <p className="text-xs text-muted-foreground">
+                            No description added yet.
+                          </p>
+                        )}
 
-                  <Card title="Team" count={project.assignedEmployees.length}>
-                    {project.assignedEmployees.length === 0 ? (
-                      <p className="text-sm text-muted-foreground italic">
-                        Nobody assigned to this project yet.
-                      </p>
-                    ) : (
-                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                        {project.assignedEmployees.map((member) => (
-                          <li
-                            key={member.id}
-                            className="flex items-center gap-2 px-2.5 py-1.5 rounded-md border-[0.5px] border-border"
-                          >
-                            <div className="w-7 h-7 rounded-full bg-muted overflow-hidden flex items-center justify-center text-[10px] font-medium text-muted-foreground shrink-0">
-                              {member.avatar ? (
-                                <img
-                                  src={member.avatar}
-                                  alt={member.name}
-                                  className="w-full h-full object-cover"
-                                />
-                              ) : (
-                                initials(member.name)
-                              )}
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-xs font-medium text-foreground truncate">
-                                {member.name}
-                              </p>
-                              <p className="text-xs text-muted-foreground truncate">
-                                {member.designation || member.email || "Team member"}
-                              </p>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </Card>
+                        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 mt-3 pt-3 border-t-[0.5px] border-border">
+                          <Field
+                            icon={<Calendar size={14} />}
+                            label="Start date"
+                            value={formatDate(project.assigningDate)}
+                          />
+                          <Field
+                            icon={<CalendarClock size={14} />}
+                            label="Deadline"
+                            value={formatDate(project.deadline)}
+                          />
+                          <Field label="Phase" value={project.phase || "Planning"} />
+                          <Field
+                            label="Status"
+                            value={project.derivedStatus || project.status || "active"}
+                          />
+                        </dl>
+                      </Card>
 
-                  <Card title="Links">
-                    <div className="divide-y-[0.5px] divide-border -my-1">
-                      <LinkRow
-                        icon={<Github size={15} />}
-                        label="Repository"
-                        url={project.githubLink}
-                      />
-                      <LinkRow
-                        icon={<ExternalLink size={15} />}
-                        label="Live deployment"
-                        url={project.deploymentLink}
-                      />
+                      <Card title="Links">
+                        <div className="divide-y-[0.5px] divide-border -my-1">
+                          <LinkRow
+                            icon={<Github size={15} />}
+                            label="Repository"
+                            url={project.githubLink}
+                          />
+                          <LinkRow
+                            icon={<ExternalLink size={15} />}
+                            label="Live deployment"
+                            url={project.deploymentLink}
+                          />
+                        </div>
+                      </Card>
                     </div>
-                  </Card>
-                </div>
 
-                {/* Side column */}
+                    {/* Side column */}
+                    <div className="space-y-3">
+                      <Card title="Client">
+                        <p className="text-sm font-medium text-foreground">
+                          {project.clientName || "Not specified"}
+                        </p>
+                        <div className="mt-2 space-y-1.5">
+                          <ContactRow
+                            icon={<Mail size={14} />}
+                            value={project.clientEmail}
+                            href={
+                              project.clientEmail ? `mailto:${project.clientEmail}` : null
+                            }
+                          />
+                          <ContactRow
+                            icon={<Phone size={14} />}
+                            value={project.contactInfo}
+                            href={
+                              project.contactInfo ? `tel:${project.contactInfo}` : null
+                            }
+                          />
+                        </div>
+                        {project.clientEmail && (
+                          <a
+                            href={`mailto:${project.clientEmail}`}
+                            className="mt-3 h-8 w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-foreground bg-muted rounded-md hover:bg-border transition-colors"
+                          >
+                            <Mail size={15} />
+                            Email client
+                          </a>
+                        )}
+                      </Card>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {activeTab === "tasks" && (
+                <TaskListView
+                  tasks={tasks}
+                  statuses={statuses}
+                  groupBy="status"
+                  onTaskClick={(t) => setOpenTaskId(t.id)}
+                  onQuickAdd={handleQuickAdd}
+                  onTaskUpdate={handleInlineUpdate}
+                />
+              )}
+
+              {activeTab === "finance" && (
                 <div className="space-y-3">
-                  <Card title="Payment">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <Stat
+                      icon={<Wallet size={14} />}
+                      label="Contract value"
+                      value={formatCurrency(project.totalPayment)}
+                    />
+                    <Stat
+                      icon={<Wallet size={14} />}
+                      label="Collected"
+                      value={formatCurrency(project.paymentReceived)}
+                      emphasis="text-success"
+                    />
+                    <Stat
+                      icon={<Wallet size={14} />}
+                      label="Outstanding"
+                      value={formatCurrency(project.outstandingPayment)}
+                      emphasis={project.outstandingPayment > 0 ? "text-error" : "text-success"}
+                    />
+                  </div>
+                  <Card title="Payment Progress">
                     <div className="flex items-baseline justify-between mb-1.5">
                       <span className="text-base font-medium text-foreground tracking-tight">
                         {formatCurrency(project.paymentReceived)}
@@ -262,7 +439,7 @@ const ProjectDetails = () => {
                         of {formatCurrency(project.totalPayment)}
                       </span>
                     </div>
-                    <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
                       <div
                         className="h-full bg-success rounded-full transition-all duration-500"
                         style={{ width: `${project.paymentProgress}%` }}
@@ -285,43 +462,62 @@ const ProjectDetails = () => {
                       </span>
                     </div>
                   </Card>
-
-                  <Card title="Client">
-                    <p className="text-sm font-medium text-foreground">
-                      {project.clientName || "Not specified"}
-                    </p>
-                    <div className="mt-2 space-y-1.5">
-                      <ContactRow
-                        icon={<Mail size={14} />}
-                        value={project.clientEmail}
-                        href={
-                          project.clientEmail ? `mailto:${project.clientEmail}` : null
-                        }
-                      />
-                      <ContactRow
-                        icon={<Phone size={14} />}
-                        value={project.contactInfo}
-                        href={
-                          project.contactInfo ? `tel:${project.contactInfo}` : null
-                        }
-                      />
-                    </div>
-                    {project.clientEmail && (
-                      <a
-                        href={`mailto:${project.clientEmail}`}
-                        className="mt-3 h-8 w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-foreground bg-muted rounded-md hover:bg-border transition-colors"
-                      >
-                        <Mail size={15} />
-                        Email client
-                      </a>
-                    )}
-                  </Card>
                 </div>
-              </div>
+              )}
+
+              {activeTab === "team" && (
+                <Card title="Team" count={teamMembers.length}>
+                  {teamMembers.length === 0 ? (
+                    <p className="text-xs text-muted-foreground italic">
+                      Nobody assigned to this project yet.
+                    </p>
+                  ) : (
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                      {teamMembers.map((member) => (
+                        <li
+                          key={member.id}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-md border-[0.5px] border-border"
+                        >
+                          <div className="w-8 h-8 rounded-full bg-muted overflow-hidden flex items-center justify-center text-xs font-medium text-muted-foreground shrink-0">
+                            {member.avatar ? (
+                              <img
+                                src={member.avatar}
+                                alt={member.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              initials(member.name)
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-medium text-foreground truncate">
+                              {member.name}
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate">
+                              {member.designation || member.email || "Team member"}
+                            </p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Card>
+              )}
             </div>
           )}
         </div>
       </main>
+
+      {openTaskId && (
+        <TaskDetailDrawer
+          taskId={openTaskId}
+          onClose={() => setOpenTaskId(null)}
+          onChanged={loadTasks}
+          onOpenTask={(nextId) => setOpenTaskId(nextId)}
+          canCreate
+          statuses={statuses}
+        />
+      )}
     </div>
   );
 };

@@ -19,6 +19,10 @@ import TaskFormModal from '../components/TaskFormModal';
 import StatusManagerModal from '../components/StatusManagerModal';
 import { apiError, initials, loadStatuses, saveStatuses } from '../taskConstants';
 import TaskDetailDrawer from '../components/TaskDetailDrawer';
+import ProjectSpacesPanel, {
+  loadCustomProjectGroups,
+  saveCustomProjectGroups,
+} from '../components/ProjectSpacesPanel';
 import { PageSkeleton } from '../../../components/ui/Skeleton';
 
 const VIEWS = [
@@ -43,6 +47,8 @@ const TaskBoardPage = () => {
 
   const [search, setSearch] = useState('');
   const [projectFilter, setProjectFilter] = useState('');
+  const [groupFilter, setGroupFilter] = useState('');
+  const [customGroups, setCustomGroups] = useState(() => loadCustomProjectGroups(user?.company?.id));
   const [assigneeFilter, setAssigneeFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [dueFilter, setDueFilter] = useState('');
@@ -178,6 +184,7 @@ const TaskBoardPage = () => {
       if (assigneeFilter === '__unassigned__' && taskAssigneeIds.length > 0) return false;
       if (assigneeFilter && assigneeFilter !== '__unassigned__' && !taskAssigneeIds.includes(assigneeFilter)) return false;
       if (statusFilter && t.status !== statusFilter) return false;
+      if (groupFilter && !(Array.isArray(t.tags) && t.tags.includes(groupFilter))) return false;
       if (priorityFilter && t.priority !== priorityFilter) return false;
       if (mineOnly && !t.isMine) return false;
       if (dueFilter === 'overdue' && !(t.isOverdue && t.status !== 'done')) return false;
@@ -192,17 +199,28 @@ const TaskBoardPage = () => {
       if (dueFilter === 'none' && t.deadline) return false;
       return true;
     });
-  }, [tasks, search, assigneeFilter, statusFilter, dueFilter, priorityFilter, mineOnly]);
+  }, [tasks, search, assigneeFilter, statusFilter, groupFilter, dueFilter, priorityFilter, mineOnly]);
 
-  const hasActiveFilters = Boolean(search || projectFilter || assigneeFilter || statusFilter || dueFilter || priorityFilter || mineOnly);
+  const hasActiveFilters = Boolean(search || projectFilter || groupFilter || assigneeFilter || statusFilter || dueFilter || priorityFilter || mineOnly);
   const clearFilters = () => {
     setSearch('');
     setProjectFilter('');
+    setGroupFilter('');
     setAssigneeFilter('');
     setStatusFilter('');
     setDueFilter('');
     setPriorityFilter('');
     setMineOnly(false);
+  };
+
+  const handleAddGroup = (projectId, groupName) => {
+    setCustomGroups((prev) => {
+      const existing = prev[projectId] || [];
+      if (existing.includes(groupName)) return prev;
+      const next = { ...prev, [projectId]: [...existing, groupName] };
+      saveCustomProjectGroups(user?.company?.id, next);
+      return next;
+    });
   };
 
   const counts = useMemo(
@@ -248,6 +266,7 @@ const TaskBoardPage = () => {
         status: status || 'todo',
         parentTaskId: parentTaskId || undefined,
         projectId: projectId || projectFilter || undefined,
+        tags: groupFilter ? [groupFilter] : undefined,
       });
       await loadTasks();
       return true;
@@ -306,7 +325,7 @@ const TaskBoardPage = () => {
   };
 
   const selectClass =
-    'h-8 px-2.5 bg-card border border-border rounded-md text-xs text-foreground focus:border-primary focus:ring-1 focus:ring-ring outline-none transition-colors';
+    'h-8 pl-2.5 pr-8 bg-card border border-border rounded-md text-xs text-foreground focus:border-primary focus:ring-1 focus:ring-ring outline-none transition-colors';
 
   return (
     <div className="min-h-screen bg-background">
@@ -472,10 +491,27 @@ const TaskBoardPage = () => {
             </div>
           )}
 
-          {/* Content */}
+          {/* Content with Spaces sidebar */}
           {loading ? (
             <PageSkeleton />
-          ) : filtered.length === 0 ? (
+          ) : (
+            <div className="flex flex-col lg:flex-row gap-4 items-start">
+              <ProjectSpacesPanel
+                workspaceName={user?.company?.name}
+                companyId={user?.company?.id}
+                projects={projects}
+                tasks={tasks}
+                selectedProjectId={projectFilter}
+                selectedGroup={groupFilter}
+                customGroups={customGroups}
+                onAddGroup={handleAddGroup}
+                onSelect={(pid, grp) => {
+                  setProjectFilter(pid);
+                  setGroupFilter(grp);
+                }}
+              />
+              <div className="flex-1 min-w-0 w-full">
+                {filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center mb-4">
                 <CheckSquare size={22} className="text-muted-foreground" />
@@ -534,6 +570,9 @@ const TaskBoardPage = () => {
             />
           ) : (
             <TaskCalendar tasks={topLevel} onTaskClick={(t) => setOpenTaskId(t.id)} />
+          )}
+              </div>
+            </div>
           )}
         </div>
       </main>
