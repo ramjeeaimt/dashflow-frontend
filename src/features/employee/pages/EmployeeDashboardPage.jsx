@@ -6,6 +6,8 @@ import attendanceService from '../../../services/attendance.service';
 import employeeService from '../../../services/employee.service';
 import overtimeService from '../../../services/overtime.service';
 import holidayService from '../../../services/holiday.service';
+import { taskService } from '../../../services/task.service';
+import { projectService } from '../../../services/project.service';
 import { usePayrollStore } from '../../../store/payrollStore';
 import useAuthStore from '../../../store/useAuthStore';
 import {
@@ -59,6 +61,26 @@ const EmployeeDashboard = () => {
     const [holidaysList, setHolidaysList] = useState(
         Array.isArray(user?.company?.holidays) ? user.company.holidays : []
     );
+    const [assignedTasks, setAssignedTasks] = useState([]);
+    const [assignedProjects, setAssignedProjects] = useState([]);
+
+    useEffect(() => {
+        const loadWorkSummary = async () => {
+            const compId = user?.company?.id || user?.companyId;
+            if (!isAuthenticated || !compId) return;
+            const [tRes, pRes] = await Promise.allSettled([
+                taskService.list({ mine: true }),
+                projectService.getAll(compId),
+            ]);
+            if (tRes.status === 'fulfilled' && Array.isArray(tRes.value)) {
+                setAssignedTasks(tRes.value);
+            }
+            if (pRes.status === 'fulfilled' && Array.isArray(pRes.value)) {
+                setAssignedProjects(pRes.value);
+            }
+        };
+        loadWorkSummary();
+    }, [isAuthenticated, user?.company?.id, user?.companyId]);
 
     useEffect(() => {
         const loadHolidays = async () => {
@@ -466,58 +488,99 @@ const EmployeeDashboard = () => {
                             />
                         </div>
 
-                        {/* Right column: payslip + attendance history */}
-                        <div className="lg:col-span-1 space-y-6">
-                            {/* Latest payslip card */}
+                        {/* Right column: assigned projects, assigned tasks, upcoming holidays, attendance history */}
+                        <div className="lg:col-span-1 space-y-4">
+                            {/* Assigned Tasks */}
                             <div className="bg-card rounded-xl shadow-sm border border-border overflow-hidden">
-                                <div className="p-5 border-b border-border flex items-center justify-between">
-                                    <h2 className="font-semibold flex items-center">
-                                        <Icon name="Receipt" size={18} className="mr-2 text-primary" />
-                                        Latest payslip
+                                <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+                                    <h2 className="font-semibold flex items-center text-sm">
+                                        <Icon name="CheckSquare" size={16} className="mr-2 text-primary" />
+                                        My Tasks
+                                        <span className="ml-1.5 text-[11px] font-medium text-muted-foreground">
+                                            ({assignedTasks.length})
+                                        </span>
                                     </h2>
                                     <button
-                                        onClick={() => navigate('/employee/payroll')}
+                                        onClick={() => navigate('/tasks')}
                                         className="text-xs text-primary hover:underline bg-transparent border-none cursor-pointer"
                                     >
                                         View all
                                     </button>
                                 </div>
-                                <div className="p-5">
-                                    {latestPayslip ? (
-                                        <div>
-                                            <div className="flex items-baseline justify-between mb-1">
-                                                <span className="text-sm text-muted-foreground">
-                                                    {monthNames[(latestPayslip.month || 1) - 1]} {latestPayslip.year}
-                                                </span>
-                                                <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${latestPayslip.status === 'paid' ? 'bg-success/10 text-success' : 'bg-primary/10 text-primary'}`}>
-                                                    {latestPayslip.status === 'paid' ? 'Paid' : 'Issued'}
-                                                </span>
-                                            </div>
-                                            <p className="font-data text-2xl font-semibold text-foreground tracking-tight">
-                                                ₹{Number(latestPayslip.netSalary ?? latestPayslip.netPay ?? 0).toLocaleString('en-IN')}
-                                            </p>
-                                            <p className="text-xs text-muted-foreground mt-0.5">Net pay</p>
-                                            <button
-                                                onClick={() => navigate('/employee/payroll')}
-                                                className="mt-4 w-full py-2 text-sm font-medium bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
-                                            >
-                                                <Icon name="Download" size={15} />
-                                                View payslip
-                                            </button>
-                                        </div>
+                                <div className="p-3">
+                                    {assignedTasks.length === 0 ? (
+                                        <p className="text-xs text-muted-foreground text-center py-3">
+                                            No tasks assigned yet.
+                                        </p>
                                     ) : (
-                                        <div className="py-6 text-center text-sm text-muted-foreground">
-                                            No payslip issued yet. It appears here once your admin finalizes payroll.
-                                        </div>
+                                        <ul className="space-y-1.5">
+                                            {assignedTasks.slice(0, 4).map((t) => (
+                                                <li
+                                                    key={t.id}
+                                                    onClick={() => navigate(`/tasks?task=${t.id}`)}
+                                                    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-md border border-border hover:bg-muted/40 cursor-pointer transition-colors"
+                                                >
+                                                    <span className="text-xs font-medium text-foreground truncate">
+                                                        {t.title}
+                                                    </span>
+                                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground capitalize shrink-0">
+                                                        {String(t.status || 'todo').replace('-', ' ')}
+                                                    </span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Assigned Projects */}
+                            <div className="bg-card rounded-xl shadow-sm border border-border overflow-hidden">
+                                <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+                                    <h2 className="font-semibold flex items-center text-sm">
+                                        <Icon name="FolderKanban" size={16} className="mr-2 text-primary" />
+                                        My Projects
+                                        <span className="ml-1.5 text-[11px] font-medium text-muted-foreground">
+                                            ({assignedProjects.length})
+                                        </span>
+                                    </h2>
+                                    <button
+                                        onClick={() => navigate('/tasks')}
+                                        className="text-xs text-primary hover:underline bg-transparent border-none cursor-pointer"
+                                    >
+                                        Open
+                                    </button>
+                                </div>
+                                <div className="p-3">
+                                    {assignedProjects.length === 0 ? (
+                                        <p className="text-xs text-muted-foreground text-center py-3">
+                                            No projects assigned yet.
+                                        </p>
+                                    ) : (
+                                        <ul className="space-y-1.5">
+                                            {assignedProjects.slice(0, 4).map((p) => (
+                                                <li
+                                                    key={p.id}
+                                                    onClick={() => navigate(`/tasks`)}
+                                                    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-md border border-border hover:bg-muted/40 cursor-pointer transition-colors"
+                                                >
+                                                    <span className="text-xs font-medium text-foreground truncate">
+                                                        {p.projectName || p.name || 'Untitled'}
+                                                    </span>
+                                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary capitalize shrink-0">
+                                                        {p.phase || p.status || 'active'}
+                                                    </span>
+                                                </li>
+                                            ))}
+                                        </ul>
                                     )}
                                 </div>
                             </div>
 
                             {/* Upcoming Holidays */}
                             <div className="bg-card rounded-xl shadow-sm border border-border overflow-hidden">
-                                <div className="p-4 border-b border-border flex items-center justify-between">
+                                <div className="px-4 py-3 border-b border-border flex items-center justify-between">
                                     <h2 className="font-semibold flex items-center text-sm">
-                                        <Icon name="CalendarDays" size={17} className="mr-2 text-primary" />
+                                        <Icon name="CalendarDays" size={16} className="mr-2 text-primary" />
                                         Upcoming Holidays
                                     </h2>
                                     <button

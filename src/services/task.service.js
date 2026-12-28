@@ -10,8 +10,13 @@ const unwrap = (res) => (res?.data?.data !== undefined ? res.data.data : res?.da
  * so the UI renders straight from these payloads.
  */
 export const taskService = {
-  list: async ({ projectId, assigneeId } = {}) => {
+  boardOptions: async (includeInactive) =>
+    unwrap(await apiClient.get(API_ENDPOINTS.TASKS.BOARD_OPTIONS, { params: { includeInactive } })),
+
+  list: async ({ projectId, assigneeId, includeInactive } = {}) => {
+
     const params = {};
+    if (includeInactive) params.includeInactive = true;
     if (projectId) params.projectId = projectId;
     if (assigneeId) params.assigneeId = assigneeId;
     const data = unwrap(await apiClient.get(API_ENDPOINTS.TASKS.BASE, { params }));

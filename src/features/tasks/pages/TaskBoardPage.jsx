@@ -18,9 +18,6 @@ import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
 import useAuthStore from '../../../store/useAuthStore';
 import { taskService } from '../../../services/task.service';
-import { projectService } from '../../../services/project.service';
-import { employeeService } from '../../../services/employee.service';
-import hr from '../../../services/hr.service';
 import TaskKanban from '../components/TaskKanban';
 import TaskListView from '../components/TaskListView';
 import TaskCalendar from '../components/TaskCalendar';
@@ -43,38 +40,7 @@ const VIEWS = [
 ];
 
 const PRIVILEGED = ['admin', 'super admin', 'owner', 'manager', 'cto', 'hr'];
-const INACTIVE_EMPLOYEE_STATUSES = new Set(['inactive', 'terminated', 'resigned', 'left']);
-const INACTIVE_PROJECT_STATUSES = new Set([
-  'completed',
-  'cancelled',
-  'canceled',
-  'archived',
-  'inactive',
-  'closed',
-]);
-
-const isActiveEmployee = (e) =>
-  !e?.isDeleted &&
-  !INACTIVE_EMPLOYEE_STATUSES.has(
-    String(e?.status || 'active')
-      .trim()
-      .toLowerCase(),
-  );
-
-const isActiveProject = (p) =>
-  !p?.isDeleted &&
-  !INACTIVE_PROJECT_STATUSES.has(
-    String(p?.status || 'active')
-      .trim()
-      .toLowerCase(),
-  ) &&
-  !INACTIVE_PROJECT_STATUSES.has(
-    String(p?.phase || '')
-      .trim()
-      .toLowerCase(),
-  );
-
-const TaskBoardPage = () => {
+const TaskBoardContent = () => {
   const { user, can } = useAuthStore();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -132,18 +98,19 @@ const TaskBoardPage = () => {
   // Managers, or anyone whose role has `create task` (same rule the API applies).
   const canCreate = canManage || Boolean(can?.('create', 'task'));
 
-  const activeProjects = useMemo(
-    () => (showInactive ? projects : projects.filter(isActiveProject)),
-    [projects, showInactive],
-  );
-
-  const activeEmployees = useMemo(
-    () => (showInactive ? employees : employees.filter(isActiveEmployee)),
-    [employees, showInactive],
-  );
+  // A direct assignment can supply a project label without granting project-wide access.
+  const activeProjects = useMemo(() => {
+    const choices = new Map(projects.map(p => [p.id, p]));
+    for (const task of tasks) {
+      if (task.projectId && task.projectName && !choices.has(task.projectId)) {
+        choices.set(task.projectId, { id: task.projectId, projectName: task.projectName });
+      }
+    }
+    return [...choices.values()];
+  }, [projects, tasks]);
 
   const visibleEmployees = useMemo(() => {
-    if (canManage) return activeEmployees;
+    if (canManage) return employees;
     const idsInTasks = new Map();
     for (const t of tasks) {
       if (Array.isArray(t.assignees) && t.assignees.length) {
@@ -158,82 +125,44 @@ const TaskBoardPage = () => {
     return Array.from(idsInTasks.entries())
       .map(([id, name]) => ({ id, name }))
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [canManage, activeEmployees, tasks]);
+  }, [canManage, employees, tasks]);
 
   const visibleViews = useMemo(
     () => (canManage ? VIEWS : VIEWS.filter((v) => v.key !== 'workload')),
     [canManage],
   );
 
+  const includeInactive = canManage && showInactive;
+  const requestId = React.useRef(0);
   const loadTasks = useCallback(async () => {
+    const request = ++requestId.current;
     try {
-      const data = await taskService.list({
-        projectId: projectFilter || undefined,
-        assigneeId: assigneeFilter || undefined,
-        search: search.trim() || undefined,
-        status: statusFilter || undefined,
-        priority: priorityFilter || undefined,
-        due: dueFilter || undefined,
-        mine: mineOnly ? true : undefined,
-        group: groupFilter || undefined,
-        includeInactive: showInactive ? true : undefined,
-      });
-      setTasks(data);
+      const data = await taskService.list({ includeInactive });
+      if (request === requestId.current) setTasks(data);
     } catch (err) {
-      toast.error(apiError(err, 'Could not load tasks.'));
+      if (request === requestId.current) toast.error(apiError(err, 'Could not load tasks.'));
     }
-  }, [projectFilter, assigneeFilter, search, statusFilter, priorityFilter, dueFilter, mineOnly, groupFilter, showInactive]);
-
-  // Re-fetch from the backend whenever any filter changes.
-  useEffect(() => {
-    if (!loading) {
-      const timer = setTimeout(loadTasks, search ? 250 : 0);
-      return () => clearTimeout(timer);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectFilter, assigneeFilter, search, statusFilter, priorityFilter, dueFilter, mineOnly, groupFilter, showInactive]);
+  }, [includeInactive]);
 
   useEffect(() => {
     let cancelled = false;
-    const boot = async () => {
-      if (!user?.company?.id) return;
-      setLoading(true);
-      const [taskList, projList, empList] = await Promise.allSettled([
-        taskService.list(),
-        projectService.getAll(user.company.id),
-        employeeService.getAll(user.company.id),
-      ]);
+    setTasks([]);
+    setProjects([]);
+    setEmployees([]);
+    setLoading(true);
+    if (!user?.company?.id || !user?.id) return;
+    const options = taskService.boardOptions(includeInactive).then((data) => {
       if (cancelled) return;
-      if (taskList.status === 'fulfilled') setTasks(taskList.value);
-      else toast.error(apiError(taskList.reason, 'Could not load tasks.'));
-      if (projList.status === 'fulfilled') setProjects(projList.value || []);
-      let people =
-        empList.status === 'fulfilled'
-          ? (empList.value || []).map((e) => ({
-              id: e.id,
-              name: `${e.user?.firstName || ''} ${e.user?.lastName || ''}`.trim() || 'Unnamed',
-              status: e.status,
-              isDeleted: e.isDeleted,
-            }))
-          : [];
-      // Employees can't read the full employee list; the company directory
-      // (org chart) still lets them pick a teammate or themselves.
-      if (!people.length) {
-        try {
-          people = (await hr.team.orgChart()).map((p) => ({ id: p.id, name: p.name || 'Unnamed' }));
-        } catch {
-          people = [];
-        }
-      }
-      if (cancelled) return;
-      setEmployees(people.sort((a, b) => a.name.localeCompare(b.name)));
-      setLoading(false);
-    };
-    boot();
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.company?.id]);
+      setProjects(data.projects || []);
+      setEmployees((data.employees || []).sort((a, b) => a.name.localeCompare(b.name)));
+    }).catch((error) => {
+      if (!cancelled) toast.error(apiError(error, 'Could not load task options.'));
+    });
+    Promise.all([loadTasks(), options]).then(() => {
+      if (!cancelled) setLoading(false);
+    });
+    return () => { cancelled = true; requestId.current += 1; };
+  }, [user?.company?.id, user?.id, includeInactive, loadTasks]);
 
   const filtered = useMemo(() => {
     const now = new Date();
@@ -423,7 +352,7 @@ const TaskBoardPage = () => {
     setFormOpen(true);
   };
 
-  const selectedProject = projects.find((project) => project.id === projectFilter);
+  const selectedProject = activeProjects.find((project) => project.id === projectFilter);
   const contextTitle =
     selectedProject?.projectName ||
     selectedProject?.name ||
@@ -456,7 +385,7 @@ const TaskBoardPage = () => {
       clear: () => setPriorityFilter(''),
     },
     mineOnly && { key: 'mine', label: 'My tasks', clear: () => setMineOnly(false) },
-    showInactive && { key: 'inactive', label: 'Including inactive', clear: () => setShowInactive(false) },
+    showInactive && { key: 'inactive', label: 'Inactive projects included', clear: () => setShowInactive(false) },
   ].filter(Boolean);
   const selectClass =
     'h-9 w-full pl-2.5 pr-8 bg-background border border-border rounded-lg text-xs text-foreground focus:border-primary focus:ring-1 focus:ring-ring outline-none transition-colors';
@@ -652,15 +581,15 @@ const TaskBoardPage = () => {
                     />{' '}
                     Only my tasks
                   </label>
-                  <label className="inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+                  {canManage && (<label className="inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
                     <input
                       type="checkbox"
                       checked={showInactive}
                       onChange={(e) => setShowInactive(e.target.checked)}
                       className="rounded accent-primary"
                     />{' '}
-                    Include inactive projects & employees
-                  </label>
+                    Include inactive projects
+                  </label>)}
                   {canCreate && (
                     <button
                       type="button"
@@ -800,14 +729,14 @@ const TaskBoardPage = () => {
                     onQuickAdd={canCreate ? handleQuickAdd : null}
                     groupBy={groupBy}
                     onTaskUpdate={handleInlineUpdate}
-                    employees={employees}
+                    employees={canCreate ? employees : []}
                     onBulkUpdate={handleBulkUpdate}
                     onBulkDelete={canManage ? handleBulkDelete : null}
                   />
                 ) : view === 'workload' ? (
                   <TaskWorkloadView
                     tasks={topLevel}
-                    employees={employees}
+                    employees={canCreate ? employees : []}
                     onTaskClick={(t) => setOpenTaskId(t.id)}
                     onQuickAddForEmployee={
                       canCreate
@@ -837,7 +766,7 @@ const TaskBoardPage = () => {
         onSubmit={handleSubmit}
         task={editingTask}
         projects={projects}
-        employees={employees}
+        employees={canCreate ? employees : []}
         defaultStatus={defaultStatus}
         statuses={statuses}
       />
@@ -868,4 +797,7 @@ const TaskBoardPage = () => {
   );
 };
 
-export default TaskBoardPage;
+export default function TaskBoardPage() {
+  const user = useAuthStore(state => state.user);
+  return <TaskBoardContent key={user?.company?.id + '/' + user?.id} />;
+}

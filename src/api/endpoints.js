@@ -33,6 +33,7 @@ export const API_ENDPOINTS = {
         CLIENTS: '/projects/clients'
     },
     TASKS: {
+        BOARD_OPTIONS: '/tasks/board-options',
         BASE: '/tasks',
         BY_ID: (id) => `/tasks/${id}`,
         MOVE: (id) => `/tasks/${id}/move`,

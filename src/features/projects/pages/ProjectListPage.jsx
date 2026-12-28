@@ -83,6 +83,7 @@ const Projects = () => {
     [projects]
   );
 
+  const limitedView = allProjects.some(project => project.limitedView);
   const summary = useMemo(() => {
     const active = allProjects.filter((p) => p.health !== "completed");
     return {
@@ -206,11 +207,11 @@ const Projects = () => {
               value={summary.completed}
               tone="success"
             />
-            <SummaryCard
+            {!limitedView && (<SummaryCard
               icon={<Wallet size={16} />}
               label="Outstanding"
               value={formatCurrency(summary.outstanding)}
-            />
+            />)}
           </div>
 
           <div className="bg-card rounded-lg border border-border overflow-hidden">
@@ -235,6 +236,7 @@ const Projects = () => {
               setSearch={setSearch}
               phase={phase}
               setPhase={setPhase}
+              limitedView={limitedView}
               budget={budget}
               setBudget={setBudget}
               sort={sort}
@@ -360,7 +362,7 @@ const ProjectTable = ({ projects, onOpen, onEdit, onDelete }) => (
     <table className="w-full min-w-[1020px] border-collapse">
       <thead>
         <tr className="border-b border-border">
-          {COLUMNS.map((column) => (
+          {COLUMNS.filter(column => !projects[0]?.limitedView || !["payment", "client"].includes(column.key)).map((column) => (
             <th
               key={column.key}
               className={`px-3 py-2 text-left text-[11px] font-medium text-muted-foreground whitespace-nowrap ${column.className}`}
@@ -405,7 +407,7 @@ const ProjectTable = ({ projects, onOpen, onEdit, onDelete }) => (
                 </div>
               </td>
 
-              <td className="px-3 py-3 align-middle">
+              {!project.limitedView && (<td className="px-3 py-3 align-middle">
                 <div className="text-sm text-foreground truncate max-w-[200px]">
                   {project.clientName || "—"}
                 </div>
@@ -414,7 +416,7 @@ const ProjectTable = ({ projects, onOpen, onEdit, onDelete }) => (
                     {project.clientEmail}
                   </div>
                 )}
-              </td>
+              </td>)}
 
               <td className="px-3 py-3 align-middle whitespace-nowrap">
                 <span
@@ -437,7 +439,7 @@ const ProjectTable = ({ projects, onOpen, onEdit, onDelete }) => (
                 )}
               </td>
 
-              <td className="px-3 py-3 align-middle whitespace-nowrap">
+              {!project.limitedView && (<td className="px-3 py-3 align-middle whitespace-nowrap">
                 <div className="text-sm font-medium text-foreground tabular-nums">
                   {formatCurrency(project.totalPayment)}
                 </div>
@@ -452,7 +454,7 @@ const ProjectTable = ({ projects, onOpen, onEdit, onDelete }) => (
                     {project.paymentProgress}%
                   </span>
                 </div>
-              </td>
+              </td>)}
 
               <td className="px-3 py-3 align-middle whitespace-nowrap">
                 <TeamAvatars members={project.assignedEmployees} />
@@ -460,7 +462,7 @@ const ProjectTable = ({ projects, onOpen, onEdit, onDelete }) => (
 
               <td className="px-3 py-3 align-middle whitespace-nowrap">
                 <div className="flex items-center justify-end gap-0.5">
-                  <button
+                  {!project.limitedView && <> <button
                     onClick={(e) => {
                       e.stopPropagation();
                       onEdit(project.id);
@@ -479,7 +481,7 @@ const ProjectTable = ({ projects, onOpen, onEdit, onDelete }) => (
                     className="p-1.5 text-muted-foreground hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
                   >
                     <Trash2 size={15} />
-                  </button>
+                  </button> </>}
                   <ChevronRight
                     size={16}
                     className="text-muted-foreground/50 group-hover:text-foreground transition-colors"

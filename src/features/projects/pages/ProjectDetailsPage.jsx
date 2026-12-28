@@ -72,7 +72,7 @@ const ProjectDetails = () => {
       try {
         const res = await apiClient.get(`${API_ENDPOINTS.PROJECTS.BASE}/${id}`);
         const data = res.data?.data || res.data;
-        if (!cancelled) setProject(data ? decorateProject(data) : null);
+        if (!cancelled) setProject(data ? { ...decorateProject(data), limitedView: data.limitedView === true } : null);
       } catch (err) {
         console.error("Error fetching project:", err);
         if (!cancelled) setProject(null);
@@ -220,7 +220,7 @@ const ProjectDetails = () => {
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {project.clientName || "No client"} · Started{" "}
+                    {!project.limitedView && (project.clientName || "No client") + " · "}Started{" "}
                     {formatDate(project.assigningDate)}
                   </p>
                 </div>
@@ -233,6 +233,7 @@ const ProjectDetails = () => {
                     <ArrowLeft size={14} />
                     Back
                   </button>
+{!project.limitedView && <>
                   <button
                     onClick={() => navigate(`/edit-project/${id}`)}
                     className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-primary-foreground bg-primary rounded-md hover:bg-primary/90 transition-colors"
@@ -240,12 +241,14 @@ const ProjectDetails = () => {
                     <Pencil size={14} />
                     Edit
                   </button>
+</>}
+
                 </div>
               </div>
 
               {/* Tabs */}
               <div className="flex items-center gap-1 border-b border-border overflow-x-auto">
-                {TABS.map((tab) => {
+                {TABS.filter(tab => !project.limitedView || tab.key !== "finance").map((tab) => {
                   const Icon = tab.icon;
                   const active = activeTab === tab.key;
                   const badge =
@@ -286,7 +289,8 @@ const ProjectDetails = () => {
               {activeTab === "overview" && (
                 <>
                   {/* Key figures */}
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                  <div className={project.limitedView ? "grid grid-cols-2 gap-2" : "grid grid-cols-2 lg:grid-cols-4 gap-2"}>
+{!project.limitedView && <>
                     <Stat
                       icon={<Wallet size={14} />}
                       label="Contract value"
@@ -298,6 +302,8 @@ const ProjectDetails = () => {
                       value={formatCurrency(project.outstandingPayment)}
                       emphasis={project.outstandingPayment > 0 ? "text-error" : undefined}
                     />
+</>}
+
                     <Stat
                       icon={<CalendarClock size={14} />}
                       label="Deadline"
@@ -314,7 +320,7 @@ const ProjectDetails = () => {
 
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-start">
                     {/* Main column */}
-                    <div className="lg:col-span-2 space-y-3">
+                    <div className={project.limitedView ? "lg:col-span-3 space-y-3" : "lg:col-span-2 space-y-3"}>
                       <Card title="Overview">
                         {project.description ? (
                           <p className="text-xs text-foreground leading-relaxed">
@@ -345,6 +351,7 @@ const ProjectDetails = () => {
                         </dl>
                       </Card>
 
+{!project.limitedView && <>
                       <Card title="Links">
                         <div className="divide-y-[0.5px] divide-border -my-1">
                           <LinkRow
@@ -359,8 +366,11 @@ const ProjectDetails = () => {
                           />
                         </div>
                       </Card>
+</>}
+
                     </div>
 
+{!project.limitedView && <>
                     {/* Side column */}
                     <div className="space-y-3">
                       <Card title="Client">
@@ -394,6 +404,8 @@ const ProjectDetails = () => {
                         )}
                       </Card>
                     </div>
+
+</>}
                   </div>
                 </>
               )}
@@ -409,7 +421,7 @@ const ProjectDetails = () => {
                 />
               )}
 
-              {activeTab === "finance" && (
+              {!project.limitedView && activeTab === "finance" && (
                 <div className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <Stat

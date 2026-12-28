@@ -4,7 +4,7 @@ import Icon from "../../../components/AppIcon";
 const Filter = ({ 
     search, setSearch, 
     phase, setPhase, 
-    budget, setBudget, 
+    limitedView = false, budget, setBudget, 
     sort, setSort,
     deadlineStatus, setDeadlineStatus,
     projectType, setProjectType
@@ -12,7 +12,7 @@ const Filter = ({
     
     const budgetOptions = ["Low Budget", "Medium Budget", "High Budget"];
     const deadlineOptions = ["All Deadlines", "Overdue", "Due this week", "Upcoming"];
-    const sortOptions = ["Priority", "Recently Added", "Closest Deadline", "Highest Value"];
+    const sortOptions = ["Priority", "Recently Added", "Closest Deadline", ...(limitedView ? [] : ["Highest Value"])];
 
     const hasFilters = Boolean(search || phase || budget || deadlineStatus || projectType) || sort !== "Priority";
 
@@ -57,7 +57,7 @@ const Filter = ({
                 ))}
             </select>
 
-            <select value={budget} onChange={(e) => setBudget(e.target.value)} className={selectClass}>
+            {!limitedView && <> <select value={budget} onChange={(e) => setBudget(e.target.value)} className={selectClass}>
                 <option value="">All budgets</option>
                 {budgetOptions.map((opt) => (
                     <option key={opt} value={opt}>{opt}</option>
@@ -68,7 +68,7 @@ const Filter = ({
                 <option value="">All project types</option>
                 <option value="company">Internal Company Projects</option>
                 <option value="client">Client Projects</option>
-            </select>
+            </select> </>}
 
             <select value={sort} onChange={(e) => setSort(e.target.value)} className={selectClass}>
                 {sortOptions.map((opt) => (

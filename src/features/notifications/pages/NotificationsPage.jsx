@@ -440,24 +440,24 @@ const NotificationsPage = () => {
 
       <main className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60'} pt-14 pb-6`}>
         <div className="mx-auto max-w-7xl p-3 sm:p-4 space-y-3">
-          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-            <p className="text-xs text-muted-foreground">
-                {isAdmin
-                  ? 'Send campaigns and track delivery'
-                  : 'Alerts, payroll, and workflow activity'}
-              </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground min-w-0">
+              {isAdmin
+                ? 'Send campaigns and track delivery'
+                : 'Alerts, payroll, and workflow activity'}
+            </p>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 onClick={handleMarkAllAsRead}
-                className="inline-flex items-center gap-1.5 h-8 rounded-md border border-border bg-card px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60"
+                className="inline-flex items-center gap-1.5 h-8 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground whitespace-nowrap transition-colors hover:bg-muted/60"
               >
                 <CheckCheck size={14} />
                 Mark all read
               </button>
               <button
                 onClick={handleClearAll}
-                className="inline-flex items-center gap-1.5 h-8 rounded-md border border-rose-200 bg-card px-3 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50"
+                className="inline-flex items-center gap-1.5 h-8 rounded-md border border-rose-200 bg-card px-2.5 text-xs font-medium text-rose-600 whitespace-nowrap transition-colors hover:bg-rose-50"
               >
                 <Trash2 size={14} />
                 Clear inbox
@@ -741,29 +741,34 @@ const NotificationsPage = () => {
                 </div>
               </div>
 
-              <div className="space-y-2">
+              <div className="divide-y divide-border rounded-md border border-border overflow-hidden">
                 {inboxItems.length === 0 && (
-                  <div className="rounded-md border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground/70">
+                  <div className="px-3 py-6 text-center text-xs text-muted-foreground/70">
                     No notifications.
                   </div>
                 )}
 
                 {inboxItems.map((item) => (
-                  <div key={item.id} className="rounded-md border border-border p-2.5">
-                    <div className="flex items-start gap-3">
-                      <div className="mt-0.5 rounded-lg bg-primary/10 p-2 text-primary">
-                        <Bell size={16} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-sm font-semibold text-foreground">{item.title}</h3>
+                  <div
+                    key={item.id}
+                    className={`flex items-start gap-2.5 px-3 py-2 transition-colors hover:bg-muted/30 ${
+                      !item.read ? 'bg-primary/[0.03]' : 'bg-card'
+                    }`}
+                  >
+                    <div className="mt-0.5 rounded-md bg-primary/10 p-1.5 text-primary shrink-0">
+                      <Bell size={13} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <h3 className="text-xs font-semibold text-foreground truncate">{item.title}</h3>
                           {!item.read && <Badge variant="info">Unread</Badge>}
                         </div>
-                        <p className="mt-1 text-sm text-muted-foreground">{item.message}</p>
-                        <p className="mt-2 text-xs text-muted-foreground/70">
+                        <span className="text-[11px] text-muted-foreground/70 whitespace-nowrap shrink-0">
                           {formatHistoryTime(item.timestamp || item.createdAt)}
-                        </p>
+                        </span>
                       </div>
+                      <p className="mt-0.5 text-xs text-muted-foreground break-words">{item.message}</p>
                     </div>
                   </div>
                 ))}
