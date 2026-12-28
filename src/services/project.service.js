@@ -32,10 +32,10 @@ const projectService = {
         const data = response.data?.data ?? response.data;
         return Array.isArray(data) ? data : [];
     },
-    getAll: async (companyId) => {
-        const response = await apiClient.get(API_ENDPOINTS.PROJECTS.BASE, {
-            params: { companyId }
-        });
+    getAll: async (companyId, includeInactive = false) => {
+        const params = { companyId };
+        if (includeInactive) params.includeInactive = true;
+        const response = await apiClient.get(API_ENDPOINTS.PROJECTS.BASE, { params });
         const data = response.data.data || response.data;
         return Array.isArray(data) ? data : [];
     },

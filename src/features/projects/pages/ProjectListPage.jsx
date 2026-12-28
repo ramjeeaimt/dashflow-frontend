@@ -72,9 +72,10 @@ const Projects = () => {
 
   useEffect(() => {
     if (isAuthenticated && user?.company?.id) {
-      fetchProjects(user.company.id);
+      const includeInactive = view === "completed" || view === "all";
+      fetchProjects(user.company.id, true, includeInactive);
     }
-  }, [isAuthenticated, user?.company?.id]);
+  }, [isAuthenticated, user?.company?.id, view]);
 
   // The API already returns these derived fields, but older cached payloads and
   // the create/update round-trips may not, so we normalise defensively.
