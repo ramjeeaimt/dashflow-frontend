@@ -18,6 +18,7 @@ import useAuthStore from "../../../store/useAuthStore";
 import ProjectAnalyticsGraph from "./ProjectAnalyticsGraph";
 import ProjectEditModal from "../components/ProjectEditModal";
 import { PageSkeleton } from "../../../components/ui/Skeleton";
+import Pagination from "../../../components/ui/Pagination";
 import {
   decorateProject,
   HEALTH_META,
@@ -44,6 +45,8 @@ const Projects = () => {
   const [deadlineStatus, setDeadlineStatus] = useState("");
   const [projectType, setProjectType] = useState("");
   const [sort, setSort] = useState("Priority");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -69,6 +72,10 @@ const Projects = () => {
       alert("Failed to delete project");
     }
   };
+
+  useEffect(() => {
+    setPage(1);
+  }, [view, search, phase, deadlineStatus, budget, projectType, sort, pageSize]);
 
   useEffect(() => {
     if (!isAuthenticated || !user?.company?.id) return;
@@ -269,15 +276,24 @@ const Projects = () => {
                 onCreate={() => navigate("/add-project")}
               />
             ) : (
-              <ProjectTable
-                projects={visibleProjects}
-                onOpen={(id) => navigate(`/project-details/${id}`)}
-                onEdit={(id) => {
-                  setSelectedProjectId(id);
-                  setIsEditModalOpen(true);
-                }}
-                onDelete={handleDelete}
-              />
+              <>
+                <ProjectTable
+                  projects={visibleProjects.slice((page - 1) * pageSize, page * pageSize)}
+                  onOpen={(id) => navigate(`/project-details/${id}`)}
+                  onEdit={(id) => {
+                    setSelectedProjectId(id);
+                    setIsEditModalOpen(true);
+                  }}
+                  onDelete={handleDelete}
+                />
+                <Pagination
+                  page={page}
+                  pageSize={pageSize}
+                  total={visibleProjects.length}
+                  onPageChange={setPage}
+                  onPageSizeChange={setPageSize}
+                />
+              </>
             )}
           </div>
 
