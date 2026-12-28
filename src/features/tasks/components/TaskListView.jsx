@@ -127,7 +127,7 @@ const TaskListView = ({
   }, [tasks, groupBy, statuses]);
 
   return (
-    <div className="space-y-3 pb-14">
+    <div className="space-y-2 pb-12">
       {groups.map((g) => groupBy === 'project' ? (
         <ProjectGroup key={g.key} group={g} statuses={statuses} childrenOf={childrenOf} onTaskClick={onTaskClick} onQuickAdd={onQuickAdd} selectedIds={selectedIds} onToggleOne={toggleOne} onToggleGroup={toggleGroup} onTaskUpdate={onTaskUpdate} />
       ) : (
@@ -209,21 +209,21 @@ const ProjectGroup = ({ group, statuses, childrenOf, onTaskClick, onQuickAdd, se
   const projectId = group.key === '__none__' ? null : group.key;
   const known = new Set(statuses.map((status) => status.key));
   const projectStatuses = [...statuses, ...[...new Set(group.items.map((task) => task.status))].filter((key) => !known.has(key)).map((key) => ({ key, label: key }))];
-  return <section className="rounded-xl border border-border bg-card overflow-hidden">
-    <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-muted/20">
+  return <section className="rounded-lg border border-border bg-card overflow-hidden">
+    <div className="flex items-center gap-2 px-3 py-2 border-b border-border bg-muted/20">
       <button type="button" onClick={() => setCollapsed((prev) => !prev)} aria-expanded={!collapsed} aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${group.label}`} className="flex flex-1 items-center gap-2 text-left min-w-0">
-        {collapsed ? <ChevronRight size={16} className="shrink-0 text-muted-foreground" /> : <ChevronDown size={16} className="shrink-0 text-muted-foreground" />}
-        <span className="w-7 h-7 rounded-lg bg-primary/15 text-primary text-xs font-bold flex items-center justify-center shrink-0">{group.label.slice(0, 1).toUpperCase()}</span>
-        <h3 className="text-sm font-semibold text-foreground truncate">{group.label}</h3>
-        <span className="text-xs text-muted-foreground shrink-0">{group.items.length} tasks</span>
+        {collapsed ? <ChevronRight size={14} className="shrink-0 text-muted-foreground" /> : <ChevronDown size={14} className="shrink-0 text-muted-foreground" />}
+        <span className="w-5 h-5 rounded-md bg-primary/15 text-primary text-[11px] font-bold flex items-center justify-center shrink-0">{group.label.slice(0, 1).toUpperCase()}</span>
+        <h3 className="text-xs font-semibold text-foreground truncate">{group.label}</h3>
+        <span className="text-[11px] text-muted-foreground shrink-0">{group.items.length} {group.items.length === 1 ? 'task' : 'tasks'}</span>
       </button>
     </div>
-    {!collapsed && <div className="overflow-x-auto"><div className="min-w-[760px] px-4 pb-3">
-      <div className="grid grid-cols-[24px_minmax(240px,1fr)_140px_150px_110px] gap-2 px-4 py-3 border-b border-border items-center text-xs text-muted-foreground">
+    {!collapsed && <div className="overflow-x-auto"><div className="min-w-[760px] px-3 pb-2">
+      <div className="grid grid-cols-[20px_minmax(240px,1fr)_130px_140px_96px] gap-2 px-2 py-1.5 border-b border-border items-center text-[11px] text-muted-foreground">
         <input type="checkbox" checked={group.items.length > 0 && group.items.every((task) => selectedIds.has(task.id))} onChange={() => onToggleGroup(group.items)} aria-label={`Select all tasks in ${group.label}`} className="accent-primary" />
         <span>Name</span><span>Assignee</span><span>Due date</span><span>Priority</span>
       </div>
-      <div className="space-y-6 pt-4">{projectStatuses.map((status) => {
+      <div className="space-y-2.5 pt-2">{projectStatuses.map((status) => {
         const items = group.items.filter((task) => task.status === status.key);
         if (!items.length && !onQuickAdd) return null;
         return <StatusGroup key={status.key} status={status.key} label={status.label} meta={statusMeta(status.key, statuses)} items={items} childrenOf={childrenOf} onTaskClick={onTaskClick} onQuickAdd={onQuickAdd ? (payload) => onQuickAdd({ ...payload, projectId }) : undefined} selectedIds={selectedIds} onToggleOne={onToggleOne} onToggleGroup={() => onToggleGroup(items)} onTaskUpdate={onTaskUpdate} flat />;
@@ -254,25 +254,25 @@ const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQu
   return (
     <div>
       {/* Group header — colored status pill + count */}
-      <div className="flex items-center gap-2 mb-1.5">
+      <div className="flex items-center gap-1.5 mb-0.5">
         <button
           onClick={() => setCollapsed((c) => !c)}
           className="p-0.5 text-muted-foreground hover:text-foreground rounded transition-colors"
           aria-label={collapsed ? 'Expand' : 'Collapse'}
         >
-          {collapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
+          {collapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
         </button>
-        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold uppercase tracking-wide ${meta.badge}`}>
+        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide ${meta.badge}`}>
           {label}
         </span>
-        <span className="text-sm text-muted-foreground">{items.length}</span>
+        <span className="text-xs text-muted-foreground">{items.length}</span>
       </div>
 
       {!collapsed && (
         <div className={flat ? '' : 'bg-card border border-border rounded-lg overflow-x-auto'}>
           <div className={flat ? '' : 'min-w-[760px]'}>
           {/* Column header */}
-          {!flat && <div className="grid grid-cols-[24px_minmax(240px,1fr)_140px_150px_110px] gap-2 px-4 py-2 border-b border-border bg-muted/30 items-center">
+          {!flat && <div className="grid grid-cols-[20px_minmax(240px,1fr)_130px_140px_96px] gap-2 px-2 py-1.5 border-b border-border bg-muted/30 items-center">
             <input
               type="checkbox"
               checked={items.length > 0 && items.every((t) => selectedIds.has(t.id))}
@@ -280,10 +280,10 @@ const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQu
               className="rounded border-border accent-primary cursor-pointer"
               aria-label={`Select all in ${label}`}
             />
-            <span className="text-xs font-medium text-muted-foreground">Name</span>
-            <span className="text-xs font-medium text-muted-foreground">Assignee</span>
-            <span className="text-xs font-medium text-muted-foreground">Due date</span>
-            <span className="text-xs font-medium text-muted-foreground">Priority</span>
+            <span className="text-[11px] font-medium text-muted-foreground">Name</span>
+            <span className="text-[11px] font-medium text-muted-foreground">Assignee</span>
+            <span className="text-[11px] font-medium text-muted-foreground">Due date</span>
+            <span className="text-[11px] font-medium text-muted-foreground">Priority</span>
           </div>}
 
           <div className="divide-y divide-border">
@@ -300,14 +300,14 @@ const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQu
               />
             ))}
 
-            {items.length === 0 && !adding && (
-              <div className="px-4 py-3 text-sm text-muted-foreground">No tasks</div>
+            {items.length === 0 && !adding && !onQuickAdd && (
+              <div className="px-2 py-1.5 text-xs text-muted-foreground">No tasks</div>
             )}
 
             {/* Inline quick add */}
             {onQuickAdd && (
               adding ? (
-                <div className="px-4 py-2.5 flex items-center gap-2 bg-muted/20">
+                <div className="px-2 py-1.5 flex items-center gap-2 bg-muted/20">
                   <StatusIcon status={status} />
                   <input
                     autoFocus
@@ -320,15 +320,15 @@ const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQu
                     onBlur={submit}
                     disabled={saving}
                     placeholder="Task name, then Enter…"
-                    className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
+                    className="flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground outline-none"
                   />
                 </div>
               ) : (
                 <button
                   onClick={() => setAdding(true)}
-                  className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
+                  className="w-full flex items-center gap-1.5 px-2 py-1 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
                 >
-                  <Plus size={15} />
+                  <Plus size={13} />
                   Add Task
                 </button>
               )
@@ -352,8 +352,8 @@ const TaskRow = ({ task, depth, childrenOf, onTaskClick, selectedIds, onToggleOn
     <>
       <div
         onClick={() => onTaskClick(task)}
-        className="grid grid-cols-[24px_minmax(240px,1fr)_140px_150px_110px] gap-2 px-4 py-2.5 items-center hover:bg-muted/40 transition-colors cursor-pointer group"
-        style={{ paddingLeft: depth ? `${16 + depth * 24}px` : undefined }}
+        className="grid grid-cols-[20px_minmax(240px,1fr)_130px_140px_96px] gap-2 px-2 py-1.5 items-center hover:bg-muted/40 transition-colors cursor-pointer group"
+        style={{ paddingLeft: depth ? `${8 + depth * 20}px` : undefined }}
       >
         <input
           type="checkbox"
@@ -393,15 +393,15 @@ const TaskRow = ({ task, depth, childrenOf, onTaskClick, selectedIds, onToggleOn
 
         {/* Assignee */}
         <div className="flex items-center gap-1">
-          {(task.assignees?.length ? task.assignees : task.assigneeName ? [{ id: task.assigneeId, name: task.assigneeName, avatar: task.assigneeAvatar }] : []).slice(0, 3).map((person, idx) => <span key={person.id || idx} title={person.name} className="w-7 h-7 rounded-full border-2 border-card bg-muted overflow-hidden flex items-center justify-center text-[10px] font-medium text-muted-foreground -ml-1 first:ml-0">{person.avatar ? <img src={person.avatar} alt={person.name} className="w-full h-full object-cover" /> : initials(person.name)}</span>)}
+          {(task.assignees?.length ? task.assignees : task.assigneeName ? [{ id: task.assigneeId, name: task.assigneeName, avatar: task.assigneeAvatar }] : []).slice(0, 3).map((person, idx) => <span key={person.id || idx} title={person.name} className="w-6 h-6 rounded-full border-2 border-card bg-muted overflow-hidden flex items-center justify-center text-[9px] font-medium text-muted-foreground -ml-1 first:ml-0">{person.avatar ? <img src={person.avatar} alt={person.name} className="w-full h-full object-cover" /> : initials(person.name)}</span>)}
           {task.assignees?.length > 3 && <span className="text-[10px] text-muted-foreground" title={task.assignees.slice(3).map((person) => person.name).join(', ')}>+{task.assignees.length - 3}</span>}
-          {!task.assigneeName && !task.assignees?.length && <span title="Unassigned" className="w-7 h-7 rounded-full border border-dashed border-border flex items-center justify-center text-muted-foreground/50"><UserPlus size={13} /></span>}
+          {!task.assigneeName && !task.assignees?.length && <span title="Unassigned" className="w-6 h-6 rounded-full border border-dashed border-border flex items-center justify-center text-muted-foreground/50"><UserPlus size={12} /></span>}
         </div>
 
         {/* Due date */}
-        <div className="flex flex-col items-start gap-0.5">
-          {task.startDate && <span className="text-[10px] text-muted-foreground">Start {formatDate(task.startDate)}</span>}
+        <div className="flex items-center gap-2 whitespace-nowrap">
           <TaskDueDate task={task} onUpdate={onTaskUpdate} />
+          {task.startDate && <span className="text-[10px] text-muted-foreground">Start {formatDate(task.startDate)}</span>}
         </div>
 
         {/* Priority */}
