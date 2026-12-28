@@ -67,6 +67,11 @@ const isActiveProject = (p) =>
     String(p?.status || 'active')
       .trim()
       .toLowerCase(),
+  ) &&
+  !INACTIVE_PROJECT_STATUSES.has(
+    String(p?.phase || '')
+      .trim()
+      .toLowerCase(),
   );
 
 const TaskBoardPage = () => {
@@ -162,12 +167,31 @@ const TaskBoardPage = () => {
 
   const loadTasks = useCallback(async () => {
     try {
-      const data = await taskService.list();
+      const data = await taskService.list({
+        projectId: projectFilter || undefined,
+        assigneeId: assigneeFilter || undefined,
+        search: search.trim() || undefined,
+        status: statusFilter || undefined,
+        priority: priorityFilter || undefined,
+        due: dueFilter || undefined,
+        mine: mineOnly ? true : undefined,
+        group: groupFilter || undefined,
+        includeInactive: showInactive ? true : undefined,
+      });
       setTasks(data);
     } catch (err) {
       toast.error(apiError(err, 'Could not load tasks.'));
     }
-  }, []);
+  }, [projectFilter, assigneeFilter, search, statusFilter, priorityFilter, dueFilter, mineOnly, groupFilter, showInactive]);
+
+  // Re-fetch from the backend whenever any filter changes.
+  useEffect(() => {
+    if (!loading) {
+      const timer = setTimeout(loadTasks, search ? 250 : 0);
+      return () => clearTimeout(timer);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectFilter, assigneeFilter, search, statusFilter, priorityFilter, dueFilter, mineOnly, groupFilter, showInactive]);
 
   useEffect(() => {
     let cancelled = false;
