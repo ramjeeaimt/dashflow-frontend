@@ -168,7 +168,7 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canC
   return (
     <div className="fixed inset-0 z-[115] flex justify-end bg-foreground/30" onClick={onClose}>
       <div
-        className="bg-card w-full max-w-xl h-full shadow-xl border-l border-border flex flex-col animate-in slide-in-from-right duration-200"
+        className="bg-card w-full max-w-5xl h-full lg:h-[90vh] lg:my-auto lg:mr-auto lg:ml-auto lg:rounded-xl lg:border shadow-2xl border-l border-border flex flex-col overflow-hidden animate-in slide-in-from-right duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {loading ? (
@@ -252,7 +252,7 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canC
                       value={task.status}
                       disabled={savingField}
                       onChange={(e) => patch({ status: e.target.value })}
-                      className="w-full px-2.5 py-2 bg-card border border-border rounded-lg text-sm focus:border-primary outline-none"
+                      className="w-full pl-2.5 pr-8 py-2 bg-card border border-border rounded-lg text-sm focus:border-primary outline-none"
                     >
                       {statuses.map((s) => (
                         <option key={s.key} value={s.key}>{s.label}</option>
