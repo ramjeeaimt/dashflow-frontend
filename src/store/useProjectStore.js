@@ -58,13 +58,13 @@ const useProjectStore = create((set, get) => ({
     },
     // ----------------------------------
 
-    fetchProjects: async (companyId, force = false, includeInactive = false) => {
+    fetchProjects: async (companyId, force = false, includeInactive = false, extraParams = {}) => {
         if (!force && get().projects.length > 0) {
             return;
         }
         set({ loading: true, error: null });
         try {
-            const response = await projectService.getAll(companyId, includeInactive);
+            const response = await projectService.getAll(companyId, includeInactive, extraParams);
             const data = response.data || response || [];
             const projectsArray = Array.isArray(data) ? data : [];
             

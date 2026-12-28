@@ -32,9 +32,13 @@ const projectService = {
         const data = response.data?.data ?? response.data;
         return Array.isArray(data) ? data : [];
     },
-    getAll: async (companyId, includeInactive = false) => {
-        const params = { companyId };
+    getAll: async (companyId, includeInactive = false, extraParams = {}) => {
+        const params = { companyId, ...extraParams };
         if (includeInactive) params.includeInactive = true;
+        // Strip empty/undefined filter params
+        Object.keys(params).forEach((k) => {
+            if (params[k] === '' || params[k] === undefined || params[k] === null) delete params[k];
+        });
         const response = await apiClient.get(API_ENDPOINTS.PROJECTS.BASE, { params });
         const data = response.data.data || response.data;
         return Array.isArray(data) ? data : [];

@@ -71,11 +71,23 @@ const Projects = () => {
   };
 
   useEffect(() => {
-    if (isAuthenticated && user?.company?.id) {
-      const includeInactive = view === "completed" || view === "all";
-      fetchProjects(user.company.id, true, includeInactive);
-    }
-  }, [isAuthenticated, user?.company?.id, view]);
+    if (!isAuthenticated || !user?.company?.id) return;
+    const includeInactive = view === "completed" || view === "all";
+    const extraParams = {
+      view,
+      search: search.trim() || undefined,
+      phase: phase || undefined,
+      deadlineStatus: deadlineStatus || undefined,
+      budget: budget || undefined,
+      projectType: projectType || undefined,
+      sort: sort || undefined,
+    };
+    const timer = setTimeout(() => {
+      fetchProjects(user.company.id, true, includeInactive, extraParams);
+    }, search ? 250 : 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, user?.company?.id, view, search, phase, deadlineStatus, budget, projectType, sort]);
 
   // The API already returns these derived fields, but older cached payloads and
   // the create/update round-trips may not, so we normalise defensively.
