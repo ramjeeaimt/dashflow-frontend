@@ -38,6 +38,17 @@ export const taskService = {
   addComment: async (id, content) =>
     unwrap(await apiClient.post(API_ENDPOINTS.TASKS.COMMENTS(id), { content })),
 
+  attachDocument: async (id, file) => {
+    const form = new FormData();
+    form.append('file', file);
+    const uploaded = unwrap(await apiClient.post(API_ENDPOINTS.UPLOAD_IMAGE.DOCUMENT, form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }));
+    if (!uploaded?.url) throw new Error('The document upload did not return a link.');
+    // Keep documents in the task discussion so existing clients can see them too.
+    return taskService.addComment(id, `Attachment: ${file.name.replace(/[\r\n]/g, ' ')}\n${uploaded.url}`);
+  },
+
   logTime: async (id, { hours, note, workDate }) =>
     unwrap(await apiClient.post(API_ENDPOINTS.TASKS.TIME_LOGS(id), { hours, note, workDate })),
 };

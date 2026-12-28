@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Lock, CheckCircle2, Calendar, Flag, User, ArrowLeft, Loader2, Send } from 'lucide-react';
+import { Lock, CheckCircle2, Calendar, Flag, User, ArrowLeft, Loader2, Send, Paperclip, FileText, ExternalLink } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import useAuthStore from '../../../store/useAuthStore';
 import { taskService } from '../../../services/task.service';
@@ -20,6 +20,7 @@ const SharedTaskPage = () => {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [comment, setComment] = useState('');
+  const [uploading, setUploading] = useState(false);
 
   const statuses = loadStatuses(user?.company?.id);
 
@@ -73,6 +74,30 @@ const SharedTaskPage = () => {
       setSaving(false);
     }
   };
+
+  const attachDocument = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || uploading) return;
+    setUploading(true);
+    try {
+      await taskService.attachDocument(task.id, file);
+      await load();
+      toast.success('Document attached');
+    } catch (err) {
+      toast.error(apiError(err, 'Could not attach document.'));
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const notes = [];
+  const attachments = [];
+  for (const entry of task?.comments || []) {
+    const match = entry.content?.match(/^Attachment: ([^\n]+)\n(https?:\/\/[^\s]+)$/);
+    if (match) attachments.push({ ...entry, name: match[1], url: match[2] });
+    else notes.push(entry);
+  }
 
   if (!isAuthenticated) {
     return (
@@ -173,12 +198,44 @@ const SharedTaskPage = () => {
               </div>
             </div>
 
-            <form onSubmit={addComment} className="pt-2 border-t border-border flex gap-2">
+            <section className="space-y-3 border-t border-border pt-4" aria-labelledby="task-attachments">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="task-attachments" className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                  <Paperclip size={15} /> Attachments ({attachments.length})
+                </h2>
+                <label className={`relative inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium text-primary ${uploading ? 'opacity-50' : 'cursor-pointer hover:bg-primary/5'}`}>
+                  {uploading ? <Loader2 size={13} className="animate-spin" /> : <Paperclip size={13} />}
+                  {uploading ? 'Uploading…' : 'Attach document'}
+                  <input type="file" aria-label="Attach document" disabled={uploading} onChange={attachDocument} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-wait" />
+                </label>
+              </div>
+              {attachments.length ? attachments.map((file) => (
+                <a key={file.id} href={file.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-lg border border-border p-3 text-sm text-primary hover:bg-primary/5">
+                  <FileText size={16} className="shrink-0" />
+                  <span className="min-w-0 flex-1 break-words">{file.name}</span>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs">Open <ExternalLink size={12} /></span>
+                </a>
+              )) : <p className="text-xs text-muted-foreground">No documents attached yet.</p>}
+            </section>
+
+            <section className="space-y-3 border-t border-border pt-4" aria-labelledby="task-notes">
+              <h2 id="task-notes" className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground"><FileText size={15} /> Notes & updates ({notes.length})</h2>
+              {notes.length ? notes.map((note) => (
+                <article key={note.id} className="rounded-lg bg-muted/50 p-3 space-y-1">
+                  <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+                    <span className="font-medium text-foreground">{note.authorName || 'Team member'}</span>
+                    {note.createdAt && <time dateTime={note.createdAt}>{formatDate(note.createdAt)}</time>}
+                  </div>
+                  <p className="whitespace-pre-wrap break-words text-sm text-foreground">{note.content}</p>
+                </article>
+              )) : <p className="text-xs text-muted-foreground">No notes yet. Add a note or status update below.</p>}
+            <form onSubmit={addComment} className="flex gap-2">
               <input
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Add a status update or comment…"
-                className="flex-1 h-9 px-3 rounded-lg border border-border bg-background text-xs outline-none focus:border-primary"
+                aria-label="Add a note or status update"
+                placeholder="Add a note or status update…"
+                className="min-w-0 flex-1 h-9 px-3 rounded-lg border border-border bg-background text-xs outline-none focus:border-primary"
               />
               <button
                 type="submit"
@@ -188,6 +245,7 @@ const SharedTaskPage = () => {
                 <Send size={13} /> Post
               </button>
             </form>
+            </section>
           </div>
         )}
       </div>
