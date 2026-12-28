@@ -278,8 +278,23 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canC
                 </div>
 
                 <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-                  <Meta label="Assignee">
-                    {task.assigneeName ? (
+                  <Meta label={Array.isArray(task.assignees) && task.assignees.length > 1 ? 'Assignees' : 'Assignee'}>
+                    {Array.isArray(task.assignees) && task.assignees.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {task.assignees.map((person) => (
+                          <span key={person.id} className="inline-flex items-center gap-1.5">
+                            <span className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[9px] font-medium overflow-hidden shrink-0">
+                              {person.avatar ? (
+                                <img src={person.avatar} alt={person.name || ''} className="w-full h-full object-cover" />
+                              ) : (
+                                initials(person.name || '?')
+                              )}
+                            </span>
+                            <span>{person.name || 'Teammate'}</span>
+                          </span>
+                        ))}
+                      </div>
+                    ) : task.assigneeName ? (
                       <span className="inline-flex items-center gap-1.5">
                         <span className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[9px] font-medium">
                           {initials(task.assigneeName)}

@@ -85,7 +85,11 @@ const TaskBoardPage = () => {
     if (canManage) return employees;
     const idsInTasks = new Map();
     for (const t of tasks) {
-      if (t.assigneeId && t.assigneeName) {
+      if (Array.isArray(t.assignees) && t.assignees.length) {
+        t.assignees.forEach((p) => {
+          if (p.id && p.name) idsInTasks.set(p.id, p.name);
+        });
+      } else if (t.assigneeId && t.assigneeName) {
         idsInTasks.set(t.assigneeId, t.assigneeName);
       }
     }
@@ -161,10 +165,18 @@ const TaskBoardPage = () => {
     const endOfWeek = startOfToday + 7 * 86_400_000;
 
     return tasks.filter((t) => {
-      if (search && !`${t.title} ${t.description || ''} ${t.assigneeName || ''}`.toLowerCase().includes(search.toLowerCase()))
+      const assigneeNames = Array.isArray(t.assignees) && t.assignees.length
+        ? t.assignees.map((p) => p.name || '').join(' ')
+        : t.assigneeName || '';
+      const taskAssigneeIds = Array.isArray(t.assigneeIds) && t.assigneeIds.length
+        ? t.assigneeIds
+        : t.assigneeId
+          ? [t.assigneeId]
+          : [];
+      if (search && !`${t.title} ${t.description || ''} ${assigneeNames}`.toLowerCase().includes(search.toLowerCase()))
         return false;
-      if (assigneeFilter === '__unassigned__' && t.assigneeId) return false;
-      if (assigneeFilter && assigneeFilter !== '__unassigned__' && t.assigneeId !== assigneeFilter) return false;
+      if (assigneeFilter === '__unassigned__' && taskAssigneeIds.length > 0) return false;
+      if (assigneeFilter && assigneeFilter !== '__unassigned__' && !taskAssigneeIds.includes(assigneeFilter)) return false;
       if (statusFilter && t.status !== statusFilter) return false;
       if (priorityFilter && t.priority !== priorityFilter) return false;
       if (mineOnly && !t.isMine) return false;

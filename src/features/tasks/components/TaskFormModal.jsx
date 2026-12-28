@@ -17,7 +17,7 @@ const TaskFormModal = ({ open, onClose, onSubmit, task, projects, employees, def
     status: defaultStatus || 'todo',
     priority: 'medium',
     projectId: '',
-    assigneeId: '',
+    assigneeIds: [],
     startDate: '',
     deadline: '',
     estimatedHours: '',
@@ -37,7 +37,11 @@ const TaskFormModal = ({ open, onClose, onSubmit, task, projects, employees, def
         status: task.status || 'todo',
         priority: task.priority || 'medium',
         projectId: task.projectId || '',
-        assigneeId: task.assigneeId || '',
+        assigneeIds: Array.isArray(task.assigneeIds) && task.assigneeIds.length
+          ? task.assigneeIds
+          : task.assigneeId
+            ? [task.assigneeId]
+            : [],
         startDate: task.startDate ? String(task.startDate).slice(0, 10) : '',
         deadline: task.deadline ? String(task.deadline).slice(0, 10) : '',
         estimatedHours: task.estimatedHours ?? '',
@@ -66,6 +70,7 @@ const TaskFormModal = ({ open, onClose, onSubmit, task, projects, employees, def
     try {
       await onSubmit({
         ...form,
+        assigneeId: form.assigneeIds[0] || '',
         estimatedHours: form.estimatedHours === '' ? null : Number(form.estimatedHours),
         progress: Number(form.progress) || 0,
       });
@@ -157,13 +162,41 @@ const TaskFormModal = ({ open, onClose, onSubmit, task, projects, employees, def
               </select>
             </div>
             <div>
-              <label className={labelClass}>Assignee</label>
-              <select value={form.assigneeId} onChange={(e) => set('assigneeId', e.target.value)} className={field}>
-                <option value="">Unassigned</option>
-                {employees.map((e) => (
-                  <option key={e.id} value={e.id}>{e.name}</option>
-                ))}
-              </select>
+              <label className={labelClass}>
+                Assignees{form.assigneeIds.length > 0 ? ` (${form.assigneeIds.length})` : ''}
+              </label>
+              <div className="max-h-36 overflow-y-auto border border-border rounded-lg bg-card p-1.5 space-y-0.5">
+                {employees.length === 0 ? (
+                  <p className="text-xs text-muted-foreground px-2 py-1">No employees available</p>
+                ) : (
+                  employees.map((e) => {
+                    const checked = form.assigneeIds.includes(e.id);
+                    return (
+                      <label
+                        key={e.id}
+                        className={`flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer text-sm transition-colors ${
+                          checked ? 'bg-primary/10 text-foreground font-medium' : 'hover:bg-muted text-foreground'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            set(
+                              'assigneeIds',
+                              checked
+                                ? form.assigneeIds.filter((id) => id !== e.id)
+                                : [...form.assigneeIds, e.id],
+                            )
+                          }
+                          className="accent-primary rounded"
+                        />
+                        <span className="truncate">{e.name}</span>
+                      </label>
+                    );
+                  })
+                )}
+              </div>
             </div>
           </div>
 

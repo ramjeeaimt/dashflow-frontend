@@ -72,7 +72,31 @@ const TaskCard = ({ task, onClick, draggable, onDragStart, onDragEnd, compact })
           )}
         </div>
 
-        {task.assigneeName ? (
+        {Array.isArray(task.assignees) && task.assignees.length > 0 ? (
+          <div className="flex items-center -space-x-1.5 shrink-0">
+            {task.assignees.slice(0, 3).map((person) => (
+              <div
+                key={person.id}
+                title={person.name || 'Assignee'}
+                className="w-6 h-6 rounded-full bg-muted border border-card overflow-hidden flex items-center justify-center text-[10px] font-medium text-muted-foreground"
+              >
+                {person.avatar ? (
+                  <img src={person.avatar} alt={person.name || ''} className="w-full h-full object-cover" />
+                ) : (
+                  initials(person.name || '?')
+                )}
+              </div>
+            ))}
+            {task.assignees.length > 3 && (
+              <div
+                title={task.assignees.slice(3).map((p) => p.name).filter(Boolean).join(', ')}
+                className="w-6 h-6 rounded-full bg-muted border border-card flex items-center justify-center text-[9px] font-medium text-muted-foreground"
+              >
+                +{task.assignees.length - 3}
+              </div>
+            )}
+          </div>
+        ) : task.assigneeName ? (
           <div
             title={task.assigneeName}
             className="w-6 h-6 rounded-full bg-muted overflow-hidden flex items-center justify-center text-[10px] font-medium text-muted-foreground shrink-0"
