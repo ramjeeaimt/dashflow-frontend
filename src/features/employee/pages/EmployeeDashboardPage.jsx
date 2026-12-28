@@ -65,13 +65,17 @@ const EmployeeDashboard = () => {
     const [assignedProjects, setAssignedProjects] = useState([]);
 
     useEffect(() => {
+        let cancelled = false;
+        setAssignedTasks([]);
+        setAssignedProjects([]);
         const loadWorkSummary = async () => {
             const compId = user?.company?.id || user?.companyId;
             if (!isAuthenticated || !compId) return;
             const [tRes, pRes] = await Promise.allSettled([
                 taskService.list({ mine: true }),
-                projectService.getAll(compId),
+                projectService.getMine(),
             ]);
+            if (cancelled) return;
             if (tRes.status === 'fulfilled' && Array.isArray(tRes.value)) {
                 setAssignedTasks(tRes.value);
             }
@@ -80,7 +84,8 @@ const EmployeeDashboard = () => {
             }
         };
         loadWorkSummary();
-    }, [isAuthenticated, user?.company?.id, user?.companyId]);
+        return () => { cancelled = true; };
+    }, [isAuthenticated, user?.id, user?.company?.id, user?.companyId]);
 
     useEffect(() => {
         const loadHolidays = async () => {

@@ -27,6 +27,11 @@ const taskService = {
 };
 
 const projectService = {
+    getMine: async () => {
+        const response = await apiClient.get(`${API_ENDPOINTS.PROJECTS.BASE}/mine`);
+        const data = response.data?.data ?? response.data;
+        return Array.isArray(data) ? data : [];
+    },
     getAll: async (companyId) => {
         const response = await apiClient.get(API_ENDPOINTS.PROJECTS.BASE, {
             params: { companyId }
