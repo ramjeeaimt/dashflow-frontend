@@ -106,10 +106,10 @@ const ProjectSpacesPanel = ({
   };
 
   return (
-    <aside className="w-full lg:w-60 shrink-0 rounded-lg border border-border bg-card p-2 self-start lg:sticky lg:top-20">
+    <aside className="w-full shrink-0 rounded-lg border border-border bg-card p-2 self-start">
       {/* Header */}
       <div className="flex items-center justify-between px-2 py-1 mb-1">
-        <span className="text-xs font-semibold text-muted-foreground tracking-wide">Spaces</span>
+        <span className="text-xs font-semibold text-muted-foreground tracking-wide">Projects</span>
         {projects.length > 0 && (
           <button
             type="button"
