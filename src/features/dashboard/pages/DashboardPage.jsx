@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
@@ -27,7 +27,7 @@ const Dashboard = () => {
   const { createEmployee } = useEmployeeStore();
 
   const { user, can } = useAuthStore();
-  const { metrics, charts, feed, financials, loading, fetchDashboardData, refreshDashboard } = useDashboardStore();
+  const dashboard = useDashboardStore();
   const navigate = useNavigate();
 
   // Role context flags for UI text/visuals
@@ -35,15 +35,19 @@ const Dashboard = () => {
   const isFinance = can('read', 'expense') || isSystemAdmin(user);
   const isTechnical = can('read', 'project') || isSystemAdmin(user);
 
-  useEffect(() => {
-    if (user?.company?.id) {
-      // If user is Admin/Management, show company-wide metrics by passing null for userId
-      const isAdminView = can('manage', 'access-control') || isAdminUser(user);
-      const fetchUserId = isAdminView ? null : user.id;
+  const companyId = user?.company?.id || user?.companyId;
+  const fetchUserId = can('manage', 'access-control') || isAdminUser(user) ? null : user?.id;
+  const scope = JSON.stringify([companyId, user?.id, fetchUserId, isFinance]);
+  const { fetchDashboardData } = dashboard;
+  const ready = dashboard.scope === scope;
+  const { metrics, charts, feed, financials } = ready ? dashboard : {};
+  const loading = !!companyId && (!ready || dashboard.loading);
+  const failures = ready ? dashboard.failures : [];
+  const refreshDashboard = useCallback((retryKeys) => {
+    if (companyId) fetchDashboardData(scope, companyId, isFinance, fetchUserId, retryKeys);
+  }, [scope, companyId, isFinance, fetchUserId, fetchDashboardData]);
 
-      fetchDashboardData(user.company.id, isManagement || isFinance, fetchUserId);
-    }
-  }, [user, fetchDashboardData, isManagement, isFinance, can]);
+  useEffect(refreshDashboard, [refreshDashboard]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -57,13 +61,13 @@ const Dashboard = () => {
   ];
 
   // Management/Admin Metrics
-  const activeCount = metrics?.activeEmployees ?? (metrics?.totalEmployees === 43 ? 11 : (metrics?.totalEmployees ?? 0));
-  const formerCount = metrics?.formerEmployees ?? (metrics?.totalEmployees && metrics?.totalEmployees > activeCount ? metrics.totalEmployees - activeCount : 32);
+  const activeCount = metrics?.activeEmployees;
+  const formerCount = metrics?.formerEmployees;
 
   const adminMetricsData = [
     {
       title: 'Active employees',
-      value: activeCount.toString(),
+      value: activeCount?.toString() ?? '—',
       description: 'Active headcount',
       cornerBadge: formerCount > 0 ? `${formerCount} former` : null,
       onCornerClick: () => navigate('/employee-management?status=inactive'),
@@ -140,8 +144,8 @@ const Dashboard = () => {
   };
 
   const handleRefreshData = () => {
-    if (user?.company?.id) {
-      refreshDashboard(user.company.id, isManagement, user.id);
+    if (companyId) {
+      refreshDashboard();
     }
     setCurrentTime(new Date());
   };
@@ -154,7 +158,7 @@ const Dashboard = () => {
         email: employeeData.email || '',
         phone: employeeData.phone || '',
         password: 'welcome123',
-        companyId: user?.company?.id || '',
+        companyId,
         role: employeeData.roleIds?.[0] || 'Employee',
         roleIds: employeeData.roleIds || [],
         hireDate: employeeData.hireDate || new Date().toISOString(),
@@ -175,23 +179,19 @@ const Dashboard = () => {
       if (employeeData.department) payload.departmentId = employeeData.department;
       if (employeeData.designationId) payload.designationId = employeeData.designationId;
 
-      await createEmployee(payload, user?.company?.id);
+      await createEmployee(payload, companyId);
       setIsEmployeeModalOpen(false);
-      if (user?.company?.id) {
-        refreshDashboard(user.company.id, isManagement, user.id);
+      if (companyId) {
+        refreshDashboard();
       }
     } catch (err) {
       alert('Failed to add employee: ' + (err?.response?.data?.message || err?.message || 'Unknown error'));
     }
   };
 
-  const isZeroState = useMemo(() => {
-    if (!isManagement || loading) return false;
-    const present = metrics?.presentToday ?? 0;
-    const projects = metrics?.activeProjects ?? 0;
-    const productivity = metrics?.avgProductivity ?? 0;
-    return present === 0 && projects === 0 && productivity === 0 && activeCount <= 1;
-  }, [isManagement, loading, metrics, activeCount]);
+  const isZeroState = isManagement && !loading && failures.length === 0 &&
+    metrics?.workspaceEmpty === true &&
+    can('create', 'employee') && can('create', 'project');
 
   const [tourEnabled, setTourEnabled] = useState(false);
 
@@ -265,6 +265,15 @@ const Dashboard = () => {
             )}
           </motion.div>
 
+          {!companyId ? (
+            <p role="alert">Select a workspace to load your dashboard.</p>
+          ) : failures.length > 0 && (
+            <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 text-sm">
+              <span>Couldn’t load dashboard {failures.join(', ')}.</span>
+              <button type="button" className="text-primary font-medium" disabled={loading} onClick={() => refreshDashboard(failures)}>Retry</button>
+            </div>
+          )}
+
           {isZeroState && (
             <motion.div variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }}>
               <ZeroStateGuide onAddEmployee={openAddEmployee} onStartTour={replayTour} />
@@ -272,10 +281,10 @@ const Dashboard = () => {
           )}
 
           {/* ── Stat row ──────────────────────────────────────────────── */}
-          {isManagement && loading && (
+          {isManagement && loading && !metrics && !failures.includes('metrics') && (
             <CardGridSkeleton />
           )}
-          {isManagement && !loading && (
+          {isManagement && metrics && (
             <motion.div
               id="tour-metrics"
               variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }}
@@ -302,9 +311,9 @@ const Dashboard = () => {
             variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }}
             className="grid grid-cols-1 lg:grid-cols-3 gap-2.5"
           >
-            {(isManagement || isTechnical) && (
+            {charts && (isManagement || isTechnical) && (
               <div id="tour-attendance" className="lg:col-span-2 bg-card p-3 rounded-lg border border-border">
-                <AttendanceChart data={charts?.attendance} loading={loading} />
+                <AttendanceChart data={charts?.attendance} loading={false} />
               </div>
             )}
 
@@ -347,21 +356,21 @@ const Dashboard = () => {
               variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }}
               className="grid grid-cols-1 lg:grid-cols-3 gap-2.5"
             >
-              {(isManagement || isTechnical) && (
+              {charts && (isManagement || isTechnical) && (
                 <div className="bg-card p-3 rounded-lg border border-border">
-                  <ProductivityChart data={charts?.productivity} loading={loading} />
+                  <ProductivityChart data={charts?.productivity} loading={false} />
                 </div>
               )}
               {isFinance && financials && (
                 <div className={`bg-card rounded-lg border border-border overflow-hidden ${(isManagement || isTechnical) ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
-                  <FinancialSummaryCard data={financials} loading={loading} />
+                  <FinancialSummaryCard data={financials} loading={false} />
                 </div>
               )}
             </motion.div>
           )}
 
           {/* ── Activity timeline ─────────────────────────────────────── */}
-          {isManagement && feed?.recentActivity && (
+          {isManagement && (feed?.recentActivity || (loading && !feed && !failures.includes('feed'))) && (
             <motion.div
               variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }}
               className="space-y-2"
@@ -375,7 +384,7 @@ const Dashboard = () => {
               </div>
 
               <div className="bg-card border border-border rounded-lg p-3">
-                {loading ? (
+                {loading && !feed ? (
                   <div className="space-y-4">
                     {Array.from({ length: 4 }).map((_, i) => (
                       <div key={i} className="flex items-center gap-3">

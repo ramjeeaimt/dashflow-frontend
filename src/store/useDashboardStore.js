@@ -1,66 +1,42 @@
 import { create } from 'zustand';
 import dashboardService from '../services/dashboard.service';
 
-const useDashboardStore = create((set, get) => ({
-    metrics: {
-        totalEmployees: 0,
-        activeEmployees: 0,
-        formerEmployees: 0,
-        presentToday: 0,
-        tasksCompleted: 0,
-        avgProductivity: 0,
-    },
-    charts: {
-        attendance: [],
-        productivity: [],
-    },
-    feed: {
-        recentActivity: [],
-        pendingApprovals: [],
-        upcomingEvents: [],
-    },
-    financials: null,
-    loading: false,
-    error: null,
+const empty = { metrics: null, charts: null, feed: null, financials: null };
+let requestId = 0;
 
-    fetchDashboardData: async (companyId, isAdmin = false, userId = null, force = false) => {
-        if (!companyId) return;
-        if (!force && get().metrics && get().metrics.totalEmployees > 0) {
-            return;
-        }
-        set({ loading: true, error: null });
-        try {
-            const promises = [
-                dashboardService.getMetrics(companyId, userId),
-                dashboardService.getCharts(companyId),
-                dashboardService.getFeed(companyId, userId),
-            ];
+const useDashboardStore = create((set) => ({
+    ...empty,
+    scope: null,
+    loading: true,
+    failures: [],
 
-            if (isAdmin) {
-                promises.push(dashboardService.getFinancials(companyId));
+    fetchDashboardData: async (scope, companyId, showFinance, userId, retryKeys) => {
+        const id = ++requestId;
+        set({ ...(retryKeys ? {} : empty), scope, loading: true, failures: [] });
+        const requests = {
+            metrics: () => dashboardService.getMetrics(companyId, userId),
+            charts: () => dashboardService.getCharts(companyId),
+            feed: () => dashboardService.getFeed(companyId, userId),
+        };
+        if (showFinance) requests.financials = () => dashboardService.getFinancials(companyId);
+
+        await Promise.all(Object.entries(requests).map(async ([key, request]) => {
+            if (retryKeys && !retryKeys.includes(key)) return;
+            try {
+                const value = await request();
+                if (id !== requestId) return;
+                const fields = ['totalEmployees', 'activeEmployees', 'presentToday', 'activeProjects', 'avgProductivity'];
+                if (!value || typeof value !== 'object' ||
+                    (key === 'metrics' && !fields.every(field => Number.isFinite(value[field])))) {
+                    throw new Error('Incomplete dashboard response');
+                }
+                set({ [key]: value });
+            } catch {
+                if (id === requestId) set(state => ({ failures: [...state.failures, key] }));
             }
-
-            const results = await Promise.all(promises);
-            console.log('[useDashboardStore] Raw fetch results:', results);
-            
-            const [metrics, charts, feed, financials] = results;
-            console.log('[useDashboardStore] Metrics data:', metrics);
-
-            set({ 
-                metrics: metrics || get().metrics, 
-                charts: charts,
-                feed: feed,
-                financials: isAdmin ? financials : null,
-                loading: false 
-            });
-        } catch (error) {
-            set({ error: error.message, loading: false });
-        }
+        }));
+        if (id === requestId) set({ loading: false });
     },
-
-    refreshDashboard: async (companyId, isAdmin = false, userId = null) => {
-        await get().fetchDashboardData(companyId, isAdmin, userId, true);
-    }
 }));
 
 export default useDashboardStore;
