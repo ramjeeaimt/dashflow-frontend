@@ -22,6 +22,7 @@ import Sidebar from "../../../components/ui/Sidebar";
 import Header from "../../../components/ui/Header";
 import useAuthStore from "../../../store/useAuthStore";
 import { taskService } from "../../../services/task.service";
+import employeeService from "../../../services/employee.service";
 import TaskListView from "../../tasks/components/TaskListView";
 import TaskDetailDrawer from "../../tasks/components/TaskDetailDrawer";
 import { loadStatuses, apiError } from "../../tasks/taskConstants";
@@ -48,6 +49,9 @@ const ProjectDetails = () => {
   const { user } = useAuthStore();
   const [project, setProject] = useState(null);
   const [tasks, setTasks] = useState([]);
+  const [employees, setEmployees] = useState([]);
+  const [assignEmpId, setAssignEmpId] = useState("");
+  const [updatingProject, setUpdatingProject] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("overview");
   const [openTaskId, setOpenTaskId] = useState(null);
@@ -83,10 +87,42 @@ const ProjectDetails = () => {
 
     fetchProject();
     loadTasks();
+    if (user?.company?.id) {
+      employeeService
+        .getAll(user.company.id)
+        .then((list) => setEmployees(Array.isArray(list) ? list : []))
+        .catch(() => setEmployees([]));
+    }
     return () => {
       cancelled = true;
     };
-  }, [id, loadTasks]);
+  }, [id, loadTasks, user?.company?.id]);
+
+  const updateProjectField = async (payload, successMsg) => {
+    setUpdatingProject(true);
+    try {
+      const res = await apiClient.put(`${API_ENDPOINTS.PROJECTS.BASE}/${id}`, payload);
+      const data = res.data?.data || res.data;
+      if (data) setProject(decorateProject(data));
+      toast.success(successMsg || "Project updated");
+    } catch (err) {
+      toast.error(apiError(err, "Could not update project."));
+    } finally {
+      setUpdatingProject(false);
+    }
+  };
+
+  const handleAssignEmployee = async () => {
+    if (!assignEmpId || updatingProject) return;
+    const currentIds = (project?.assignedEmployees || []).map((e) => e.id).filter(Boolean);
+    if (currentIds.includes(assignEmpId)) {
+      toast.error("Employee is already assigned to this project.");
+      return;
+    }
+    const nextIds = [...currentIds, assignEmpId];
+    await updateProjectField({ assignedEmployeeIds: nextIds }, "Employee assigned & notified");
+    setAssignEmpId("");
+  };
 
   const handleQuickAdd = async ({ title, status }) => {
     try {
@@ -225,7 +261,34 @@ const ProjectDetails = () => {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {!project.limitedView && (
+                    <>
+                      <select
+                        value={project.phase || "Planning"}
+                        disabled={updatingProject}
+                        onChange={(e) => updateProjectField({ phase: e.target.value }, "Phase updated")}
+                        aria-label="Project phase"
+                        className="h-8 pl-2.5 pr-7 rounded-md border border-border bg-card text-xs text-foreground outline-none focus:border-primary"
+                      >
+                        {["Planning", "Development", "Testing", "On Hold", "Completed"].map((p) => (
+                          <option key={p} value={p}>{p}</option>
+                        ))}
+                      </select>
+                      <select
+                        value={String(project.status || "active").toLowerCase()}
+                        disabled={updatingProject}
+                        onChange={(e) => updateProjectField({ status: e.target.value }, "Status updated")}
+                        aria-label="Project status"
+                        className="h-8 pl-2.5 pr-7 rounded-md border border-border bg-card text-xs text-foreground outline-none focus:border-primary"
+                      >
+                        <option value="active">Active</option>
+                        <option value="on-hold">On Hold</option>
+                        <option value="completed">Completed</option>
+                        <option value="archived">Archived</option>
+                      </select>
+                    </>
+                  )}
                   <button
                     onClick={() => navigate("/projects")}
                     className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-muted-foreground bg-card border border-border rounded-md hover:text-foreground hover:bg-muted transition-colors"
@@ -479,6 +542,35 @@ const ProjectDetails = () => {
 
               {activeTab === "team" && (
                 <Card title="Team" count={teamMembers.length}>
+                  {!project.limitedView && employees.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 mb-3 pb-3 border-b-[0.5px] border-border">
+                      <select
+                        value={assignEmpId}
+                        onChange={(e) => setAssignEmpId(e.target.value)}
+                        className="h-8 pl-2.5 pr-8 rounded-md border border-border bg-background text-xs text-foreground outline-none focus:border-primary min-w-[200px]"
+                      >
+                        <option value="">Select active employee to assign…</option>
+                        {employees
+                          .filter((e) => !teamMembers.some((m) => m.id === e.id))
+                          .map((e) => {
+                            const name = `${e.user?.firstName || ""} ${e.user?.lastName || ""}`.trim() || e.user?.email || "Unnamed";
+                            return (
+                              <option key={e.id} value={e.id}>
+                                {name}
+                              </option>
+                            );
+                          })}
+                      </select>
+                      <button
+                        type="button"
+                        disabled={!assignEmpId || updatingProject}
+                        onClick={handleAssignEmployee}
+                        className="h-8 px-3 rounded-md bg-primary text-primary-foreground text-xs font-medium disabled:opacity-50"
+                      >
+                        {updatingProject ? "Assigning…" : "+ Assign"}
+                      </button>
+                    </div>
+                  )}
                   {teamMembers.length === 0 ? (
                     <p className="text-xs text-muted-foreground italic">
                       Nobody assigned to this project yet.
