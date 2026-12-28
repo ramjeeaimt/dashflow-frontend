@@ -1,7 +1,8 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FileText, Paperclip, Send, Smile, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import apiClient from '../../../api/client';
+import { API_ENDPOINTS } from '../../../api/endpoints';
 
 const QUICK_EMOJIS = ['👍', '❤️', '🎉', '😂', '👀', '🚀', '✅', '🔥'];
 
@@ -10,14 +11,25 @@ export default function ChatComposer({
   members = [],
   onSend,
   onTyping,
+  draftKey,
 }) {
-  const [text, setText] = useState('');
+  const [text, setText] = useState(() => {
+    try { return draftKey ? sessionStorage.getItem(draftKey) || '' : ''; } catch { return ''; }
+  });
   const [attachments, setAttachments] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [sending, setSending] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
   const [mentionQuery, setMentionQuery] = useState(null);
   const fileRef = useRef(null);
+
+  useEffect(() => {
+    if (!draftKey) return;
+    try {
+      if (text) sessionStorage.setItem(draftKey, text);
+      else sessionStorage.removeItem(draftKey);
+    } catch { /* Sending still works if browser storage is unavailable. */ }
+  }, [draftKey, text]);
 
   const filteredMentions = mentionQuery === null
     ? []
@@ -47,7 +59,7 @@ export default function ChatComposer({
       for (const file of list) {
         const fd = new FormData();
         fd.append('file', file);
-        const res = await apiClient.post('/team-chat/upload', fd, {
+        const res = await apiClient.post(API_ENDPOINTS.TEAM_CHAT.UPLOAD, fd, {
           headers: { 'Content-Type': 'multipart/form-data' },
         });
         const data = res?.data?.data ?? res?.data;
@@ -69,6 +81,8 @@ export default function ChatComposer({
       setText('');
       setAttachments([]);
       setMentionQuery(null);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not send message. Your draft has been kept.');
     } finally {
       setSending(false);
     }
@@ -119,6 +133,8 @@ export default function ChatComposer({
         <textarea
           value={text}
           rows={1}
+          maxLength={8000}
+          aria-label={placeholder}
           placeholder={placeholder}
           onChange={(e) => handleChange(e.target.value)}
           onKeyDown={(e) => {

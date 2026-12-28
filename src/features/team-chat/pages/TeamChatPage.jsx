@@ -1,7 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import { toast } from 'react-hot-toast';
 import {
+  Archive,
+  ChevronDown,
+  FileText,
+  Info,
+  Star,
   Hash,
   Lock,
   MessageSquare,
@@ -13,16 +19,21 @@ import {
   X,
 } from 'lucide-react';
 import apiClient from '../../../api/client';
+import { API_ENDPOINTS } from '../../../api/endpoints';
+import ChannelDetailsModal from '../components/ChannelDetailsModal';
 import useAuthStore from '../../../store/useAuthStore';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
 import MessageItem from '../components/MessageItem';
 import ChatComposer from '../components/ChatComposer';
 
+const endpoints = API_ENDPOINTS.TEAM_CHAT;
 const PAGE_SIZE = 200; // same as the API
 const unwrap = (res) => res?.data?.data ?? res?.data;
 
 export default function TeamChatPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedChannelRef = useRef(searchParams.get('channel'));
   const user = useAuthStore((s) => s.user);
   const currentUserId = user?.id;
   const currentUserName =
@@ -39,7 +50,12 @@ export default function TeamChatPage() {
 
   const [sidebarFilter, setSidebarFilter] = useState('');
   const [msgSearch, setMsgSearch] = useState('');
-  const [pinnedOnly, setPinnedOnly] = useState(false);
+  const [detailsTab, setDetailsTab] = useState(null);
+  const [showArchived, setShowArchived] = useState(false);
+  const [existingMemberIds, setExistingMemberIds] = useState([]);
+  const [creatingChannel, setCreatingChannel] = useState(false);
+  const [addingMembers, setAddingMembers] = useState(false);
+  const messageRequestRef = useRef(0);
 
   const [threadParent, setThreadParent] = useState(null);
   const [threadReplies, setThreadReplies] = useState([]);
@@ -48,6 +64,7 @@ export default function TeamChatPage() {
   const [showNewChannel, setShowNewChannel] = useState(false);
   const [newChName, setNewChName] = useState('');
   const [newChDesc, setNewChDesc] = useState('');
+  const [newChTopic, setNewChTopic] = useState('');
   const [newChType, setNewChType] = useState('public');
   const [newChMembers, setNewChMembers] = useState([]);
 
@@ -71,18 +88,19 @@ export default function TeamChatPage() {
 
   const loadBootstrap = async (selectId = null) => {
     try {
-      const res = await apiClient.get('/team-chat/bootstrap');
+      const res = await apiClient.get(endpoints.BOOTSTRAP);
       const data = unwrap(res) || {};
       const chList = data.channels || [];
       const dmList = data.dms || [];
       setChannels(chList);
       setDms(dmList);
       setMembers(data.members || []);
-      if (selectId) {
-        setActiveChannelId(selectId);
-      } else if (!activeChannelRef.current && chList.length > 0) {
-        setActiveChannelId(chList[0].id);
-      }
+      const wanted = selectId || activeChannelRef.current || requestedChannelRef.current;
+      const available = [...chList, ...dmList];
+      const next = available.some((c) => c.id === wanted) ? wanted : chList.find((c) => !c.isArchived)?.id || chList[0]?.id || dmList[0]?.id || null;
+      setActiveChannelId(next);
+      if (wanted && wanted !== next) { setDetailsTab(null); setMessages([]); }
+      requestedChannelRef.current = null;
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to load Team Chat');
     }
@@ -90,13 +108,14 @@ export default function TeamChatPage() {
 
   const loadMessages = async (channelId, search = '') => {
     if (!channelId) return;
+    const request = ++messageRequestRef.current;
     setLoadingMsgs(true);
     try {
-      const res = await apiClient.get(`/team-chat/channels/${channelId}/messages`, {
+      const res = await apiClient.get(endpoints.MESSAGES(channelId), {
         params: search ? { search } : {},
       });
       const page = unwrap(res) || [];
-      if (activeChannelRef.current !== channelId) return; // switched away meanwhile
+      if (activeChannelRef.current !== channelId || request !== messageRequestRef.current) return;
       setMessages(page);
       setHasOlder(page.length >= PAGE_SIZE);
       setChannels((prev) => prev.map((c) => (c.id === channelId ? { ...c, unreadCount: 0 } : c)));
@@ -104,20 +123,21 @@ export default function TeamChatPage() {
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to load messages');
     } finally {
-      setLoadingMsgs(false);
+      if (request === messageRequestRef.current) setLoadingMsgs(false);
     }
   };
 
   const loadOlder = async () => {
     const channelId = activeChannelId;
+    const request = messageRequestRef.current;
     if (!channelId || !messages.length || loadingOlder) return;
     setLoadingOlder(true);
     try {
-      const res = await apiClient.get(`/team-chat/channels/${channelId}/messages`, {
-        params: { before: messages[0].createdAt },
+      const res = await apiClient.get(endpoints.MESSAGES(channelId), {
+        params: { before: messages[0].createdAt, ...(msgSearch.trim() ? { search: msgSearch.trim() } : {}) },
       });
       const page = unwrap(res) || [];
-      if (activeChannelRef.current !== channelId) return;
+      if (activeChannelRef.current !== channelId || request !== messageRequestRef.current) return;
       setMessages((prev) => [...page.filter((m) => !prev.some((p) => p.id === m.id)), ...prev]);
       setHasOlder(page.length >= PAGE_SIZE);
     } catch (err) {
@@ -130,10 +150,10 @@ export default function TeamChatPage() {
   const loadThreadReplies = async (channelId, parentId) => {
     if (!channelId || !parentId) return;
     try {
-      const res = await apiClient.get(`/team-chat/channels/${channelId}/messages`, {
+      const res = await apiClient.get(endpoints.MESSAGES(channelId), {
         params: { parentId },
       });
-      setThreadReplies(unwrap(res) || []);
+      if (activeChannelRef.current === channelId && threadParentRef.current?.id === parentId) setThreadReplies(unwrap(res) || []);
     } catch {
       // ignore
     }
@@ -225,13 +245,23 @@ export default function TeamChatPage() {
     if (!activeChannelId) return;
     setThreadParent(null);
     setThreadReplies([]);
-    setPinnedOnly(false);
-    loadMessages(activeChannelId, msgSearch);
+    setDetailsTab(null);
+    setShowAddMembersModal(false);
+    setTypingUsers({});
+    setMessages([]);
+    setMsgSearch('');
+    setSearchParams((prev) => { prev.set('channel', activeChannelId); return prev; }, { replace: true });
     socketRef.current?.emit('join_channel', activeChannelId);
     return () => {
       socketRef.current?.emit('leave_channel', activeChannelId);
     };
   }, [activeChannelId]);
+
+  useEffect(() => {
+    if (!activeChannelId) return;
+    const timer = setTimeout(() => loadMessages(activeChannelId, msgSearch.trim()), 250);
+    return () => { clearTimeout(timer); messageRequestRef.current += 1; };
+  }, [activeChannelId, msgSearch]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -253,13 +283,14 @@ export default function TeamChatPage() {
 
   const handleSendMessage = async ({ content, attachments }, parentId = null) => {
     if (!activeChannelId) return;
-    const res = await apiClient.post(`/team-chat/channels/${activeChannelId}/messages`, {
+    const channelId = activeChannelId;
+    const res = await apiClient.post(endpoints.MESSAGES(channelId), {
       content,
       attachments,
       parentId,
     });
     const created = unwrap(res);
-    if (!created) return;
+    if (!created || activeChannelRef.current !== channelId) return;
     if (parentId) {
       setThreadReplies((prev) => (prev.some((m) => m.id === created.id) ? prev : [...prev, created]));
       setMessages((prev) =>
@@ -272,7 +303,7 @@ export default function TeamChatPage() {
 
   const handleReact = async (messageId, emoji) => {
     try {
-      const res = await apiClient.post(`/team-chat/messages/${messageId}/reactions`, { emoji });
+      const res = await apiClient.post(endpoints.REACTIONS(messageId), { emoji });
       const data = unwrap(res);
       if (data?.reactions) {
         const patch = (list) => list.map((m) => (m.id === messageId ? { ...m, reactions: data.reactions } : m));
@@ -286,7 +317,7 @@ export default function TeamChatPage() {
 
   const handlePin = async (msg) => {
     try {
-      const res = await apiClient.patch(`/team-chat/messages/${msg.id}`, { isPinned: !msg.isPinned });
+      const res = await apiClient.patch(endpoints.MESSAGE(msg.id), { isPinned: !msg.isPinned });
       const updated = unwrap(res);
       const patch = (list) => list.map((m) => (m.id === msg.id ? { ...m, ...updated } : m));
       setMessages(patch);
@@ -298,7 +329,7 @@ export default function TeamChatPage() {
 
   const handleEdit = async (messageId, content) => {
     try {
-      const res = await apiClient.patch(`/team-chat/messages/${messageId}`, { content });
+      const res = await apiClient.patch(endpoints.MESSAGE(messageId), { content });
       const updated = unwrap(res);
       const patch = (list) => list.map((m) => (m.id === messageId ? { ...m, ...updated } : m));
       setMessages(patch);
@@ -310,7 +341,7 @@ export default function TeamChatPage() {
 
   const handleDelete = async (messageId) => {
     try {
-      await apiClient.delete(`/team-chat/messages/${messageId}`);
+      await apiClient.delete(endpoints.MESSAGE(messageId));
       setMessages((prev) => prev.filter((m) => m.id !== messageId));
       setThreadReplies((prev) => prev.filter((m) => m.id !== messageId));
       if (threadParent?.id === messageId) setThreadParent(null);
@@ -321,11 +352,13 @@ export default function TeamChatPage() {
 
   const handleCreateChannel = async (e) => {
     e.preventDefault();
-    if (!newChName.trim()) return;
+    if (!newChName.trim() || creatingChannel) return;
+    setCreatingChannel(true);
     try {
-      const res = await apiClient.post('/team-chat/channels', {
+      const res = await apiClient.post(endpoints.CHANNELS, {
         name: newChName.trim(),
         description: newChDesc.trim() || undefined,
+        topic: newChTopic.trim() || undefined,
         type: newChType,
         memberIds: newChType === 'private' ? newChMembers : [],
       });
@@ -333,19 +366,21 @@ export default function TeamChatPage() {
       setShowNewChannel(false);
       setNewChName('');
       setNewChDesc('');
+      setNewChTopic('');
       setNewChMembers([]);
       await loadBootstrap(created?.id);
       toast.success(`#${created?.name} created`);
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to create channel');
-    }
+    } finally { setCreatingChannel(false); }
   };
 
   const handleOpenDm = async (targetUserId) => {
     try {
-      const res = await apiClient.post('/team-chat/dm', { targetUserId });
+      const res = await apiClient.post(endpoints.DM, { targetUserId });
       const ch = unwrap(res);
       setShowDmModal(false);
+      setDetailsTab(null);
       await loadBootstrap(ch?.id);
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to open direct message');
@@ -353,9 +388,10 @@ export default function TeamChatPage() {
   };
 
   const handleAddMembers = async () => {
-    if (!activeChannelId || selectedAddMembers.length === 0) return;
+    if (!activeChannelId || selectedAddMembers.length === 0 || addingMembers) return;
+    setAddingMembers(true);
     try {
-      await apiClient.post(`/team-chat/channels/${activeChannelId}/members`, {
+      await apiClient.post(endpoints.MEMBERS(activeChannelId), {
         userIds: selectedAddMembers,
       });
       setShowAddMembersModal(false);
@@ -363,25 +399,41 @@ export default function TeamChatPage() {
       toast.success('Members added to channel');
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to add members');
-    }
+    } finally { setAddingMembers(false); }
   };
 
-  const displayedMessages = useMemo(() => {
-    const q = msgSearch.trim().toLowerCase();
-    return messages.filter((m) => {
-      if (pinnedOnly && !m.isPinned) return false;
-      if (q && !String(m.content || '').toLowerCase().includes(q) && !String(m.senderName || '').toLowerCase().includes(q)) {
-        return false;
-      }
-      return true;
-    });
-  }, [messages, pinnedOnly, msgSearch]);
+  const displayedMessages = messages;
 
-  const pinnedCount = useMemo(() => messages.filter((m) => m.isPinned).length, [messages]);
+  const openAddMembers = async () => {
+    try {
+      const detail = unwrap(await apiClient.get(endpoints.CHANNEL(activeChannelId)));
+      setExistingMemberIds(detail.members.map((member) => member.userId));
+      setSelectedAddMembers([]);
+      setDetailsTab(null);
+      setShowAddMembersModal(true);
+    } catch { toast.error('Could not load channel members.'); }
+  };
+
+  const updateChannel = (updated) => {
+    setChannels((prev) => prev.map((ch) => ch.id === updated.id ? { ...ch, ...updated } : ch));
+    setDms((prev) => prev.map((ch) => ch.id === updated.id ? { ...ch, isStarred: updated.isStarred } : ch));
+  };
+
+  const openConversation = async (message) => {
+    try {
+      const parent = message.parentId
+        ? unwrap(await apiClient.get(endpoints.MESSAGES(activeChannelId), { params: { messageId: message.parentId } }))[0]
+        : message;
+      if (!parent) { toast.error('The original message is no longer available.'); return; }
+      setDetailsTab(null);
+      setThreadParent(parent);
+      loadThreadReplies(activeChannelId, parent.id);
+    } catch { toast.error('Could not open this conversation.'); }
+  };
 
   const filteredChannels = channels.filter((c) =>
-    c.name.toLowerCase().includes(sidebarFilter.trim().toLowerCase()),
-  );
+    (showArchived || !c.isArchived) && c.name.toLowerCase().includes(sidebarFilter.trim().toLowerCase()),
+  ).sort((a, b) => Number(b.isStarred) - Number(a.isStarred));
   const filteredDms = dms.filter((d) =>
     d.name.toLowerCase().includes(sidebarFilter.trim().toLowerCase()),
   );
@@ -458,6 +510,8 @@ export default function TeamChatPage() {
                         <Hash className="w-3.5 h-3.5 shrink-0" />
                       )}
                       <span className="truncate">{ch.name}</span>
+                      {ch.isStarred && <Star size={11} className="shrink-0 fill-amber-400 text-amber-500" />}
+                      {ch.isArchived && <Archive size={11} className="shrink-0" />}
                     </span>
                     {ch.unreadCount > 0 && (
                       <span className="px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
@@ -470,6 +524,7 @@ export default function TeamChatPage() {
             </div>
           </div>
 
+          <label className="flex items-center gap-2 px-2 text-[11px] text-muted-foreground cursor-pointer"><input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} className="accent-primary" /> Show archived channels</label>
           {/* Direct Messages */}
           <div>
             <div className="px-2 py-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -532,7 +587,7 @@ export default function TeamChatPage() {
           <>
             {/* Channel Header */}
             <header className="h-14 shrink-0 px-4 border-b border-border bg-card flex items-center justify-between gap-3">
-              <div className="min-w-0">
+              <button type="button" onClick={() => setDetailsTab('about')} title="View channel details" className="min-w-0 text-left rounded-lg p-1 -ml-1 hover:bg-muted">
                 <div className="flex items-center gap-2">
                   {activeChannel.type === 'private' ? (
                     <Lock className="w-4 h-4 text-muted-foreground" />
@@ -541,12 +596,12 @@ export default function TeamChatPage() {
                   ) : (
                     <Hash className="w-4 h-4 text-muted-foreground" />
                   )}
-                  <h2 className="text-sm font-semibold text-foreground truncate">{activeChannel.name}</h2>
+                  <h2 className="text-sm font-semibold text-foreground truncate">{activeChannel.name}</h2><ChevronDown size={14} className="shrink-0 text-muted-foreground" />
                 </div>
-                {activeChannel.description && (
-                  <p className="text-[11px] text-muted-foreground truncate">{activeChannel.description}</p>
+                {(activeChannel.topic || activeChannel.description) && (
+                  <p className="text-[11px] text-muted-foreground truncate">{activeChannel.topic || activeChannel.description}</p>
                 )}
-              </div>
+              </button>
 
               <div className="flex items-center gap-2 shrink-0">
                 <div className="relative hidden sm:block">
@@ -559,22 +614,14 @@ export default function TeamChatPage() {
                     className="w-44 pl-8 pr-2.5 py-1 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setPinnedOnly((v) => !v)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors ${
-                    pinnedOnly
-                      ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-400'
-                      : 'border-border text-muted-foreground hover:bg-muted'
-                  }`}
-                >
-                  <Pin className="w-3.5 h-3.5" />
-                  {pinnedCount}
-                </button>
-                {activeChannel.type !== 'dm' && (
+                <button type="button" onClick={() => setDetailsTab('files')} title="Shared files" aria-label="Shared files" className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted"><FileText size={16} /></button>
+                <button type="button" onClick={() => setDetailsTab('pins')} title="Pinned messages" className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-border text-xs text-muted-foreground hover:bg-muted"><Pin size={14} /><span className="hidden md:inline">Pins</span></button>
+                <button type="button" onClick={() => setDetailsTab('members')} title="Channel members" aria-label="Channel members" className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted"><Users size={16} /></button>
+                <button type="button" onClick={() => setDetailsTab('about')} title="Channel details" aria-label="Channel details" className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted"><Info size={16} /></button>
+                {activeChannel.type !== 'dm' && !activeChannel.isArchived && (activeChannel.type === 'public' || activeChannel.canManage) && (
                   <button
                     type="button"
-                    onClick={() => setShowAddMembersModal(true)}
+                    onClick={openAddMembers}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted"
                     title="Add members"
                   >
@@ -604,12 +651,12 @@ export default function TeamChatPage() {
               ) : displayedMessages.length === 0 ? (
                 <div className="p-10 text-center space-y-1">
                   <p className="text-sm font-medium text-foreground">
-                    {pinnedOnly
-                      ? 'No pinned messages in this channel'
+                    {msgSearch.trim()
+                      ? 'No messages match your search'
                       : `Welcome to ${activeChannel.type === 'dm' ? activeChannel.name : `#${activeChannel.name}`}`}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Send a message, @mention a teammate, or share a file to get started.
+                    {msgSearch.trim() ? 'Try a different phrase or teammate name.' : 'Send a message, @mention a teammate, or share a file to get started.'}
                   </p>
                 </div>
               ) : (
@@ -626,10 +673,7 @@ export default function TeamChatPage() {
                       grouped={Boolean(grouped)}
                       currentUserId={currentUserId}
                       onReact={handleReact}
-                      onReply={(m) => {
-                        setThreadParent(m);
-                        loadThreadReplies(activeChannelId, m.id);
-                      }}
+                      onReply={openConversation}
                       onPin={handlePin}
                       onEdit={handleEdit}
                       onDelete={handleDelete}
@@ -646,7 +690,9 @@ export default function TeamChatPage() {
               </div>
             )}
 
-            <ChatComposer
+            {activeChannel.isArchived ? <div className="border-t border-border p-4 text-xs text-muted-foreground bg-card flex items-center justify-between gap-2"><span className="inline-flex items-center gap-2"><Archive size={15} /> This channel is archived. Message history is still available.</span><button type="button" onClick={() => setDetailsTab('settings')} className="text-primary font-medium">View settings</button></div> : <ChatComposer
+              key={`${currentUserId}:${activeChannelId}`}
+              draftKey={`team-chat-draft:${currentUserId}:${activeChannelId}`}
               placeholder={`Message ${activeChannel.type === 'dm' ? activeChannel.name : `#${activeChannel.name}`} (type @ to mention)`}
               members={members}
               onSend={(payload) => handleSendMessage(payload, null)}
@@ -657,7 +703,7 @@ export default function TeamChatPage() {
                   userName: currentUserName,
                 })
               }
-            />
+            />}
           </>
         ) : (
           <div className="flex-1 flex items-center justify-center text-sm text-muted-foreground">
@@ -714,13 +760,17 @@ export default function TeamChatPage() {
             ))}
           </div>
 
-          <ChatComposer
+          {!activeChannel?.isArchived && <ChatComposer
+            key={threadParent.id}
+            draftKey={`team-chat-draft:${currentUserId}:${activeChannelId}:${threadParent.id}`}
             placeholder="Reply in thread..."
             members={members}
             onSend={(payload) => handleSendMessage(payload, threadParent.id)}
-          />
+          />}
         </aside>
       )}
+
+      {detailsTab && activeChannel && <ChannelDetailsModal key={`${activeChannelId}:${detailsTab}`} channel={activeChannel} currentUserId={currentUserId} initialTab={detailsTab} onClose={() => setDetailsTab(null)} onUpdated={updateChannel} onAddMembers={openAddMembers} onMessageMember={handleOpenDm} onOpenThread={openConversation} />}
 
       {/* Create Channel Modal */}
       {showNewChannel && (
@@ -739,6 +789,7 @@ export default function TeamChatPage() {
               <label className="block text-xs font-medium text-muted-foreground mb-1">Channel Name</label>
               <input
                 type="text"
+                maxLength={120}
                 value={newChName}
                 onChange={(e) => setNewChName(e.target.value)}
                 placeholder="e.g. engineering, marketing, releases"
@@ -750,12 +801,14 @@ export default function TeamChatPage() {
               <label className="block text-xs font-medium text-muted-foreground mb-1">Description (optional)</label>
               <input
                 type="text"
+                maxLength={255}
                 value={newChDesc}
                 onChange={(e) => setNewChDesc(e.target.value)}
                 placeholder="What is this channel about?"
                 className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
               />
             </div>
+            <label className="block text-xs font-medium text-muted-foreground">Topic (optional)<input maxLength={255} value={newChTopic} onChange={(e) => setNewChTopic(e.target.value)} placeholder="What is happening in this channel?" className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-background text-sm" /></label>
             <div className="flex gap-3">
               {['public', 'private'].map((t) => (
                 <label
@@ -802,9 +855,10 @@ export default function TeamChatPage() {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-medium"
+                disabled={creatingChannel || !newChName.trim()}
+                className="disabled:opacity-50 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-medium"
               >
-                Create Channel
+                {creatingChannel ? 'Creating…' : 'Create Channel'}
               </button>
             </div>
           </form>
@@ -854,7 +908,7 @@ export default function TeamChatPage() {
               </button>
             </div>
             <div className="max-h-60 overflow-y-auto space-y-1">
-              {members.map((m) => (
+              {members.filter((m) => !existingMemberIds.includes(m.id)).map((m) => (
                 <label key={m.id} className="flex items-center gap-2 text-xs py-1.5 px-2 hover:bg-muted rounded cursor-pointer">
                   <input
                     type="checkbox"
@@ -879,10 +933,11 @@ export default function TeamChatPage() {
               </button>
               <button
                 type="button"
+                disabled={addingMembers || !selectedAddMembers.length}
                 onClick={handleAddMembers}
                 className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium"
               >
-                Add Selected
+                {addingMembers ? 'Adding…' : 'Add Selected'}
               </button>
             </div>
           </div>

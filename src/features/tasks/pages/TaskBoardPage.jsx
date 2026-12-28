@@ -35,7 +35,7 @@ const TaskBoardPage = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-  const [view, setView] = useState('board');
+  const [view, setView] = useState('list');
   const [tasks, setTasks] = useState([]);
   const [projects, setProjects] = useState([]);
   const [employees, setEmployees] = useState([]);
@@ -47,7 +47,7 @@ const TaskBoardPage = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [dueFilter, setDueFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
-  const [groupBy, setGroupBy] = useState('status');
+  const [groupBy, setGroupBy] = useState('project');
   const [mineOnly, setMineOnly] = useState(false);
 
   const [formOpen, setFormOpen] = useState(false);
@@ -241,18 +241,30 @@ const TaskBoardPage = () => {
 
   // Inline quick-add from the list groups (and subtask rows). Title-only create;
   // inherits the group's status and carries the current project filter.
-  const handleQuickAdd = async ({ title, status, parentTaskId }) => {
+  const handleQuickAdd = async ({ title, status, parentTaskId, projectId }) => {
     try {
       await taskService.create({
         title,
         status: status || 'todo',
         parentTaskId: parentTaskId || undefined,
-        projectId: projectFilter || undefined,
+        projectId: projectId || projectFilter || undefined,
       });
       await loadTasks();
       return true;
     } catch (err) {
       toast.error(apiError(err, 'Could not add the task.'));
+      return false;
+    }
+  };
+
+  const handleInlineUpdate = async (id, payload) => {
+    try {
+      const updated = await taskService.update(id, payload);
+      setTasks((prev) => prev.map((task) => task.id === id ? { ...task, ...updated } : task));
+      toast.success('Task dates updated');
+      return true;
+    } catch (err) {
+      toast.error(apiError(err, 'Could not update task dates.'));
       return false;
     }
   };
@@ -399,7 +411,7 @@ const TaskBoardPage = () => {
                 <option value="status">Group: Status</option>
                 <option value="assignee">Group: Employee</option>
                 <option value="priority">Group: Priority</option>
-                <option value="project">Group: Project</option>
+                <option value="project">Group: Project / Status</option>
               </select>
             )}
             <label className="inline-flex items-center gap-1.5 h-8 px-2 text-xs text-muted-foreground cursor-pointer select-none">
@@ -504,6 +516,7 @@ const TaskBoardPage = () => {
               onTaskClick={(t) => setOpenTaskId(t.id)}
               onQuickAdd={canCreate ? handleQuickAdd : null}
               groupBy={groupBy}
+              onTaskUpdate={handleInlineUpdate}
               employees={employees}
               onBulkUpdate={handleBulkUpdate}
               onBulkDelete={canManage ? handleBulkDelete : null}

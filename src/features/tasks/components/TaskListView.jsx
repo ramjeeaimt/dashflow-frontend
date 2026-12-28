@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import {
-  ChevronRight, ChevronDown, Circle, CircleDashed, CircleDot, CheckCircle2,
-  Flag, Calendar, Plus, UserPlus,
+  ChevronRight, ChevronDown, CircleDashed, CircleDot, CheckCircle2,
+  Flag, Plus, UserPlus,
 } from 'lucide-react';
+import TaskDueDate from './TaskDueDate';
 import { STATUS_COLUMNS, statusMeta, priorityMeta, initials, formatDate } from '../taskConstants';
 
 /**
@@ -28,6 +29,7 @@ const TaskListView = ({
   employees = [],
   onBulkUpdate,
   onBulkDelete,
+  onTaskUpdate,
 }) => {
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
@@ -68,11 +70,11 @@ const TaskListView = ({
   // Build the parent → children map once; a row is "top level" when it has no
   // parent (or its parent isn't in view, so it isn't orphaned out of the list).
   const { groups, childrenOf } = useMemo(() => {
-    const ids = new Set(tasks.map((t) => t.id));
+    const byId = new Map(tasks.map((t) => [t.id, t]));
     const childrenOf = new Map();
     const top = [];
     for (const t of tasks) {
-      if (t.parentTaskId && ids.has(t.parentTaskId)) {
+      if (t.parentTaskId && byId.has(t.parentTaskId) && byId.get(t.parentTaskId)?.projectId === t.projectId) {
         if (!childrenOf.has(t.parentTaskId)) childrenOf.set(t.parentTaskId, []);
         childrenOf.get(t.parentTaskId).push(t);
       } else {
@@ -122,11 +124,13 @@ const TaskListView = ({
       statusForAdd: col.key,
     }));
     return { groups, childrenOf };
-  }, [tasks, groupBy]);
+  }, [tasks, groupBy, statuses]);
 
   return (
     <div className="space-y-3 pb-14">
-      {groups.map((g) => (
+      {groups.map((g) => groupBy === 'project' ? (
+        <ProjectGroup key={g.key} group={g} statuses={statuses} childrenOf={childrenOf} onTaskClick={onTaskClick} onQuickAdd={onQuickAdd} selectedIds={selectedIds} onToggleOne={toggleOne} onToggleGroup={toggleGroup} onTaskUpdate={onTaskUpdate} />
+      ) : (
         <StatusGroup
           key={g.key}
           status={g.statusForAdd}
@@ -139,6 +143,7 @@ const TaskListView = ({
           selectedIds={selectedIds}
           onToggleOne={toggleOne}
           onToggleGroup={() => toggleGroup(g.items)}
+          onTaskUpdate={onTaskUpdate}
         />
       ))}
 
@@ -199,7 +204,35 @@ const TaskListView = ({
   );
 };
 
-const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQuickAdd, selectedIds, onToggleOne, onToggleGroup }) => {
+const ProjectGroup = ({ group, statuses, childrenOf, onTaskClick, onQuickAdd, selectedIds, onToggleOne, onToggleGroup, onTaskUpdate }) => {
+  const [collapsed, setCollapsed] = useState(false);
+  const projectId = group.key === '__none__' ? null : group.key;
+  const known = new Set(statuses.map((status) => status.key));
+  const projectStatuses = [...statuses, ...[...new Set(group.items.map((task) => task.status))].filter((key) => !known.has(key)).map((key) => ({ key, label: key }))];
+  return <section className="rounded-xl border border-border bg-card overflow-hidden">
+    <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-muted/20">
+      <button type="button" onClick={() => setCollapsed((prev) => !prev)} aria-expanded={!collapsed} aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${group.label}`} className="flex flex-1 items-center gap-2 text-left min-w-0">
+        {collapsed ? <ChevronRight size={16} className="shrink-0 text-muted-foreground" /> : <ChevronDown size={16} className="shrink-0 text-muted-foreground" />}
+        <span className="w-7 h-7 rounded-lg bg-primary/15 text-primary text-xs font-bold flex items-center justify-center shrink-0">{group.label.slice(0, 1).toUpperCase()}</span>
+        <h3 className="text-sm font-semibold text-foreground truncate">{group.label}</h3>
+        <span className="text-xs text-muted-foreground shrink-0">{group.items.length} tasks</span>
+      </button>
+    </div>
+    {!collapsed && <div className="overflow-x-auto"><div className="min-w-[760px] px-4 pb-3">
+      <div className="grid grid-cols-[24px_minmax(240px,1fr)_140px_150px_110px] gap-2 px-4 py-3 border-b border-border items-center text-xs text-muted-foreground">
+        <input type="checkbox" checked={group.items.length > 0 && group.items.every((task) => selectedIds.has(task.id))} onChange={() => onToggleGroup(group.items)} aria-label={`Select all tasks in ${group.label}`} className="accent-primary" />
+        <span>Name</span><span>Assignee</span><span>Due date</span><span>Priority</span>
+      </div>
+      <div className="space-y-6 pt-4">{projectStatuses.map((status) => {
+        const items = group.items.filter((task) => task.status === status.key);
+        if (!items.length && !onQuickAdd) return null;
+        return <StatusGroup key={status.key} status={status.key} label={status.label} meta={statusMeta(status.key, statuses)} items={items} childrenOf={childrenOf} onTaskClick={onTaskClick} onQuickAdd={onQuickAdd ? (payload) => onQuickAdd({ ...payload, projectId }) : undefined} selectedIds={selectedIds} onToggleOne={onToggleOne} onToggleGroup={() => onToggleGroup(items)} onTaskUpdate={onTaskUpdate} flat />;
+      })}</div>
+    </div></div>}
+  </section>;
+};
+
+const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQuickAdd, selectedIds, onToggleOne, onToggleGroup, onTaskUpdate, flat = false }) => {
   const [collapsed, setCollapsed] = useState(false);
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState('');
@@ -236,9 +269,10 @@ const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQu
       </div>
 
       {!collapsed && (
-        <div className="bg-card border border-border rounded-lg overflow-hidden">
+        <div className={flat ? '' : 'bg-card border border-border rounded-lg overflow-x-auto'}>
+          <div className={flat ? '' : 'min-w-[760px]'}>
           {/* Column header */}
-          <div className="hidden md:grid grid-cols-[24px_1fr_130px_120px_110px] gap-2 px-4 py-2 border-b border-border bg-muted/30 items-center">
+          {!flat && <div className="grid grid-cols-[24px_minmax(240px,1fr)_140px_150px_110px] gap-2 px-4 py-2 border-b border-border bg-muted/30 items-center">
             <input
               type="checkbox"
               checked={items.length > 0 && items.every((t) => selectedIds.has(t.id))}
@@ -250,7 +284,7 @@ const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQu
             <span className="text-xs font-medium text-muted-foreground">Assignee</span>
             <span className="text-xs font-medium text-muted-foreground">Due date</span>
             <span className="text-xs font-medium text-muted-foreground">Priority</span>
-          </div>
+          </div>}
 
           <div className="divide-y divide-border">
             {items.map((task) => (
@@ -262,6 +296,7 @@ const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQu
                 onTaskClick={onTaskClick}
                 selectedIds={selectedIds}
                 onToggleOne={onToggleOne}
+                onTaskUpdate={onTaskUpdate}
               />
             ))}
 
@@ -299,13 +334,14 @@ const StatusGroup = ({ status, label, meta, items, childrenOf, onTaskClick, onQu
               )
             )}
           </div>
+          </div>
         </div>
       )}
     </div>
   );
 };
 
-const TaskRow = ({ task, depth, childrenOf, onTaskClick, selectedIds, onToggleOne }) => {
+const TaskRow = ({ task, depth, childrenOf, onTaskClick, selectedIds, onToggleOne, onTaskUpdate }) => {
   const [expanded, setExpanded] = useState(false);
   const children = childrenOf.get(task.id) || [];
   const hasChildren = children.length > 0;
@@ -316,7 +352,7 @@ const TaskRow = ({ task, depth, childrenOf, onTaskClick, selectedIds, onToggleOn
     <>
       <div
         onClick={() => onTaskClick(task)}
-        className="grid grid-cols-[1fr_auto] md:grid-cols-[24px_1fr_130px_120px_110px] gap-2 px-4 py-2.5 items-center hover:bg-muted/40 transition-colors cursor-pointer group"
+        className="grid grid-cols-[24px_minmax(240px,1fr)_140px_150px_110px] gap-2 px-4 py-2.5 items-center hover:bg-muted/40 transition-colors cursor-pointer group"
         style={{ paddingLeft: depth ? `${16 + depth * 24}px` : undefined }}
       >
         <input
@@ -324,7 +360,7 @@ const TaskRow = ({ task, depth, childrenOf, onTaskClick, selectedIds, onToggleOn
           checked={selectedIds?.has(task.id) || false}
           onClick={(e) => e.stopPropagation()}
           onChange={() => onToggleOne?.(task.id)}
-          className="hidden md:block rounded border-border accent-primary cursor-pointer"
+          className="rounded border-border accent-primary cursor-pointer"
           aria-label={`Select ${task.title}`}
         />
         {/* Name cell */}
@@ -356,43 +392,24 @@ const TaskRow = ({ task, depth, childrenOf, onTaskClick, selectedIds, onToggleOn
         </div>
 
         {/* Assignee */}
-        <div className="hidden md:flex items-center">
-          {task.assigneeName ? (
-            <span
-              title={task.assigneeName}
-              className="w-7 h-7 rounded-full bg-muted overflow-hidden flex items-center justify-center text-[10px] font-medium text-muted-foreground"
-            >
-              {task.assigneeAvatar ? (
-                <img src={task.assigneeAvatar} alt={task.assigneeName} className="w-full h-full object-cover" />
-              ) : (
-                initials(task.assigneeName)
-              )}
-            </span>
-          ) : (
-            <span className="w-7 h-7 rounded-full border border-dashed border-border flex items-center justify-center text-muted-foreground/50">
-              <UserPlus size={13} />
-            </span>
-          )}
+        <div className="flex items-center gap-1">
+          {(task.assignees?.length ? task.assignees : task.assigneeName ? [{ id: task.assigneeId, name: task.assigneeName, avatar: task.assigneeAvatar }] : []).slice(0, 3).map((person, idx) => <span key={person.id || idx} title={person.name} className="w-7 h-7 rounded-full border-2 border-card bg-muted overflow-hidden flex items-center justify-center text-[10px] font-medium text-muted-foreground -ml-1 first:ml-0">{person.avatar ? <img src={person.avatar} alt={person.name} className="w-full h-full object-cover" /> : initials(person.name)}</span>)}
+          {task.assignees?.length > 3 && <span className="text-[10px] text-muted-foreground" title={task.assignees.slice(3).map((person) => person.name).join(', ')}>+{task.assignees.length - 3}</span>}
+          {!task.assigneeName && !task.assignees?.length && <span title="Unassigned" className="w-7 h-7 rounded-full border border-dashed border-border flex items-center justify-center text-muted-foreground/50"><UserPlus size={13} /></span>}
         </div>
 
         {/* Due date */}
-        <div className="hidden md:flex items-center text-sm">
-          {task.deadline ? (
-            <span className={`inline-flex items-center gap-1 ${task.isOverdue ? 'text-error' : 'text-muted-foreground'}`}>
-              <Calendar size={13} />
-              {formatDate(task.deadline)}
-            </span>
-          ) : (
-            <span className="text-muted-foreground/40"><Calendar size={15} /></span>
-          )}
+        <div className="flex flex-col items-start gap-0.5">
+          {task.startDate && <span className="text-[10px] text-muted-foreground">Start {formatDate(task.startDate)}</span>}
+          <TaskDueDate task={task} onUpdate={onTaskUpdate} />
         </div>
 
         {/* Priority */}
-        <div className="flex items-center justify-end md:justify-start">
-          {task.priority && task.priority !== 'medium' ? (
+        <div className="flex items-center justify-start">
+          {task.priority ? (
             <span className={`inline-flex items-center gap-1 text-xs font-medium ${task.priority === 'urgent' || task.priority === 'high' ? 'text-error' : 'text-muted-foreground'}`}>
               <Flag size={13} className="fill-current" />
-              <span className="hidden md:inline capitalize">{priority.label}</span>
+              <span className="capitalize">{priority.label}</span>
             </span>
           ) : (
             <Flag size={15} className="text-muted-foreground/30" />
@@ -410,6 +427,7 @@ const TaskRow = ({ task, depth, childrenOf, onTaskClick, selectedIds, onToggleOn
           onTaskClick={onTaskClick}
           selectedIds={selectedIds}
           onToggleOne={onToggleOne}
+          onTaskUpdate={onTaskUpdate}
         />
       ))}
     </>
