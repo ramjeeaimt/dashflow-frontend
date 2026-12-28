@@ -73,13 +73,13 @@ const TaskBoardPage = () => {
     [setSearchParams],
   );
 
-  // Creating needs `create task` on the role (same rule the API applies).
-  const canCreate = Boolean(can?.('create', 'task'));
-
   const canManage = useMemo(() => {
     const roles = (user?.roles || []).map((r) => String(r.name || r).toLowerCase());
-    return roles.some((r) => PRIVILEGED.includes(r));
-  }, [user]);
+    return roles.some((r) => PRIVILEGED.includes(r)) || Boolean(can?.('update', 'task'));
+  }, [user, can]);
+
+  // Managers, or anyone whose role has `create task` (same rule the API applies).
+  const canCreate = canManage || Boolean(can?.('create', 'task'));
 
   const visibleEmployees = useMemo(() => {
     if (canManage) return employees;

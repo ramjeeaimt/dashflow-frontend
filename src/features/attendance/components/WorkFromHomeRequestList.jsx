@@ -30,7 +30,7 @@ const WorkFromHomeRequestList = ({ employeeId }) => {
             fetchRequests();
         } catch (error) {
             console.error('Failed to delete request:', error);
-            toast.error('Delete failed');
+            toast.error(error.response?.data?.message || 'Delete failed');
         }
     };
 
@@ -108,13 +108,14 @@ const WorkFromHomeRequestList = ({ employeeId }) => {
                                     )}
                                 </td>
                                 <td className="px-8 py-5 text-right">
-                                    <button
+                                    {/* Employees can withdraw a request only until it is decided */}
+                                    {(!employeeId || req.status === 'PENDING') && <button
                                         onClick={() => handleDelete(req.id)}
                                         className="p-2 text-muted-foreground/70 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all"
                                         title="Delete Record"
                                     >
                                         <Icon name="Trash2" size={16} />
-                                    </button>
+                                    </button>}
                                 </td>
                             </tr>
                         ))}

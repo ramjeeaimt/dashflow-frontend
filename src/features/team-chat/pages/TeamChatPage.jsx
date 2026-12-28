@@ -19,6 +19,7 @@ import Sidebar from '../../../components/ui/Sidebar';
 import MessageItem from '../components/MessageItem';
 import ChatComposer from '../components/ChatComposer';
 
+const PAGE_SIZE = 200; // same as the API
 const unwrap = (res) => res?.data?.data ?? res?.data;
 
 export default function TeamChatPage() {
@@ -33,6 +34,8 @@ export default function TeamChatPage() {
   const [activeChannelId, setActiveChannelId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [loadingMsgs, setLoadingMsgs] = useState(false);
+  const [hasOlder, setHasOlder] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
 
   const [sidebarFilter, setSidebarFilter] = useState('');
   const [msgSearch, setMsgSearch] = useState('');
@@ -92,13 +95,35 @@ export default function TeamChatPage() {
       const res = await apiClient.get(`/team-chat/channels/${channelId}/messages`, {
         params: search ? { search } : {},
       });
-      setMessages(unwrap(res) || []);
+      const page = unwrap(res) || [];
+      if (activeChannelRef.current !== channelId) return; // switched away meanwhile
+      setMessages(page);
+      setHasOlder(page.length >= PAGE_SIZE);
       setChannels((prev) => prev.map((c) => (c.id === channelId ? { ...c, unreadCount: 0 } : c)));
       setDms((prev) => prev.map((d) => (d.id === channelId ? { ...d, unreadCount: 0 } : d)));
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to load messages');
     } finally {
       setLoadingMsgs(false);
+    }
+  };
+
+  const loadOlder = async () => {
+    const channelId = activeChannelId;
+    if (!channelId || !messages.length || loadingOlder) return;
+    setLoadingOlder(true);
+    try {
+      const res = await apiClient.get(`/team-chat/channels/${channelId}/messages`, {
+        params: { before: messages[0].createdAt },
+      });
+      const page = unwrap(res) || [];
+      if (activeChannelRef.current !== channelId) return;
+      setMessages((prev) => [...page.filter((m) => !prev.some((p) => p.id === m.id)), ...prev]);
+      setHasOlder(page.length >= PAGE_SIZE);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to load older messages');
+    } finally {
+      setLoadingOlder(false);
     }
   };
 
@@ -118,11 +143,15 @@ export default function TeamChatPage() {
   useEffect(() => {
     if (!currentUserId) return undefined;
     const base = (apiClient?.defaults?.baseURL || 'https://api.dashflow.difmo.com/api').replace(/\/api\/?$/, '');
-    const socket = io(base, { transports: ['websocket', 'polling'] });
+    // The server places this connection in the right rooms from the login token.
+    // A function, so a reconnect always sends the current token.
+    const socket = io(base, {
+      transports: ['websocket', 'polling'],
+      auth: (cb) => cb({ token: localStorage.getItem('token') }),
+    });
     socketRef.current = socket;
 
     socket.on('connect', () => {
-      socket.emit('join', currentUserId);
       if (activeChannelRef.current) {
         socket.emit('join_channel', activeChannelRef.current);
       }
@@ -220,7 +249,7 @@ export default function TeamChatPage() {
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length]);
+  }, [messages[messages.length - 1]?.id]); // not when older ones are added on top
 
   const handleSendMessage = async ({ content, attachments }, parentId = null) => {
     if (!activeChannelId) return;
@@ -558,6 +587,18 @@ export default function TeamChatPage() {
 
             {/* Messages */}
             <div className="flex-1 overflow-y-auto py-3">
+              {hasOlder && !loadingMsgs && (
+                <div className="pb-2 text-center">
+                  <button
+                    type="button"
+                    onClick={loadOlder}
+                    disabled={loadingOlder}
+                    className="px-3 py-1 rounded-lg border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-50"
+                  >
+                    {loadingOlder ? 'Loading...' : 'Load older messages'}
+                  </button>
+                </div>
+              )}
               {loadingMsgs ? (
                 <div className="p-8 text-center text-sm text-muted-foreground">Loading messages...</div>
               ) : displayedMessages.length === 0 ? (

@@ -37,11 +37,11 @@ const WorkFromHomeRequestManager = () => {
         setActionLoadingId(id);
         try {
             await api.patch(API_ENDPOINTS.WFH_REQUESTS.UPDATE_STATUS(id), { status, adminComment });
-            toast.success(`Request ${status.toLowerCase()}ed`);
+            toast.success(`Request ${status.toLowerCase()}`);
             fetchPendingRequests();
         } catch (error) {
             console.error('Failed to update request:', error);
-            toast.error('Operation failed');
+            toast.error(error.response?.data?.message || 'Operation failed');
         } finally {
             setActionLoadingId(null);
         }

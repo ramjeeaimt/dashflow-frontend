@@ -16,8 +16,6 @@ import {
   XCircle,
 } from 'lucide-react';
 import apiClient from '../../../api/client';
-import useAuthStore from '../../../store/useAuthStore';
-import { isAdminUser } from '../../../config/roles';
 
 const EXPIRY_OPTIONS = [
   { label: '30 days', value: 30 },
@@ -60,9 +58,6 @@ const APPROVAL_BADGE = {
 };
 
 export default function ConnectorsPage() {
-  const user = useAuthStore((s) => s.user);
-  const isAdmin = isAdminUser(user);
-
   const [scopes, setScopes] = useState([]);
   const [tokens, setTokens] = useState([]);
   const [logs, setLogs] = useState([]);
@@ -70,7 +65,10 @@ export default function ConnectorsPage() {
     allowEmployeeTokens: true,
     requireAdminApproval: true,
     defaultDailyLimit: 500,
+    canManage: false,
   });
+  // The API decides who governs tokens, so the page never offers a button it refuses.
+  const isAdmin = Boolean(policy.canManage);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [savingPolicy, setSavingPolicy] = useState(false);
@@ -237,11 +235,15 @@ export default function ConnectorsPage() {
       return;
     }
     try {
-      await apiClient.patch(`/connectors/tokens/${id}`, {
+      const res = await apiClient.patch(`/connectors/tokens/${id}`, {
         permissions: editingScopes,
       });
       setEditingId(null);
-      toast.success('Permissions updated');
+      toast.success(
+        unwrap(res)?.approvalStatus === 'pending'
+          ? 'Saved — an admin must approve the added permissions before the token works again'
+          : 'Permissions updated',
+      );
       await loadData();
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to update permissions');

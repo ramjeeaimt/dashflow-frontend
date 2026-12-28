@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import apiClient from "api/client";
+import useAuthStore from "store/useAuthStore";
 import { API_ENDPOINTS } from "api/endpoints";
 import Header from "components/ui/Header";
 import Sidebar from "components/ui/Sidebar";
@@ -32,9 +33,10 @@ const Profile = () => {
     
     setPasswordStatus({ loading: true, error: null, success: false });
     try {
-      await apiClient.patch('/auth/change-password', {
+      const res = await apiClient.patch('/auth/change-password', {
         newPassword: passwordData.newPassword
       });
+      useAuthStore.getState().replaceToken((res.data?.data ?? res.data)?.access_token);
       setPasswordStatus({ loading: false, error: null, success: true });
       setPasswordData({ newPassword: '', confirmPassword: '' });
       setTimeout(() => setPasswordStatus(prev => ({ ...prev, success: false })), 3000);

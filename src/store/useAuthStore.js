@@ -277,6 +277,13 @@ const useAuthStore = create((set, get) => ({
         }
     },
 
+    /** Changing the password ends every other login; carry on with the new token. */
+    replaceToken: (token) => {
+        if (!token) return;
+        localStorage.setItem('token', token);
+        set({ token });
+    },
+
     logout: () => {
         authService.logout();
         localStorage.removeItem('user');
