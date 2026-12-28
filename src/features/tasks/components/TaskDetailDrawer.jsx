@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { taskService } from '../../../services/task.service';
+import useAuthStore from '../../../store/useAuthStore';
 import {
   STATUS_COLUMNS, priorityMeta, initials, timeAgo, formatDate, dueLabel, apiError,
 } from '../taskConstants';
@@ -33,6 +34,7 @@ const ACTIVITY_ICON = {
 };
 
 const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canCreate, statuses = STATUS_COLUMNS }) => {
+  const currentUser = useAuthStore((s) => s.user);
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -280,19 +282,84 @@ const TaskDetailDrawer = ({ taskId, onClose, onChanged, onEdit, onOpenTask, canC
                 <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                   <Meta label={Array.isArray(task.assignees) && task.assignees.length > 1 ? 'Assignees' : 'Assignee'}>
                     {Array.isArray(task.assignees) && task.assignees.length > 0 ? (
-                      <div className="flex flex-wrap gap-1.5">
-                        {task.assignees.map((person) => (
-                          <span key={person.id} className="inline-flex items-center gap-1.5">
-                            <span className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[9px] font-medium overflow-hidden shrink-0">
-                              {person.avatar ? (
-                                <img src={person.avatar} alt={person.name || ''} className="w-full h-full object-cover" />
-                              ) : (
-                                initials(person.name || '?')
+                      <div className="space-y-1.5">
+                        {task.assignees.map((person) => {
+                          const acceptance = person.acceptance || 'pending';
+                          const isMe = currentUser?.id && person.userId === currentUser.id;
+                          const badgeClass =
+                            acceptance === 'accepted'
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                              : acceptance === 'declined'
+                                ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
+                                : 'bg-amber-500/15 text-amber-700 dark:text-amber-400';
+                          const respond = async (next) => {
+                            try {
+                              setSavingField(true);
+                              const updated = await taskService.respond(task.id, next);
+                              setTask(updated);
+                              onChanged?.();
+                            } catch (err) {
+                              toast.error(apiError(err, 'Could not update response.'));
+                            } finally {
+                              setSavingField(false);
+                            }
+                          };
+                          return (
+                            <div key={person.id} className="flex flex-col gap-1">
+                              <div className="flex items-center flex-wrap gap-1.5">
+                                <span className="inline-flex items-center gap-1.5">
+                                  <span className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[9px] font-medium overflow-hidden shrink-0">
+                                    {person.avatar ? (
+                                      <img src={person.avatar} alt={person.name || ''} className="w-full h-full object-cover" />
+                                    ) : (
+                                      initials(person.name || '?')
+                                    )}
+                                  </span>
+                                  <span>{person.name || 'Teammate'}</span>
+                                </span>
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[10px] font-medium capitalize ${badgeClass}`}
+                                >
+                                  {acceptance}
+                                </span>
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                                    person.seenAt
+                                      ? 'bg-sky-500/15 text-sky-700 dark:text-sky-400'
+                                      : 'bg-muted text-muted-foreground'
+                                  }`}
+                                  title={person.seenAt ? `Seen ${timeAgo(person.seenAt)}` : 'Not opened yet'}
+                                >
+                                  {person.seenAt ? 'Seen' : 'Unseen'}
+                                </span>
+                              </div>
+                              {isMe && (
+                                <div className="flex items-center gap-1.5 pl-6">
+                                  {acceptance !== 'accepted' && (
+                                    <button
+                                      type="button"
+                                      disabled={savingField}
+                                      onClick={() => respond('accepted')}
+                                      className="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50"
+                                    >
+                                      Accept
+                                    </button>
+                                  )}
+                                  {acceptance !== 'declined' && (
+                                    <button
+                                      type="button"
+                                      disabled={savingField}
+                                      onClick={() => respond('declined')}
+                                      className="px-2 py-0.5 rounded text-[11px] font-medium border border-border text-muted-foreground hover:text-rose-600 hover:border-rose-400 disabled:opacity-50"
+                                    >
+                                      Decline
+                                    </button>
+                                  )}
+                                </div>
                               )}
-                            </span>
-                            <span>{person.name || 'Teammate'}</span>
-                          </span>
-                        ))}
+                            </div>
+                          );
+                        })}
                       </div>
                     ) : task.assigneeName ? (
                       <span className="inline-flex items-center gap-1.5">

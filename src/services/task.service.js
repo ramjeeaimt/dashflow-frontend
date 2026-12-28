@@ -29,6 +29,10 @@ export const taskService = {
   move: async (id, status, order) =>
     unwrap(await apiClient.patch(API_ENDPOINTS.TASKS.MOVE(id), { status, order })),
 
+  // Assignee response: accept or decline a task (initially pending).
+  respond: async (id, acceptance) =>
+    unwrap(await apiClient.patch(`${API_ENDPOINTS.TASKS.BY_ID(id)}/respond`, { acceptance })),
+
   remove: async (id) => unwrap(await apiClient.delete(API_ENDPOINTS.TASKS.BY_ID(id))),
 
   addComment: async (id, content) =>
