@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Archive,
+  BellOff,
+  Bell,
   Copy,
   FileText,
   Hash,
@@ -150,6 +152,22 @@ export default function ChannelDetailsModal({
     }
   };
 
+  const toggleMute = async () => {
+    setSaving(true);
+    try {
+      const updated = unwrap(
+        await apiClient.patch(endpoints.PREFERENCES(channel.id), { isMuted: !detail.isMuted }),
+      );
+      setDetail((prev) => ({ ...prev, ...updated }));
+      onUpdated({ ...channel, ...updated });
+      toast.success(updated.isMuted ? 'Muted. You will only hear @mentions here.' : 'Notifications on');
+    } catch {
+      toast.error('Could not update notifications.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const removeMember = async (member) => {
     if (!window.confirm(`Remove ${member.name} from this private channel?`)) return;
     setSaving(true);
@@ -289,6 +307,15 @@ export default function ChannelDetailsModal({
                       >
                         <Star size={14} className={detail.isStarred ? 'fill-amber-400 text-amber-500' : ''} />
                         {detail.isStarred ? 'Remove from favorites' : 'Add to favorites'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={toggleMute}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs hover:bg-muted disabled:opacity-50"
+                      >
+                        {detail.isMuted ? <Bell size={14} /> : <BellOff size={14} />}
+                        {detail.isMuted ? 'Unmute notifications' : 'Mute notifications'}
                       </button>
                       <button
                         type="button"

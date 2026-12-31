@@ -4,6 +4,7 @@ import useAuthStore from "./store/useAuthStore";
 import useNotificationStore from "./store/useNotificationStore";
 import useThemeStore from "./store/useThemeStore";
 import usePushNotifications from "./hooks/usePushNotifications";
+import useRealtimeNotifications from "./hooks/useRealtimeNotifications";
 
 import { Toaster } from "react-hot-toast";
 import { BootScreen } from "./components/ui/Skeleton";
@@ -14,6 +15,8 @@ function App() {
 
   // Initialize Push Notifications (handles permission & FCM token syncing automatically)
   usePushNotifications(user?.id);
+  // Live toasts + sound for notifications and chat on every page
+  useRealtimeNotifications(user?.id);
 
   useEffect(() => {
     if (token) {

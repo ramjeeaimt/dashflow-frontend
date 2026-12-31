@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { io } from 'socket.io-client';
 import { toast } from 'react-hot-toast';
 import {
   Archive,
+  BellOff,
   ChevronDown,
   FileText,
   Info,
@@ -26,6 +26,8 @@ import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
 import MessageItem from '../components/MessageItem';
 import ChatComposer from '../components/ChatComposer';
+import { setActiveChatChannel } from '../../../utils/activeChat';
+import { connectRealtime } from '../../../services/realtimeSocket';
 
 const endpoints = API_ENDPOINTS.TEAM_CHAT;
 const PAGE_SIZE = 200; // same as the API
@@ -162,22 +164,23 @@ export default function TeamChatPage() {
   // Socket.io real-time connection
   useEffect(() => {
     if (!currentUserId) return undefined;
-    const base = (apiClient?.defaults?.baseURL || 'https://api.dashflow.difmo.com/api').replace(/\/api\/?$/, '');
-    // The server places this connection in the right rooms from the login token.
-    // A function, so a reconnect always sends the current token.
-    const socket = io(base, {
-      transports: ['websocket', 'polling'],
-      auth: (cb) => cb({ token: localStorage.getItem('token') }),
-    });
+    // The site-wide connection (services/realtimeSocket.js); this page only
+    // adds its own listeners and removes them again when it closes.
+    const socket = connectRealtime(currentUserId);
     socketRef.current = socket;
+    const handlers = {};
+    const on = (event, fn) => {
+      handlers[event] = fn;
+      socket.on(event, fn);
+    };
 
-    socket.on('connect', () => {
+    on('connect', () => {
       if (activeChannelRef.current) {
         socket.emit('join_channel', activeChannelRef.current);
       }
     });
 
-    socket.on('team_chat:message', (msg) => {
+    on('team_chat:message', (msg) => {
       if (msg.channelId !== activeChannelRef.current) return;
       if (msg.parentId) {
         if (threadParentRef.current?.id === msg.parentId) {
@@ -191,7 +194,7 @@ export default function TeamChatPage() {
       }
     });
 
-    socket.on('team_chat:update', (updated) => {
+    on('team_chat:update', (updated) => {
       if (updated.channelId !== activeChannelRef.current) return;
       const patch = (list) => list.map((m) => (m.id === updated.id ? { ...m, ...updated } : m));
       setMessages(patch);
@@ -201,28 +204,28 @@ export default function TeamChatPage() {
       }
     });
 
-    socket.on('team_chat:delete', ({ id }) => {
+    on('team_chat:delete', ({ id }) => {
       setMessages((prev) => prev.filter((m) => m.id !== id));
       setThreadReplies((prev) => prev.filter((m) => m.id !== id));
       if (threadParentRef.current?.id === id) setThreadParent(null);
     });
 
-    socket.on('team_chat:reaction', ({ id, reactions }) => {
+    on('team_chat:reaction', ({ id, reactions }) => {
       const patch = (list) => list.map((m) => (m.id === id ? { ...m, reactions } : m));
       setMessages(patch);
       setThreadReplies(patch);
     });
 
-    socket.on('team_chat:typing', ({ channelId, userId, userName }) => {
+    on('team_chat:typing', ({ channelId, userId, userName }) => {
       if (channelId !== activeChannelRef.current || userId === currentUserId) return;
       setTypingUsers((prev) => ({ ...prev, [userId]: { name: userName, at: Date.now() } }));
     });
 
-    socket.on('team_chat:channel', () => {
+    on('team_chat:channel', () => {
       loadBootstrap();
     });
 
-    socket.on('team_chat:unread', ({ channelId }) => {
+    on('team_chat:unread', ({ channelId }) => {
       if (channelId === activeChannelRef.current) return;
       setChannels((prev) =>
         prev.map((c) => (c.id === channelId ? { ...c, unreadCount: (c.unreadCount || 0) + 1 } : c)),
@@ -233,7 +236,8 @@ export default function TeamChatPage() {
     });
 
     return () => {
-      socket.disconnect();
+      Object.entries(handlers).forEach(([event, fn]) => socket.off(event, fn));
+      socketRef.current = null;
     };
   }, [currentUserId]);
 
@@ -252,8 +256,11 @@ export default function TeamChatPage() {
     setMsgSearch('');
     setSearchParams((prev) => { prev.set('channel', activeChannelId); return prev; }, { replace: true });
     socketRef.current?.emit('join_channel', activeChannelId);
+    // The site-wide listener stays quiet for the chat that is open on screen.
+    setActiveChatChannel(activeChannelId);
     return () => {
       socketRef.current?.emit('leave_channel', activeChannelId);
+      setActiveChatChannel(null);
     };
   }, [activeChannelId]);
 
@@ -416,7 +423,7 @@ export default function TeamChatPage() {
 
   const updateChannel = (updated) => {
     setChannels((prev) => prev.map((ch) => ch.id === updated.id ? { ...ch, ...updated } : ch));
-    setDms((prev) => prev.map((ch) => ch.id === updated.id ? { ...ch, isStarred: updated.isStarred } : ch));
+    setDms((prev) => prev.map((ch) => ch.id === updated.id ? { ...ch, isStarred: updated.isStarred, isMuted: updated.isMuted ?? ch.isMuted } : ch));
   };
 
   const openConversation = async (message) => {
@@ -512,6 +519,7 @@ export default function TeamChatPage() {
                       <span className="truncate">{ch.name}</span>
                       {ch.isStarred && <Star size={11} className="shrink-0 fill-amber-400 text-amber-500" />}
                       {ch.isArchived && <Archive size={11} className="shrink-0" />}
+                      {ch.isMuted && <BellOff size={11} className="shrink-0 opacity-60" aria-label="Muted" />}
                     </span>
                     {ch.unreadCount > 0 && (
                       <span className="px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold">

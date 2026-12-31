@@ -35,6 +35,7 @@ const NotificationCenter = () => {
     const type = notification?.metadata?.type || notification?.type;
     const iconMap = {
       TASK_ASSIGNED: 'CheckSquare',
+      TASK_UPDATE: 'CheckSquare',
       LEAVE_REQUEST: 'Clock',
       LEAVE_STATUS: 'Clock',
       WFH_REQUEST: 'Home',
@@ -54,7 +55,7 @@ const NotificationCenter = () => {
     if (priority === 'high' || priority === 'HIGH') return 'text-error';
     if (type === 'LEAVE_REQUEST' || type === 'WFH_REQUEST') return 'text-warning';
     if (type === 'PAYROLL_GENERATED') return 'text-success';
-    if (type === 'TASK_ASSIGNED' || type === 'WFH_STATUS') return 'text-primary';
+    if (type === 'TASK_ASSIGNED' || type === 'TASK_UPDATE' || type === 'WFH_STATUS') return 'text-primary';
     return 'text-muted-foreground';
   };
 
@@ -74,7 +75,7 @@ const NotificationCenter = () => {
       window.location.href = '/employee-attendance'; // Employee view
     } else if (type === 'PAYROLL_GENERATED') {
       window.location.href = '/employee/payroll';
-    } else if (type === 'TASK_ASSIGNED') {
+    } else if (type === 'TASK_ASSIGNED' || type === 'TASK_UPDATE') {
       const taskId = notification?.metadata?.taskId;
       window.location.href = taskId
         ? `/task-management?task=${encodeURIComponent(taskId)}`
