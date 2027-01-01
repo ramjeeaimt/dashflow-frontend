@@ -26,6 +26,12 @@ export const notificationService = {
         return response.data;
     },
 
+    // Only the given notifications (for example the one that was clicked).
+    markRead: async (ids) => {
+        const response = await apiClient.post(API_ENDPOINTS.NOTIFICATIONS.MARK_READ, { ids });
+        return response.data;
+    },
+
     clearAll: async () => {
         const response = await apiClient.delete(API_ENDPOINTS.NOTIFICATIONS.CLEAR);
         return response.data;

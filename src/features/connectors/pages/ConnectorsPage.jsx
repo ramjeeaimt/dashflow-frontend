@@ -446,7 +446,7 @@ export default function ConnectorsPage() {
                 {isAdmin && (
                   <div>
                     <label className="block text-xs font-medium text-muted-foreground mb-1">
-                      Daily Limit
+                      Daily Limit (0 = unlimited)
                     </label>
                     <input
                       type="number"

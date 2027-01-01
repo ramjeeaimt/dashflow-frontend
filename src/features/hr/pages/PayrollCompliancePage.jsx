@@ -35,6 +35,8 @@ const SettingsTab = () => {
           <Toggle checked={form.statutoryEnabled} onChange={set('statutoryEnabled')} label="Deduct PF, ESI, PT and TDS" hint="Only for employees who have a salary structure." />
           <Toggle checked={form.reimburseClaimsInPayroll} onChange={set('reimburseClaimsInPayroll')} label="Pay approved expense claims with salary" />
           <Toggle checked={form.recoverLoansInPayroll} onChange={set('recoverLoansInPayroll')} label="Recover loan instalments from salary" />
+          <Toggle checked={Boolean(form.bankFileIncludeApprovedDrafts)} onChange={set('bankFileIncludeApprovedDrafts')} label="Bank file includes finance-approved drafts" hint="Off: the bank file has only payslips already sent to employees." />
+          <Toggle checked={form.allowReopenPayslips !== false} onChange={set('allowReopenPayslips')} label="Admins can reopen sent or paid payslips" hint="Moves a payslip back to draft to fix it. A reason is asked for and kept on the payslip." />
           <Field label="Default professional tax state"><Select value={form.defaultPtState} onChange={set('defaultPtState')} options={pt.data} /></Field>
         </div>
       </Card>
@@ -228,7 +230,7 @@ const FilesTab = () => {
         <div className="grid sm:grid-cols-2 gap-3">
           <div className="border border-border rounded-lg p-4 space-y-2">
             <div className="font-medium text-sm">Bank transfer file</div>
-            <p className="text-xs text-muted-foreground">One row per employee with account, IFSC and net pay. Upload it to your bank's bulk payment portal. Salaries on hold are left out.</p>
+            <p className="text-xs text-foreground">One row per employee with account, IFSC and net pay. Upload it to your bank's bulk payment portal. Only sent payslips are included (and finance-approved drafts, if turned on in Settings). Salaries on hold are left out.</p>
             {bank && (
               <div className="text-xs space-y-1">
                 <div>{bank.count} payment(s), {money(bank.total)} total{bank.skippedOnHold ? ` · ${bank.skippedOnHold} on hold` : ''}</div>

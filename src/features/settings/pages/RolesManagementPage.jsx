@@ -17,6 +17,11 @@ import useAuthStore from '../../../store/useAuthStore';
 import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
 import ModalBehavior from '../../../components/ui/ModalBehavior';
+import { isAdminUser, isPlatformSuperAdmin } from '../../../config/roles';
+
+// Names that can never carry the "Admin role" tick (the server refuses them too).
+const NO_ADMIN_FLAG_NAMES = ['super admin', 'employee', 'manager'];
+const roleIsAdmin = (role) => role?.isAdmin === true || String(role?.name || '').trim().toLowerCase() === 'admin';
 
 const RolesManagement = () => {
     const [roles, setRoles] = useState([]);
@@ -28,10 +33,19 @@ const RolesManagement = () => {
     const [roleForm, setRoleForm] = useState({
         name: '',
         description: '',
-        permissionIds: []
+        permissionIds: [],
+        isAdmin: false
     });
 
     const { user } = useAuthStore();
+    // Only admins may make a role an admin role; only the platform may seed permissions.
+    const canTickAdmin = isAdminUser(user) || (user?.roles || []).some((r) => r.isAdmin);
+    const isPlatform = isPlatformSuperAdmin(user);
+    const editingGlobalRole = !!currentRole && !(currentRole.companyId || currentRole.company?.id);
+    const showAdminTick =
+        canTickAdmin &&
+        !editingGlobalRole &&
+        !NO_ADMIN_FLAG_NAMES.includes(String(roleForm.name || '').trim().toLowerCase());
 
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
@@ -83,14 +97,16 @@ const RolesManagement = () => {
             setRoleForm({
                 name: role.name,
                 description: role.description || '',
-                permissionIds: role.permissions?.map(p => p.id) || []
+                permissionIds: role.permissions?.map(p => p.id) || [],
+                isAdmin: role.isAdmin === true
             });
         } else {
             setCurrentRole(null);
             setRoleForm({
                 name: '',
                 description: '',
-                permissionIds: []
+                permissionIds: [],
+                isAdmin: false
             });
         }
         setIsModalOpen(true);
@@ -109,12 +125,18 @@ const RolesManagement = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        // The tick is sent only by admins, and cleared when the name can't carry it.
+        const { isAdmin, ...rest } = roleForm;
+        const payload = canTickAdmin
+            ? { ...rest, isAdmin: showAdminTick ? !!isAdmin : false }
+            : rest;
+        if (editingGlobalRole) delete payload.isAdmin;
         try {
             if (currentRole) {
-                await accessControlService.updateRole(currentRole.id, roleForm);
+                await accessControlService.updateRole(currentRole.id, payload);
             } else {
                 await accessControlService.createRole({
-                    ...roleForm,
+                    ...payload,
                     companyId: user?.company?.id
                 });
             }
@@ -122,6 +144,7 @@ const RolesManagement = () => {
             fetchData();
         } catch (error) {
             console.error('Error saving role:', error);
+            alert(error.response?.data?.message || 'Failed to save role');
         }
     };
 
@@ -162,7 +185,7 @@ const RolesManagement = () => {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <p className="text-muted-foreground text-xs">What your team can see and do</p>
                             <div className="flex items-center gap-2">
-                                {permissions.length === 0 && (
+                                {permissions.length === 0 && isPlatform && (
                                     <button
                                         onClick={handleSeedPermissions}
                                         className="inline-flex items-center gap-1.5 h-8 px-3 bg-amber-500 hover:bg-amber-600 text-white rounded-md text-xs font-medium transition-colors"
@@ -200,7 +223,12 @@ const RolesManagement = () => {
                                                     <Shield size={16} />
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <h3 className="text-sm font-semibold text-foreground truncate">{role.name}</h3>
+                                                    <h3 className="text-sm font-medium text-foreground truncate">
+                                                        {role.name}
+                                                        {roleIsAdmin(role) && (
+                                                            <span className="ml-1.5 align-middle text-[10px] font-normal text-primary bg-primary/10 px-1.5 py-0.5 rounded">Admin</span>
+                                                        )}
+                                                    </h3>
                                                     <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
                                                         {role.description || 'No description'}
                                                     </p>
@@ -281,6 +309,23 @@ const RolesManagement = () => {
                                         </div>
                                     </div>
 
+                                    {showAdminTick && (
+                                        <label className="flex items-start gap-2.5 p-3 bg-muted/30 border border-border rounded-md cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                checked={!!roleForm.isAdmin}
+                                                onChange={(e) => setRoleForm({ ...roleForm, isAdmin: e.target.checked })}
+                                                className="mt-0.5 h-3.5 w-3.5 accent-primary"
+                                            />
+                                            <span>
+                                                <span className="block text-xs font-medium text-foreground">Admin role (full access)</span>
+                                                <span className="block text-[11px] font-normal text-foreground mt-0.5">
+                                                    Everyone with this role becomes an admin of this company and can do everything, whatever permissions are ticked below.
+                                                </span>
+                                            </span>
+                                        </label>
+                                    )}
+
                                     <div className="space-y-3">
                                         <div className="flex items-center justify-between">
                                             <label className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Permissions</label>
@@ -295,7 +340,9 @@ const RolesManagement = () => {
                                                     <AlertCircle size={28} className="text-amber-500 mb-2 opacity-60" />
                                                     <h3 className="text-sm font-semibold text-foreground">No Permissions Found</h3>
                                                     <p className="text-muted-foreground text-xs max-w-xs mt-1">
-                                                        Close and click <b>Initialize</b> to seed default permissions.
+                                                        {isPlatform
+                                                            ? <>Close and click <b>Initialize</b> to seed default permissions.</>
+                                                            : 'Ask the platform team to add the default permissions.'}
                                                     </p>
                                                 </div>
                                             ) : (

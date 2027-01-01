@@ -185,18 +185,18 @@ const AttendanceAnalytics = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="text-center p-4 bg-muted/50 rounded-lg group hover:bg-muted transition-colors duration-200">
                     <Icon name="Shield" size={32} className="text-success mx-auto mb-2" />
-                    <p className="text-2xl font-semibold text-foreground">{analyticsData?.complianceRate || 0}%</p>
-                    <p className="text-sm text-muted-foreground">Policy Compliance</p>
+                    <p className="text-2xl font-semibold text-foreground">{analyticsData?.complianceRate != null ? `${analyticsData.complianceRate}%` : '—'}</p>
+                    <p className="text-sm text-muted-foreground">Days closed with a check-out</p>
                   </div>
                   <div className="text-center p-4 bg-muted/50 rounded-lg group hover:bg-muted transition-colors duration-200">
                     <Icon name="AlertTriangle" size={32} className="text-warning mx-auto mb-2" />
                     <p className="text-2xl font-semibold text-foreground">{analyticsData?.atRiskCount || 0}</p>
-                    <p className="text-sm text-muted-foreground">At-Risk Employees</p>
+                    <p className="text-sm text-muted-foreground">People late on 3+ days</p>
                   </div>
                   <div className="text-center p-4 bg-muted/50 rounded-lg group hover:bg-muted transition-colors duration-200">
                     <Icon name="TrendingUp" size={32} className="text-primary mx-auto mb-2" />
-                    <p className="text-2xl font-semibold text-foreground">+{analyticsData?.improvementRate || 0}%</p>
-                    <p className="text-sm text-muted-foreground">Improvement Rate</p>
+                    <p className="text-2xl font-semibold text-foreground">{analyticsData?.improvementRate != null ? `${analyticsData.improvementRate > 0 ? '+' : ''}${analyticsData.improvementRate}%` : '—'}</p>
+                    <p className="text-sm text-muted-foreground">Improvement rate (not measured yet)</p>
                   </div>
                 </div>
               </div>

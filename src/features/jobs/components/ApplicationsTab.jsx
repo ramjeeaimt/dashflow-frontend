@@ -38,8 +38,9 @@ export default function ApplicationsTab() {
 
   async function fetchJobs() {
     try {
-      const res = await apiClient.get(API_ENDPOINTS.JOBS.BASE);
-      setJobs(Array.isArray(res.data) ? res.data : []);
+      const res = await apiClient.get(API_ENDPOINTS.JOBS.BASE, { params: { limit: 100 } });
+      const list = Array.isArray(res.data) ? res.data : res.data?.jobs;
+      setJobs(Array.isArray(list) ? list : []);
     } catch (err) { console.error('Fetch jobs failed', err); }
   }
 
@@ -93,18 +94,18 @@ export default function ApplicationsTab() {
         }
       }
 
-      const formData = new FormData();
-      if (jobId) formData.append('jobId', jobId);
-      if (jobTitle) formData.append('jobTitle', jobTitle);
-      formData.append('name', candidate.name);
-      formData.append('email', candidate.email);
-      formData.append('phone', candidate.phone);
-      if (candidate.experience) formData.append('totalExperience', candidate.experience);
-      if (candidate.location) formData.append('currentLocation', candidate.location);
-      formData.append('isManual', 'true');
-
-      await apiClient.post(API_ENDPOINTS.JOB_APPLICATIONS.BASE, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
+      // An application always belongs to one of the company's jobs.
+      const job = jobs.find(j => (j.id || j._id) === jobId);
+      if (!job) {
+        alert(`Choose one of your job openings${jobTitle ? ` (no job called "${jobTitle}")` : ''}.`);
+        return;
+      }
+      await apiClient.post(API_ENDPOINTS.JOBS.CREATE_APPLICATION(job.id || job._id), {
+        fullName: candidate.name,
+        email: candidate.email,
+        phone: candidate.phone,
+        experience: candidate.experience || undefined,
+        location: candidate.location || undefined,
       });
 
       await fetchApps();

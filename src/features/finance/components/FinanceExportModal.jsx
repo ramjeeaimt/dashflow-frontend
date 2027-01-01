@@ -37,7 +37,7 @@ const FinanceExportModal = ({
     defaultYear = new Date().getFullYear(),
     defaultMonth = new Date().getMonth(),
     knownCategories = ['All'],
-    companyName = 'Difmo'
+    companyName = 'Company'
 }) => {
   useModalBehavior(isOpen, onClose);
     // Mode: 'single_month' | 'multiple_months' | 'year' | 'all' | 'current'

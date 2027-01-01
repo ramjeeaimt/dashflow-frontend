@@ -3,7 +3,7 @@ import Icon from '../../../components/AppIcon';
 import { TableSkeleton } from '../../../components/ui/Skeleton';
 import { attendanceService } from '../../../services/attendance.service';
 import useAuthStore from '../../../store/useAuthStore';
-import api from '../../../api/client';
+import holidayService from '../../../services/holiday.service';
 import { toast } from 'react-hot-toast';
 import ModalBehavior from '../../../components/ui/ModalBehavior';
 
@@ -184,41 +184,21 @@ const AttendanceTimeline = ({ employeeId }) => {
 
     try {
       setSavingHoliday(true);
-      const compRes = await api.get(`/system-company/id/${companyId}`);
-      const compData = compRes.data?.data || compRes.data;
-      const existingHolidays = Array.isArray(compData?.holidays) ? compData.holidays : [];
-
-      const newHoliday = {
-        id: `hol-${Date.now()}`,
+      // One POST for this holiday (no full-list rewrite); a date that already
+      // has a holiday is refused instead of silently replaced.
+      await holidayService.addHoliday(companyId, {
         name: holidayForm.name.trim(),
         date: holidayForm.date,
         type: holidayForm.type || 'full',
         description: holidayForm.description?.trim() || '',
-      };
-
-      const updatedHolidays = [
-        ...existingHolidays.filter((h) => h.date !== holidayForm.date),
-        newHoliday,
-      ].sort((a, b) => (a.date > b.date ? 1 : -1));
-
-      await api.patch(`/system-company/${companyId}`, { holidays: updatedHolidays });
-
-      const updatedUser = {
-        ...user,
-        company: {
-          ...user.company,
-          holidays: updatedHolidays,
-        },
-      };
-      useAuthStore.setState({ user: updatedUser });
-      localStorage.setItem('user', JSON.stringify(updatedUser));
+      });
 
       toast.success(`Holiday "${holidayForm.name}" set for ${holidayForm.date}!`);
       setShowHolidayModal(false);
       load();
     } catch (err) {
       console.error('Failed to set holiday:', err);
-      toast.error('Failed to set holiday. Please try again.');
+      toast.error(err?.response?.data?.message || 'Failed to set holiday. Please try again.');
     } finally {
       setSavingHoliday(false);
     }
@@ -230,22 +210,8 @@ const AttendanceTimeline = ({ employeeId }) => {
     if (!window.confirm(`Are you sure you want to remove the holiday on ${dateStr}?`)) return;
 
     try {
-      const compRes = await api.get(`/system-company/id/${companyId}`);
-      const compData = compRes.data?.data || compRes.data;
-      const existingHolidays = Array.isArray(compData?.holidays) ? compData.holidays : [];
-      const updatedHolidays = existingHolidays.filter((h) => h.date !== dateStr);
-
-      await api.patch(`/system-company/${companyId}`, { holidays: updatedHolidays });
-
-      const updatedUser = {
-        ...user,
-        company: {
-          ...user.company,
-          holidays: updatedHolidays,
-        },
-      };
-      useAuthStore.setState({ user: updatedUser });
-      localStorage.setItem('user', JSON.stringify(updatedUser));
+      // Removes only this date's holiday (the server accepts the date as id).
+      await holidayService.deleteHoliday(companyId, dateStr);
 
       toast.success(`Holiday on ${dateStr} removed!`);
       load();

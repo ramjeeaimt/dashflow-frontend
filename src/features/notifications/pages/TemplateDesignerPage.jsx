@@ -476,9 +476,13 @@ const TemplateDesignerPage = () => {
                   </div>
                 </div>
                 <div className="flex-1 bg-muted/50 overflow-auto flex justify-center">
-                  <div
-                    className="w-full shadow-sm h-fit border border-black/5"
-                    dangerouslySetInnerHTML={{ __html: getPreviewHtml() }}
+                  {/* Sandboxed frame: template HTML can never run script on this page. */}
+                  <iframe
+                    title="Email preview"
+                    sandbox=""
+                    srcDoc={getPreviewHtml()}
+                    className="w-full shadow-sm border border-black/5 bg-white"
+                    style={{ minHeight: 900 }}
                   />
                 </div>
               </div>

@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Button from '../../../components/ui/Button';
 import Input from '../../../components/ui/Input';
 import Select from '../../../components/ui/Select';
 import api from '../../../api/client';
+import { API_ENDPOINTS } from '../../../api/endpoints';
+import hr from '../../../services/hr.service';
 import useModalBehavior from '../../../hooks/useModalBehavior';
 
 const LeaveModal = ({ isOpen, onClose, employeeId, onSave }) => {
@@ -11,9 +13,21 @@ const LeaveModal = ({ isOpen, onClose, employeeId, onSave }) => {
         startDate: '',
         endDate: '',
         reason: '',
-        type: 'sick'
+        leaveTypeId: ''
     });
+    const [types, setTypes] = useState([]);
     const [loading, setLoading] = useState(false);
+
+    // The company's own leave types (the server refuses any other type)
+    useEffect(() => {
+        if (!isOpen) return;
+        hr.leave.types()
+            .then((list) => {
+                setTypes(list);
+                setFormData((prev) => (prev.leaveTypeId || !list.length ? prev : { ...prev, leaveTypeId: list[0].id }));
+            })
+            .catch(() => setTypes([]));
+    }, [isOpen]);
 
     if (!isOpen) return null;
 
@@ -26,16 +40,19 @@ const LeaveModal = ({ isOpen, onClose, employeeId, onSave }) => {
         setLoading(true);
         try {
 
-            await api.post('/leaves', {
+            const chosen = types.find((t) => t.id === formData.leaveTypeId);
+            await api.post(API_ENDPOINTS.LEAVES.BASE, {
                 employeeId,
-                ...formData
+                ...formData,
+                type: chosen?.name || '',
             });
             alert('Leave request submitted successfully');
             onSave();
             onClose();
         } catch (error) {
             console.error('Failed to submit leave request:', error);
-            alert('Failed to submit leave request');
+            const msg = error?.response?.data?.message;
+            alert(Array.isArray(msg) ? msg.join(', ') : msg || 'Failed to submit leave request');
         } finally {
             setLoading(false);
         }
@@ -48,14 +65,9 @@ const LeaveModal = ({ isOpen, onClose, employeeId, onSave }) => {
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <Select
                         label="Leave Type"
-                        options={[
-                            { value: 'sick', label: 'Sick Leave' },
-                            { value: 'casual', label: 'Casual Leave' },
-                            { value: 'annual', label: 'Annual Leave' },
-                            { value: 'unpaid', label: 'Unpaid Leave' }
-                        ]}
-                        value={formData.type}
-                        onChange={(val) => handleChange('type', val)}
+                        options={types.map((t) => ({ value: t.id, label: t.name }))}
+                        value={formData.leaveTypeId}
+                        onChange={(val) => handleChange('leaveTypeId', val)}
                     />
                     <Input
                         label="Start Date"

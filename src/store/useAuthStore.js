@@ -10,7 +10,9 @@ const sanitizeUser = (user) => {
         id: role.id,
         name: role.name,
         description: role.description,
-        companyId: role.companyId || role.company?.id || null
+        companyId: role.companyId || role.company?.id || null,
+        // "Admin role" tick: full admin in that company whatever the name.
+        isAdmin: role.isAdmin === true
     })) : [];
 
     if (isSystemAdmin(user) && !roles.some(r => r.name?.toUpperCase() === 'ADMIN')) {
@@ -29,7 +31,11 @@ const sanitizeUser = (user) => {
             id: user.company.id,
             name: user.company.name,
             email: user.company.email,
-            attendanceAlertEmails: user.company.attendanceAlertEmails
+            attendanceAlertEmails: user.company.attendanceAlertEmails,
+            // Office point for the check-in location check (empty = no check).
+            officeLatitude: user.company.officeLatitude ?? null,
+            officeLongitude: user.company.officeLongitude ?? null,
+            officeRadiusMeters: user.company.officeRadiusMeters ?? null
         } : null,
         companies: (user.companies || []).map(c => ({
             id: c.id,

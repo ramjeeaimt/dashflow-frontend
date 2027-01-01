@@ -24,12 +24,29 @@ const apiClient = axios.create({
     },
 });
 
+/**
+ * The login token goes only to our own API: a relative path, or an absolute
+ * URL on the same origin as the base URL. Any other host gets no token.
+ */
+const isOwnApi = (config) => {
+    const url = config.url || '';
+    if (!/^[a-z][a-z\d+.-]*:\/\//i.test(url) && !url.startsWith('//')) return true;
+    try {
+        const base = new URL(config.baseURL || apiClient.defaults.baseURL, window.location.origin);
+        return new URL(url, base).origin === base.origin;
+    } catch {
+        return false;
+    }
+};
+
 // Request
 apiClient.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('token');
-        if (token) {
+        if (token && isOwnApi(config)) {
             config.headers.Authorization = `Bearer ${token}`;
+        } else if (config.headers) {
+            delete config.headers.Authorization;
         }
         return config;
     },

@@ -61,6 +61,10 @@ const safeParse = (dateStr) => {
     return isValid(d) ? d : new Date();
 };
 
+/** Income entries: type credit (or income). Everything else is money out. */
+const isCreditEntry = (e) => ['credit', 'income'].includes(String(e?.type || '').toLowerCase());
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 const FinanceDashboardPage = () => {
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [summary, setSummary] = useState(null);
@@ -116,18 +120,11 @@ const FinanceDashboardPage = () => {
             const payrollsData = (Array.isArray(payrollsRes) ? payrollsRes : (payrollsRes?.data || []))
                 .filter(p => p.status === 'paid' || p.status === 'sent');
 
-            const totalCredit = expensesData.reduce((acc, e) => acc + (e.type === 'credit' && e.status === 'approved' ? Number(e.amount || 0) : 0), 0);
-            const totalDebit = expensesData.reduce((acc, e) => acc + (e.type !== 'credit' && e.status === 'approved' ? Number(e.amount || 0) : 0), 0);
-            const totalPayroll = payrollsData.reduce((acc, p) => acc + (p.financeStatus === 'approved' ? Number(p.netSalary || p.amount || p.total || 0) : 0), 0);
-            const turnover = totalCredit;
-
+            // All-time totals come from the server, like the app
             setSummary({
                 ...summaryData,
-                turnover,
-                totalCredit,
-                totalDebit,
-                totalExpenses: totalDebit,
-                totalPayroll: totalPayroll,
+                totalExpenses: summaryData.totalDebit ?? summaryData.totalExpenses,
+                disbursementsCount: summaryData.payrollCount,
             });
 
             setExpenses(expensesData);
@@ -175,8 +172,9 @@ const FinanceDashboardPage = () => {
             return summary;
         }
 
-        let filteredExp = expenses.filter(e => e.status === 'approved');
-        let filteredPay = payrolls.filter(p => p.financeStatus === 'approved');
+        // Same rule as the server: done entries (approved or paid), sent or paid payslips
+        let filteredExp = expenses.filter(e => ['approved', 'paid'].includes(String(e.status || '').toLowerCase()));
+        let filteredPay = payrolls;
 
         if (periodFilter === 'week') {
             filteredExp = filteredExp.filter(e => {
@@ -205,8 +203,8 @@ const FinanceDashboardPage = () => {
             }
         }
 
-        const totalCredit = filteredExp.reduce((acc, e) => acc + (e.type === 'credit' ? Number(e.amount || 0) : 0), 0);
-        const totalDebit = filteredExp.reduce((acc, e) => acc + (e.type !== 'credit' ? Number(e.amount || 0) : 0), 0);
+        const totalCredit = filteredExp.reduce((acc, e) => acc + (isCreditEntry(e) ? Number(e.amount || 0) : 0), 0);
+        const totalDebit = filteredExp.reduce((acc, e) => acc + (!isCreditEntry(e) ? Number(e.amount || 0) : 0), 0);
         const totalPayroll = filteredPay.reduce((acc, p) => acc + Number(p.netSalary || p.amount || p.total || 0), 0);
 
         return {
@@ -219,7 +217,34 @@ const FinanceDashboardPage = () => {
         };
     }, [summary, expenses, payrolls, periodFilter, selectedYear, selectedMonth, activeWeekRange]);
 
-    const activeSummary = periodFilter === 'all' ? summary : periodSummary;
+    // Totals for the chosen period from the server (the one source for web and
+    // app). The local figures above show only until the server answers.
+    const [serverPeriodSummary, setServerPeriodSummary] = useState(null);
+    useEffect(() => {
+        if (!user?.company?.id) return undefined;
+        if (periodFilter === 'all') { setServerPeriodSummary(null); return undefined; }
+        let cancelled = false;
+        const period = periodFilter === 'week'
+            ? { startDate: ymd(activeWeekRange.start), endDate: ymd(activeWeekRange.end) }
+            : periodFilter === 'year'
+                ? { year: selectedYear }
+                : { year: selectedYear, month: selectedMonth + 1 };
+        setServerPeriodSummary(null);
+        financeService.getSummary(user.company.id, period)
+            .then((res) => {
+                if (cancelled) return;
+                const d = res?.data || res || {};
+                setServerPeriodSummary({
+                    ...d,
+                    totalExpenses: d.totalDebit ?? d.totalExpenses,
+                    disbursementsCount: d.payrollCount,
+                });
+            })
+            .catch(() => { /* keep the local figures */ });
+        return () => { cancelled = true; };
+    }, [user?.company?.id, periodFilter, selectedYear, selectedMonth, activeWeekRange, expenses, payrolls]);
+
+    const activeSummary = periodFilter === 'all' ? summary : (serverPeriodSummary || periodSummary);
 
     const periodBadgeText = useMemo(() => {
         if (periodFilter === 'all') return 'All Time';
@@ -231,8 +256,8 @@ const FinanceDashboardPage = () => {
     // Dynamic Category pie data reacting to period filter
     const categoryData = useMemo(() => {
         const categoryMap = {};
-        let filteredExp = expenses.filter(exp => exp.type !== 'credit' && exp.status === 'approved');
-        let filteredPay = payrolls.filter(p => p.financeStatus === 'approved');
+        let filteredExp = expenses.filter(exp => !isCreditEntry(exp) && ['approved', 'paid'].includes(String(exp.status || '').toLowerCase()));
+        let filteredPay = payrolls;
 
         if (periodFilter === 'week') {
             filteredExp = filteredExp.filter(e => {
@@ -299,7 +324,7 @@ const FinanceDashboardPage = () => {
                 const d = safeParse(exp.date);
                 const bucket = weeks.find(w => d >= w.start && d <= w.end);
                 if (bucket) {
-                    if (exp.type === 'credit') bucket.revenue += Number(exp.amount || 0);
+                    if (isCreditEntry(exp)) bucket.revenue += Number(exp.amount || 0);
                     else bucket.expenses += Number(exp.amount || 0);
                 }
             });
@@ -334,7 +359,7 @@ const FinanceDashboardPage = () => {
                 if (exp.status !== 'approved') return;
                 const y = safeParse(exp.date).getFullYear();
                 if (yearMap[y]) {
-                    if (exp.type === 'credit') yearMap[y].revenue += Number(exp.amount || 0);
+                    if (isCreditEntry(exp)) yearMap[y].revenue += Number(exp.amount || 0);
                     else yearMap[y].expenses += Number(exp.amount || 0);
                 }
             });
@@ -393,7 +418,7 @@ const FinanceDashboardPage = () => {
             const d = safeParse(exp.date);
             const key = `${d.getFullYear()}-${d.getMonth()}`;
             if (trendMap[key]) {
-                if (exp.type === 'credit') trendMap[key].revenue += Number(exp.amount || 0);
+                if (isCreditEntry(exp)) trendMap[key].revenue += Number(exp.amount || 0);
                 else trendMap[key].expenses += Number(exp.amount || 0);
             }
         });
@@ -419,7 +444,7 @@ const FinanceDashboardPage = () => {
         const expenseRows = expenses.map(e => ({
             id: e.id,
             _type: 'expense',
-            rawType: e.type, // credit | debit
+            rawType: isCreditEntry(e) ? 'credit' : 'debit', // income counts as credit
             title: e.title || '—',
             category: e.category || 'Misc',
             date: safeParse(e.date),
@@ -761,7 +786,7 @@ const FinanceDashboardPage = () => {
                                 </h3>
                                 <p className="text-[10px] text-muted-foreground font-medium mt-0.5">
                                     {periodFilter === 'all'
-                                        ? `${payrolls.filter(p => p.financeStatus === 'approved').length} paid`
+                                        ? `${payrolls.length} paid`
                                         : `${activeSummary?.disbursementsCount || 0} paid`}
                                 </p>
                             </div>
@@ -1234,7 +1259,7 @@ const FinanceDashboardPage = () => {
                     defaultYear={selectedYear}
                     defaultMonth={selectedMonth}
                     knownCategories={knownCategories}
-                    companyName={user?.company?.name || 'Difmo'}
+                    companyName={user?.company?.name || 'Company'}
                 />
             </main>
         </div>

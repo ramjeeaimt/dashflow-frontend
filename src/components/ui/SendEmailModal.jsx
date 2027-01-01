@@ -332,7 +332,8 @@ const SendEmailModal = ({
               {mode === 'preview' ? (
                 <div className="border border-border rounded-xl bg-white text-slate-900 p-4 overflow-auto min-h-[200px] max-h-[340px]">
                   {draft.html ? (
-                    <div dangerouslySetInnerHTML={{ __html: draft.html }} />
+                    // Sandboxed: template HTML can never run script on this page.
+                    <iframe title="Email preview" sandbox="" srcDoc={draft.html} className="w-full min-h-[300px] border-0 bg-white" />
                   ) : (
                     <p className="text-xs text-slate-400 italic">
                       Select a template above or switch to &ldquo;Edit HTML&rdquo; to compose your email.

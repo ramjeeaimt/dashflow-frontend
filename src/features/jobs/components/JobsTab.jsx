@@ -37,8 +37,9 @@ export default function JobsTab({ setActiveTab }) {
   async function fetchJobs() {
     try {
       setIsLoading(true);
-      const res = await apiClient.get(API_ENDPOINTS.JOBS.BASE);
-      setJobs(Array.isArray(res.data) ? res.data : []);
+      const res = await apiClient.get(API_ENDPOINTS.JOBS.BASE, { params: { limit: 100 } });
+      const list = Array.isArray(res.data) ? res.data : res.data?.jobs;
+      setJobs(Array.isArray(list) ? list : []);
     } catch (err) {
       console.error('Failed to fetch jobs', err);
     } finally {

@@ -1,22 +1,28 @@
 import React, { useState } from 'react';
 import Icon from '../../../components/AppIcon';
 import Button from '../../../components/ui/Button';
+import useAuthStore from '../../../store/useAuthStore';
 
 const LocationVerification = ({ location, onRefreshLocation, workMode }) => {
   const [manualLocation, setManualLocation] = useState('');
   const [showManualEntry, setShowManualEntry] = useState(false);
 
-  // Mock office locations for verification
-  const officeLocations = [
-    {
-      id: 1,
-      name: 'Main Office',
-      address: '4/37 KV House vibhaavkhand gomti nagar lucknow',
-      latitude: 26.861150,
-      longitude: 81.017587,
-      radius: 300 // meters
-    }
-  ];
+  // The company's own office point (set per company on the server). No point
+  // set means no office check, same as the server's geofence.
+  const company = useAuthStore((st) => st.user?.company);
+  const officeLat = Number(company?.officeLatitude);
+  const officeLng = Number(company?.officeLongitude);
+  const officeLocations = company?.officeLatitude != null && company?.officeLongitude != null
+    && Number.isFinite(officeLat) && Number.isFinite(officeLng)
+    ? [{
+        id: 1,
+        name: company?.name ? `${company.name} office` : 'Office',
+        address: company?.address || '',
+        latitude: officeLat,
+        longitude: officeLng,
+        radius: Number(company?.officeRadiusMeters) || 350, // meters, server default
+      }]
+    : [];
 
   const calculateDistance = (lat1, lon1, lat2, lon2) => {
     const R = 6371e3; // Earth's radius in meters
@@ -79,6 +85,17 @@ const LocationVerification = ({ location, onRefreshLocation, workMode }) => {
         icon: 'AlertTriangle',
         iconColor: 'text-error',
         message: 'Unable to verify location. Please enable GPS or enter manually.'
+      };
+    }
+
+    if (!officeLocations.length) {
+      return {
+        status: 'verified',
+        color: 'bg-success/10 border-success/20',
+        textColor: 'text-success',
+        icon: 'CheckCircle',
+        iconColor: 'text-success',
+        message: 'Location found. Your company has no office point set, so there is no distance check.'
       };
     }
 

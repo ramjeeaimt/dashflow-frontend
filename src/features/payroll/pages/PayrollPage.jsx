@@ -6,6 +6,7 @@ import Sidebar from '../../../components/ui/Sidebar';
 import Icon from '../../../components/AppIcon';
 import Button from '../../../components/ui/Button';
 import useAuthStore from '../../../store/useAuthStore';
+import { ROLES, hasRole, isPlatformSuperAdmin, isSystemAdmin } from '../../../config/roles';
 import financeService from '../../../services/finance.service';
 import { employeeService } from '../../../services/employee.service';
 import api, { LONG_TIMEOUT } from '../../../api/client';
@@ -17,6 +18,10 @@ import { getPayrollPlaceholderData, interpolatePayrollTemplate, generateStandard
 import SalaryHoldModal from '../components/SalaryHoldModal';
 import SalaryHoldsPanel from '../components/SalaryHoldsPanel';
 
+
+/** Notes typed by the manager go into the email as text, not HTML. */
+const escapeNoteHtml = (text) =>
+    String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const formatShortDate = (iso) =>
     iso ? new Date(`${String(iso).slice(0, 10)}T00:00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
 import PayrollAttendanceModal from '../components/PayrollAttendanceModal';
@@ -72,6 +77,8 @@ const PayrollPage = () => {
     }, [selectedMonth, selectedYear, currentMonth, currentYear]);
 
     const { user } = useAuthStore();
+    // Reopen is for company admins only (the API checks this too)
+    const canReopen = hasRole(user, ROLES.ADMIN, ROLES.SUPER_ADMIN) || isSystemAdmin(user) || isPlatformSuperAdmin(user);
 
     // ========== NEW: Email template states ==========
     const [selectedTemplateId, setSelectedTemplateId] = useState('default');
@@ -351,18 +358,35 @@ const PayrollPage = () => {
         const finalMessage = interpolatePayrollTemplate(templateText, placeholderData);
 
         const currentYear = new Date().getFullYear();
-        const bannerUrl = 'https://res.cloudinary.com/dxju8ikk4/image/upload/v1777468072/difmo_banner_final.png';
+        // Signature and footer use the company's own details (template values win)
+        const co = user?.company || {};
+        const companyName = co.name || 'Our company';
+        const httpsOnly = (u) => (typeof u === 'string' && /^https:\/\//i.test(u) ? u : '');
+        const bannerUrl = httpsOnly(activeTpl?.bannerUrl);
+        const logoUrl = httpsOnly(activeTpl?.logoUrl) || httpsOnly(co.logo);
+        const site = co.website ? String(co.website).trim() : '';
 
-        const sigTeam = activeTpl?.signatureTeam || 'Team DIFMO';
-        const sigDept = activeTpl?.signatureDept || 'Corporate Support';
-        const sigRole = activeTpl?.signatureRole || 'Communications & Experience';
-        const sigCompany = activeTpl?.signatureCompany || 'DIFMO Pvt Ltd';
-        const sigMeetText = activeTpl?.signatureMeetText || "Let's meet";
-        const sigMeetLink = activeTpl?.signatureMeetLink || 'https://www.difmo.com/contact';
-        const sigEmail = activeTpl?.signatureEmail || 'info@difmo.com';
-        const sigAddress = activeTpl?.signatureAddress || '4/37 Vibhav Khand, Gomtinagr Lucknow, Uttar Pradesh 226016, India';
-        const sigWebsite = activeTpl?.signatureWebsite || 'difmo.com';
-        const sigWebsiteLink = activeTpl?.signatureWebsiteLink || 'https://www.difmo.com';
+        const sigTeam = activeTpl?.signatureTeam || `Team ${companyName}`;
+        const sigDept = activeTpl?.signatureDept || 'HR & Payroll';
+        const sigRole = activeTpl?.signatureRole || '';
+        const sigCompany = activeTpl?.signatureCompany || companyName;
+        const sigMeetText = activeTpl?.signatureMeetText || '';
+        const sigMeetLink = activeTpl?.signatureMeetLink || '';
+        const sigEmail = activeTpl?.signatureEmail || co.email || '';
+        const sigAddress = activeTpl?.signatureAddress || [co.address, co.city, co.postalCode, co.country].filter(Boolean).join(', ');
+        const sigWebsite = activeTpl?.signatureWebsite || site.replace(/^https?:\/\//i, '');
+        const sigWebsiteLink = activeTpl?.signatureWebsiteLink || (site ? (/^https?:\/\//i.test(site) ? site : `https://${site}`) : '');
+        const contactRow = (letter, html) => html ? `
+                                            <tr>
+                                                <td width="32" valign="top" style="padding-bottom: 14px;">
+                                                    <div style="width: 24px; height: 24px; background: #000; border-radius: 50%; text-align: center; line-height: 24px;">
+                                                        <span style="color: #fff; font-size: 11px; font-weight: 800;">${letter}</span>
+                                                    </div>
+                                                </td>
+                                                <td style="padding-bottom: 14px; font-size: 14px; font-weight: 600; color: #000; line-height: 1.5;">
+                                                    ${html}
+                                                </td>
+                                            </tr>` : '';
 
         return `
             <div style="font-family: 'Segoe UI', Helvetica, Arial, sans-serif; background: #fff; color: #1e293b; margin: 0; padding: 0;">
@@ -375,9 +399,9 @@ const PayrollPage = () => {
 
                     <!-- Signature -->
                     <div style="margin-top: 48px; padding-top: 28px; border-top: 1px solid #f1f5f9;">
-                        <img src="https://res.cloudinary.com/dxju8ikk4/image/upload/v1777469595/difmo_vector_icon.png"
+                        ${logoUrl ? `<img src="${logoUrl}"
                              width="100" height="100"
-                             style="border-radius: 50%; object-fit: cover; display: block; margin-bottom: 20px;">
+                             style="border-radius: 50%; object-fit: cover; display: block; margin-bottom: 20px;">` : ''}
 
                         <div style="border-top: 1px solid #1e293b; padding-top: 22px; max-width: 650px;">
                             <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
@@ -386,46 +410,19 @@ const PayrollPage = () => {
                                     <td width="55%" valign="top">
                                         <p style="margin: 0 0 2px; font-size: 20px; font-weight: 800; color: #000; letter-spacing: -0.4px;">${sigTeam}</p>
                                         <p style="margin: 0 0 1px; font-size: 15px; color: #1e293b; font-weight: 500;">${sigDept}</p>
-                                        <p style="margin: 0 0 12px; font-size: 14px; color: #475569; font-style: italic;">${sigRole}</p>
+                                        ${sigRole ? `<p style="margin: 0 0 12px; font-size: 14px; color: #475569; font-style: italic;">${sigRole}</p>` : ''}
                                         <p style="margin: 0 0 14px; font-size: 15px; font-weight: 800; color: #000;">${sigCompany}</p>
-                                        <a href="${sigMeetLink}" style="color: #d03f13ff; font-size: 14px; font-weight: 700; text-decoration: none;">
+                                        ${sigMeetText && sigMeetLink ? `<a href="${sigMeetLink}" style="color: #d03f13ff; font-size: 14px; font-weight: 700; text-decoration: none;">
                                             ${sigMeetText}
-                                        </a>
+                                        </a>` : ''}
                                     </td>
 
                                     <!-- Right: Contact -->
                                     <td width="45%" valign="top">
                                         <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-                                            <tr>
-                                                <td width="32" valign="top" style="padding-bottom: 14px;">
-                                                    <div style="width: 24px; height: 24px; background: #000; border-radius: 50%; text-align: center; line-height: 24px;">
-                                                        <span style="color: #fff; font-size: 11px; font-weight: 800;">E</span>
-                                                    </div>
-                                                </td>
-                                                <td style="padding-bottom: 14px; font-size: 14px; font-weight: 600; color: #000; line-height: 1.5;">
-                                                    <a href="mailto:${sigEmail}" style="color: #000; text-decoration: none;">${sigEmail}</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td width="32" valign="top" style="padding-bottom: 14px;">
-                                                    <div style="width: 24px; height: 24px; background: #000; border-radius: 50%; text-align: center; line-height: 24px;">
-                                                        <span style="color: #fff; font-size: 11px; font-weight: 800;">A</span>
-                                                    </div>
-                                                </td>
-                                                <td style="padding-bottom: 14px; font-size: 14px; font-weight: 600; color: #000; line-height: 1.5;">
-                                                    ${sigAddress}
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td width="32" valign="top" style="padding-bottom: 14px;">
-                                                    <div style="width: 24px; height: 24px; background: #000; border-radius: 50%; text-align: center; line-height: 24px;">
-                                                        <span style="color: #fff; font-size: 11px; font-weight: 800;">W</span>
-                                                    </div>
-                                                </td>
-                                                <td style="padding-bottom: 14px; font-size: 14px; font-weight: 600; color: #000; line-height: 1.5;">
-                                                    <a href="${sigWebsiteLink}" style="color: #d03f13ff; text-decoration: none;">${sigWebsite}</a>
-                                                </td>
-                                            </tr>
+                                            ${contactRow('E', sigEmail ? `<a href="mailto:${sigEmail}" style="color: #000; text-decoration: none;">${sigEmail}</a>` : '')}
+                                            ${contactRow('A', sigAddress)}
+                                            ${contactRow('W', sigWebsite && sigWebsiteLink ? `<a href="${sigWebsiteLink}" style="color: #d03f13ff; text-decoration: none;">${sigWebsite}</a>` : '')}
                                         </table>
                                     </td>
                                 </tr>
@@ -434,38 +431,17 @@ const PayrollPage = () => {
                         <div style="border-top: 1px solid #1e293b; margin-top: 22px; max-width: 650px;"></div>
                     </div>
 
-                    <!-- Banner -->
+                    ${bannerUrl ? `<!-- Banner -->
                     <div style="margin-top: 36px; border-radius: 10px; overflow: hidden; line-height: 0;">
-                        <img src="${bannerUrl}" alt="Our Services" style="width: 100%; height: auto; display: block;">
-                    </div>
-
-                    <!-- Social Links -->
-                    <div style="margin-top: 28px;">
-                        <a href="#" style="display: inline-block; margin-right: 14px;">
-                            <img src="https://cdn-icons-png.flaticon.com/512/145/145807.png" width="22" style="opacity: 0.75; vertical-align: middle;">
-                        </a>
-                        <a href="#" style="display: inline-block; margin-right: 14px;">
-                            <img src="https://cdn-icons-png.flaticon.com/512/145/145802.png" width="22" style="opacity: 0.75; vertical-align: middle;">
-                        </a>
-                        <a href="#" style="display: inline-block; margin-right: 14px;">
-                            <img src="https://cdn-icons-png.flaticon.com/512/145/145812.png" width="22" style="opacity: 0.75; vertical-align: middle;">
-                        </a>
-                    </div>
+                        <img src="${bannerUrl}" alt="" style="width: 100%; height: auto; display: block;">
+                    </div>` : ''}
 
                     <!-- Legal -->
                     <div style="margin-top: 36px; font-size: 11px; color: #94a3b8; line-height: 1.5;">
                         <p style="margin: 0;">
-                            This email, along with any attachments, documents, project files, source code, designs, business strategies, client information, and other transmitted materials, contains confidential and proprietary information belonging to <b>DIFMO</b>. It is intended solely for the use of the individual, organization, or entity to whom it is addressed.
-                            <br/><br/>
-                            Any unauthorized access, review, copying, disclosure, distribution, modification, or use of this information is strictly prohibited and may be unlawful.
-                            <br/><br/>
-                            If you have received this communication in error, please notify us immediately by replying to this email or contacting our support team at <b>info@difmo.com, mailto:info@difmo.com</b>, and permanently delete all copies of this message and its attachments from your system.
-                            <br/><br/>
-                            Difmo Private Limited is committed to protecting client data, intellectual property, and business confidentiality across all services including AI solutions, web development, mobile applications, cloud services, cybersecurity, and smart technology solutions.
-                            <br/><br/>
-                            <b>© ${currentYear} Difmo Private Limited. All rights reserved.</b>
+                            This email and its attachments are confidential and meant only for the person they are addressed to. If you received it by mistake, please tell us by replying${sigEmail ? ` or writing to <b>${sigEmail}</b>` : ''}, and delete it.
                         </p>
-                        <p style="margin: 8px 0 0;">&copy; ${currentYear} DIFMO PRIVATE LIMITED. ALL RIGHTS RESERVED.</p>
+                        <p style="margin: 8px 0 0;">&copy; ${currentYear} ${companyName}. All rights reserved.</p>
                     </div>
 
                 </div>
@@ -500,7 +476,7 @@ const PayrollPage = () => {
                     if (customNotes && customNotes.trim() !== '') {
                         customHtml = customHtml.replace(
                             '<!-- Signature -->',
-                            `<!-- Notes -->\n                    <div style="margin-top: 15px; padding: 15px; background-color: #f8fafc; border-left: 4px solid #3b82f6; border-radius: 4px;">\n                        <h4 style="margin: 0 0 8px 0; color: #1e293b; font-size: 14px; text-transform: uppercase;">Manager Reminders & Notes</h4>\n                        <p style="margin: 0; color: #475569; font-size: 14px; white-space: pre-wrap;">${customNotes}</p>\n                    </div>\n\n                    <!-- Signature -->`
+                            `<!-- Notes -->\n                    <div style="margin-top: 15px; padding: 15px; background-color: #f8fafc; border-left: 4px solid #3b82f6; border-radius: 4px;">\n                        <h4 style="margin: 0 0 8px 0; color: #1e293b; font-size: 14px; text-transform: uppercase;">Manager Reminders & Notes</h4>\n                        <p style="margin: 0; color: #475569; font-size: 14px; white-space: pre-wrap;">${escapeNoteHtml(customNotes)}</p>\n                    </div>\n\n                    <!-- Signature -->`
                         );
                     }
                 }
@@ -643,6 +619,23 @@ const PayrollPage = () => {
             notes: record.notes || ''
         });
         setIsManualModalOpen(true);
+    };
+
+    const handleReopenPayroll = async (row) => {
+        const reason = window.prompt(`Reopen this ${row.status} payslip as a draft? Loan recoveries and claim refunds stay as they are.\n\nWhy is it being reopened?`);
+        if (reason === null) return;
+        if (reason.trim().length < 3) {
+            toast.error('Please give a reason (at least 3 letters).');
+            return;
+        }
+        try {
+            await financeService.reopenPayroll(row.id, reason.trim());
+            toast.success('Payslip moved back to draft');
+            fetchPayroll();
+        } catch (error) {
+            console.error('Failed to reopen payroll:', error);
+            toast.error(error?.response?.data?.message || 'Could not reopen this payslip');
+        }
     };
 
     const handleDeletePayroll = async (id) => {
@@ -1139,6 +1132,15 @@ const PayrollPage = () => {
                                                                             title="Edit Payslip Template HTML"
                                                                         >
                                                                             <Icon name="FileText" size={18} />
+                                                                        </button>
+                                                                    )}
+                                                                    {canReopen && (row.status === 'sent' || row.status === 'paid') && (
+                                                                        <button
+                                                                            onClick={() => handleReopenPayroll(row)}
+                                                                            className="p-2 text-muted-foreground/70 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-all"
+                                                                            title="Reopen as draft"
+                                                                        >
+                                                                            <Icon name="RotateCcw" size={18} />
                                                                         </button>
                                                                     )}
                                                                     <button

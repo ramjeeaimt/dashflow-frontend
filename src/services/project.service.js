@@ -1,29 +1,14 @@
 import apiClient from '../api/client';
 import { API_ENDPOINTS } from '../api/endpoints';
 
+import { taskService as boardTaskService } from './task.service';
+
+// Old name kept for useProjectStore; everything goes through the one /tasks
+// service (services/task.service.js) so there is a single task API.
 const taskService = {
-    getAll: async (projectId) => {
-        const response = await apiClient.get(`${API_ENDPOINTS.PROJECTS.BASE}/tasks`, {
-            params: { projectId }
-        });
-        const data = response.data.data || response.data;
-        return Array.isArray(data) ? data : [];
-    },
-    getAllByCompany: async (companyId) => {
-        const response = await apiClient.get(`${API_ENDPOINTS.PROJECTS.BASE}/tasks/company`, {
-            params: { companyId }
-        });
-        const data = response.data.data || response.data;
-        return Array.isArray(data) ? data : [];
-    },
-    create: async (data) => {
-        const response = await apiClient.post(`${API_ENDPOINTS.PROJECTS.BASE}/tasks`, data);
-        return response.data;
-    },
-    update: async (id, data) => {
-        const response = await apiClient.put(`${API_ENDPOINTS.PROJECTS.BASE}/tasks/${id}`, data);
-        return response.data;
-    }
+    getAll: (projectId) => boardTaskService.list({ projectId }),
+    create: (data) => boardTaskService.create(data),
+    update: (id, data) => boardTaskService.update(id, data),
 };
 
 const projectService = {

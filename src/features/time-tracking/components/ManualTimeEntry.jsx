@@ -6,7 +6,8 @@ import Select from '../../../components/ui/Select';
 
 const ManualTimeEntry = ({ onAddEntry, onClose, tasks = [] }) => {
   const [formData, setFormData] = useState({
-    date: new Date()?.toISOString()?.split('T')?.[0],
+    // Local date (toISOString is UTC, which shows yesterday before 05:30 IST).
+    date: new Date().toLocaleDateString('en-CA'),
     task: '',
     project: '',
     startTime: '',
@@ -134,7 +135,7 @@ const ManualTimeEntry = ({ onAddEntry, onClose, tasks = [] }) => {
       
       // Reset form
       setFormData({
-        date: new Date()?.toISOString()?.split('T')?.[0],
+        date: new Date().toLocaleDateString('en-CA'),
         task: '',
         project: '',
         startTime: '',
@@ -299,7 +300,7 @@ const ManualTimeEntry = ({ onAddEntry, onClose, tasks = [] }) => {
             variant="outline"
             onClick={() => {
               setFormData({
-                date: new Date()?.toISOString()?.split('T')?.[0],
+                date: new Date().toLocaleDateString('en-CA'),
                 task: '',
                 project: '',
                 startTime: '',

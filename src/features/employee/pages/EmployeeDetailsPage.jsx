@@ -151,7 +151,8 @@ const EmployeeDetailsPage = () => {
                 const hasExecRole = (currentUser?.roles || []).some((r) =>
                     ['ceo', 'founder', 'ceo & founder', 'super admin'].includes(String(r?.name || r).toLowerCase())
                 );
-                setIsCeoOrFounder(Boolean(meRes?.isCeoOrFounder || hasExecRole));
+                // Approve buttons: CEO/Founder, or an admin the company lets decide.
+                setIsCeoOrFounder(Boolean(meRes?.isCeoOrFounder || meRes?.canApprovePromotions || hasExecRole));
                 setPendingPromotions(Array.isArray(promosRes) ? promosRes : []);
             } catch (e) {
                 console.warn('Failed to load approval context:', e);

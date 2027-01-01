@@ -84,7 +84,10 @@ export const isSystemAdmin = (user) =>
 
 /** The one canonical "is admin" check for the app. */
 export const isAdminUser = (user) =>
-  hasRole(user, ...ADMIN_ROLES) || isSystemAdmin(user);
+  hasRole(user, ...ADMIN_ROLES) ||
+  // A company role with the "Admin role" tick (kept by the auth store).
+  (user?.roles || []).some((role) => typeof role === 'object' && role?.isAdmin === true) ||
+  isSystemAdmin(user);
 
 /**
  * Permission check against the user's permission claims, with admin bypass.

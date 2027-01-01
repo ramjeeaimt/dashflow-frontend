@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { API_ENDPOINTS } from '../../../api/endpoints';
 import hr from '../../../services/hr.service';
@@ -32,7 +33,15 @@ const CareerEventModal = ({ open, onClose, employeeId, defaultType, onSaved }) =
     if (form.departmentId) body.departmentId = form.departmentId;
     if (form.branch) body.branch = form.branch;
     if (form.probationEndDate) body.probationEndDate = form.probationEndDate;
-    const ok = await run('save', () => hr.people.addEvent(employeeId, body), 'Saved to history');
+    // With "CEO/Founder must approve" on, a salary or designation change comes
+    // back as a request waiting for approval, not a saved change.
+    let pending = false;
+    const ok = await run('save', async () => {
+      const res = await hr.people.addEvent(employeeId, body);
+      pending = Boolean((res?.data ?? res)?.pendingApproval);
+      return res;
+    }, null);
+    if (ok) toast.success(pending ? 'Sent to the CEO/Founder for approval' : 'Saved to history');
     if (ok) { onSaved(); onClose(); }
   };
   const t = form.type;

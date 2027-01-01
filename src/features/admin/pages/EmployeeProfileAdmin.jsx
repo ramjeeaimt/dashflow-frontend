@@ -47,11 +47,14 @@ const EmployeeProfileAdmin = () => {
                 {employee.status === 'active' && (
                   <button
                     onClick={async () => {
+                      const name = [employee.user?.firstName, employee.user?.lastName].filter(Boolean).join(' ') || 'this employee';
+                      if (!window.confirm(`Terminate ${name}? They will lose access to the workspace.`)) return;
                       try {
                         await employeeService.setStatus(id, 'terminated');
                         setEmployee({ ...employee, status: 'terminated' });
                       } catch (e) {
                         console.error('Failed to terminate employee', e);
+                        alert(e.response?.data?.message || 'Could not terminate this employee.');
                       }
                     }}
                     className="px-4 py-2 rounded-xl text-xs font-bold transition-all bg-red-600 text-white shadow-sm mr-2"

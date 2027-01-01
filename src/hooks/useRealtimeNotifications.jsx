@@ -85,15 +85,37 @@ export default function useRealtimeNotifications(userId) {
     const socket = connectRealtime(userId);
     realtimeState.connected = socket.connected;
 
+    let retry = null;
+    let retryDelay = 5000;
     socket.on('connect', () => {
       realtimeState.connected = true;
+      retryDelay = 5000;
     });
-    socket.on('disconnect', () => {
+    // The server refuses an expired login and socket.io does not retry after
+    // that. Try again (the token is re-read from storage each time) while the
+    // person is still signed in.
+    socket.on('connect_error', (err) => {
+      if (err?.message !== 'unauthorized') return;
+      clearTimeout(retry);
+      retry = setTimeout(() => {
+        if (localStorage.getItem('token') && !socket.connected) socket.connect();
+      }, retryDelay);
+      retryDelay = Math.min(retryDelay * 2, 60000);
+    });
+    socket.on('disconnect', (reason) => {
       realtimeState.connected = false;
+      // The server cuts the line when the login token expires (or access
+      // changes). socket.io does not come back by itself after that.
+      if (reason === 'io server disconnect') {
+        clearTimeout(retry);
+        retry = setTimeout(() => {
+          if (localStorage.getItem('token') && !socket.connected) socket.connect();
+        }, 3000);
+      }
     });
 
     socket.on('notification', (data = {}) => {
-      useNotificationStore.getState().fetchNow();
+      useNotificationStore.getState().addLive(data.item);
       if (data.actorUserId && data.actorUserId === userId) return;
       showNotificationToast({ title: data.title || 'Notification', body: data.message });
       if (data.selfAction || QUIET_TYPES.has(data.type)) return;
@@ -115,6 +137,7 @@ export default function useRealtimeNotifications(userId) {
     });
 
     return () => {
+      clearTimeout(retry);
       realtimeState.connected = false;
       disconnectRealtime();
     };

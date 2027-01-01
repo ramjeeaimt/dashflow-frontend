@@ -14,8 +14,24 @@ firebase.initializeApp(firebaseConfig);
 
 const messaging = firebase.messaging();
 
-messaging.onBackgroundMessage((payload) => {
-  console.log('[firebase-messaging-sw.js] Received background message ', payload);
-  // Optional: customize background notification display here if needed
-  // Note: If payload.notification is present, browser handles it automatically.
+messaging.onBackgroundMessage(async (payload) => {
+  // Pushes with a `notification` block are shown by the browser itself.
+  if (payload.notification) return;
+  const data = payload.data || {};
+  const title = data.title;
+  if (!title) return;
+  // A visible Dashflow tab already shows its own toast and plays the tone.
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  if (windows.some((client) => client.visibilityState === 'visible' || client.focused)) return;
+  return self.registration.showNotification(title, {
+    body: data.body || '',
+    tag: data.notificationId || undefined,
+    data: { link: data.link || data.url || '/' },
+  });
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const link = event.notification.data?.link || '/';
+  event.waitUntil(self.clients.openWindow(link));
 });

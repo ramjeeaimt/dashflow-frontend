@@ -311,8 +311,10 @@ const EmailTemplatesPage = () => {
 
                         <div
                           className="text-[11px] text-muted-foreground/80 line-clamp-2 mt-2 min-h-[36px] bg-muted/30 p-2 rounded-md border border-border/50 text-ellipsis overflow-hidden"
-                          dangerouslySetInnerHTML={{ __html: tpl?.message || '<i>No preview content available</i>' }}
-                        />
+                        >
+                          {/* Plain text only: stored template HTML is never run on this page. */}
+                          {String(tpl?.message || '').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim() || 'No preview content available'}
+                        </div>
                       </div>
 
                       <div className="pt-2 mt-2 border-t border-border flex items-center justify-between text-xs">

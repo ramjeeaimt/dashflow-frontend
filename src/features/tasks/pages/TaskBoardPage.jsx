@@ -260,11 +260,11 @@ const TaskBoardContent = () => {
     [filtered],
   );
 
-  const handleMove = async (id, status, order) => {
+  const handleMove = async (id, status, order, beforeId = null) => {
     // Optimistic: reflect the column change immediately, then persist.
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status, order } : t)));
     try {
-      await taskService.move(id, status, order);
+      await taskService.move(id, status, order, beforeId);
       loadTasks();
     } catch (err) {
       toast.error(apiError(err, 'Could not move the task.'));

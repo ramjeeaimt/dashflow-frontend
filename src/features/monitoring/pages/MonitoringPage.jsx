@@ -10,6 +10,9 @@ import useAuthStore from '../../../store/useAuthStore';
 import WorkModeBadge, { policyFromEmployee } from '../../attendance/components/WorkModeBadge';
 import { initials } from '../../tasks/taskConstants';
 
+// Same list the Time Tracking page uses; the server checks again.
+const PRIVILEGED = ['admin', 'super admin', 'owner', 'manager', 'cto', 'hr', 'ceo', 'cfo'];
+
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutGrid },
   { id: 'activity', label: 'Activity', icon: BarChart3 },
@@ -31,11 +34,16 @@ const MonitoringDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState(null);
 
+  const canSeeTeam = useMemo(
+    () => (user?.roles || []).some((r) => PRIVILEGED.includes(String(r.name || r).toLowerCase())),
+    [user],
+  );
+
   const [deptFilter, setDeptFilter] = useState('');
   const [modeFilter, setModeFilter] = useState('');
 
   const load = useCallback(async () => {
-    if (!user?.company?.id) {
+    if (!user?.company?.id || !canSeeTeam) {
       setTeam([]);
       setLoading(false);
       return;
@@ -50,7 +58,7 @@ const MonitoringDashboard = () => {
     } finally {
       setLoading(false);
     }
-  }, [user?.company?.id]);
+  }, [user?.company?.id, canSeeTeam]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -160,7 +168,9 @@ const MonitoringDashboard = () => {
             })}
           </div>
 
-          {loading ? (
+          {!canSeeTeam ? (
+            <div className="py-12 text-center text-sm text-foreground">Only managers and HR can see the team board.</div>
+          ) : loading ? (
             <div className="flex items-center justify-center py-12"><Loader2 size={22} className="text-primary animate-spin" /></div>
           ) : activeTab === 'overview' ? (
             <OverviewTable rows={rows} />

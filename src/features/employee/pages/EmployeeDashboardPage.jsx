@@ -4,7 +4,8 @@ import Header from '../../../components/ui/Header';
 import Sidebar from '../../../components/ui/Sidebar';
 import attendanceService from '../../../services/attendance.service';
 import employeeService from '../../../services/employee.service';
-import overtimeService from '../../../services/overtime.service';
+import toast from 'react-hot-toast';
+import overtimeService, { overtimeErrorMessage } from '../../../services/overtime.service';
 import holidayService from '../../../services/holiday.service';
 import { taskService } from '../../../services/task.service';
 import { projectService } from '../../../services/project.service';
@@ -448,22 +449,6 @@ const EmployeeDashboard = () => {
                                                             </>
                                                         )}
                                                     </button>
-                                                    <button
-                                                        onClick={async () => {
-                                                            try {
-                                                                const date = new Date().toISOString().split('T')[0];
-                                                                await overtimeService.createRequest({ date, hours: 2, description: 'Overtime request' });
-                                                                alert('Overtime request submitted');
-                                                            } catch (e) {
-                                                                console.error('Overtime request failed', e);
-                                                                alert('Failed to submit overtime request');
-                                                            }
-                                                        }}
-                                                        className="w-full bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 py-2.5 rounded-xl transition font-semibold text-xs tracking-wider uppercase flex items-center justify-center space-x-2 mt-2"
-                                                    >
-                                                        <Icon name="Clock" size={17} />
-                                                        <span>Request Overtime</span>
-                                                    </button>
                                                 </>
                                             )}
 
@@ -471,6 +456,24 @@ const EmployeeDashboard = () => {
                                                 <div className="w-full bg-muted text-muted-foreground py-2.5 rounded-xl text-center text-xs font-semibold tracking-wide uppercase cursor-default border border-border">
                                                     Attendance Completed
                                                 </div>
+                                            )}
+
+                                            {/* Overtime needs a finished day (check-in and check-out). */}
+                                            {todayAttendance && todayAttendance.checkOutTime && (
+                                                <button
+                                                    onClick={async () => {
+                                                        try {
+                                                            const saved = await overtimeService.promptAndCreate();
+                                                            if (saved) toast.success('Overtime request sent');
+                                                        } catch (e) {
+                                                            toast.error(overtimeErrorMessage(e));
+                                                        }
+                                                    }}
+                                                    className="w-full bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 py-2.5 rounded-xl transition font-semibold text-xs tracking-wider uppercase flex items-center justify-center space-x-2 mt-2"
+                                                >
+                                                    <Icon name="Clock" size={17} />
+                                                    <span>Request Overtime</span>
+                                                </button>
                                             )}
                                         </div>
                                     </div>

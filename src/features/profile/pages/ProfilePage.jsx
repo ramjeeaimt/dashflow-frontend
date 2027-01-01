@@ -5,7 +5,6 @@ import useAuthStore from "store/useAuthStore";
 import { API_ENDPOINTS } from "api/endpoints";
 import Header from "components/ui/Header";
 import Sidebar from "components/ui/Sidebar";
-import ImageUpload from "components/ui/ImageUpload";
 import Icon from "components/AppIcon";
 import { DetailSkeleton } from "components/ui/Skeleton";
 
@@ -16,7 +15,12 @@ const Profile = () => {
   const [isEditingCompany, setIsEditingCompany] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeSection, setActiveSection] = useState('profile');
-  const [passwordData, setPasswordData] = useState({ newPassword: '', confirmPassword: '' });
+  const [passwordData, setPasswordData] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [emailPassword, setEmailPassword] = useState('');
+  // Email change waiting for the code sent to the current (old) address.
+  const [emailChange, setEmailChange] = useState(null); // { newEmail, sentTo }
+  const [emailCode, setEmailCode] = useState('');
+  const [emailStatus, setEmailStatus] = useState({ loading: false, error: null, info: null });
   const [passwordStatus, setPasswordStatus] = useState({ loading: false, error: null, success: false });
   const [loadError, setLoadError] = useState(null);
 
@@ -31,14 +35,20 @@ const Profile = () => {
       return;
     }
     
+    if (!passwordData.currentPassword) {
+      setPasswordStatus({ loading: false, error: "Enter your current password", success: false });
+      return;
+    }
+
     setPasswordStatus({ loading: true, error: null, success: false });
     try {
       const res = await apiClient.patch('/auth/change-password', {
+        currentPassword: passwordData.currentPassword,
         newPassword: passwordData.newPassword
       });
       useAuthStore.getState().replaceToken((res.data?.data ?? res.data)?.access_token);
       setPasswordStatus({ loading: false, error: null, success: true });
-      setPasswordData({ newPassword: '', confirmPassword: '' });
+      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setTimeout(() => setPasswordStatus(prev => ({ ...prev, success: false })), 3000);
     } catch (err) {
       setPasswordStatus({ loading: false, error: err.response?.data?.message || "Failed to update password", success: false });
@@ -60,6 +70,9 @@ const Profile = () => {
         const profile = res.data?.data ?? res.data;
         setUser(profile);
         setFormData(profile);
+        if (profile?.pendingEmail) {
+          setEmailChange({ newEmail: profile.pendingEmail, sentTo: 'your current email' });
+        }
       } catch (err) {
         console.error('Failed to load profile:', err);
         setLoadError(err.response?.data?.message || 'Could not load your profile.');
@@ -97,43 +110,109 @@ const Profile = () => {
       const token = localStorage.getItem("token");
       if (!token) return;
 
-      await apiClient.patch(
+      // A new email needs the current password, then a code sent to the
+      // current address (the server checks both).
+      const emailChanged =
+        (formData.email || "").trim().toLowerCase() !== (user?.email || "").trim().toLowerCase();
+      if (emailChanged && !emailPassword) {
+        alert("Enter your current password to change your email.");
+        return;
+      }
+
+      const res = await apiClient.patch(
         API_ENDPOINTS.AUTH.PROFILE,
         {
           firstName: formData.firstName,
           lastName: formData.lastName,
-          email: formData.email,
           phone: formData.phone,
-          avatar: formData.avatar,
+          ...(emailChanged ? { email: formData.email, currentPassword: emailPassword } : {}),
         }
       );
+      const saved = res.data?.data ?? res.data ?? {};
 
-      setUser((prev) => ({ ...prev, ...formData }));
+      // Name and phone are saved; the email stays as it is until the code is entered.
+      setUser((prev) => ({ ...prev, firstName: formData.firstName, lastName: formData.lastName, phone: formData.phone }));
+      setFormData((prev) => ({ ...prev, email: user?.email }));
+      setEmailPassword("");
       setIsEditingUser(false);
-      alert("User info updated successfully!");
+      if (saved.emailChange?.pending) {
+        setEmailChange({ newEmail: saved.emailChange.newEmail, sentTo: saved.emailChange.sentTo });
+        setEmailCode("");
+        setEmailStatus({ loading: false, error: null, info: saved.message || `We sent a code to ${saved.emailChange.sentTo}.` });
+      } else {
+        alert("User info updated successfully!");
+      }
     } catch (err) {
       console.error(err);
-      alert("User info update failed");
+      alert(err.response?.data?.message || "User info update failed");
     }
   };
 
-  // Update company info
+  const confirmEmailChange = async () => {
+    if (!/^\d{6}$/.test(emailCode.trim())) {
+      setEmailStatus({ loading: false, error: "Enter the 6-digit code from the email.", info: null });
+      return;
+    }
+    setEmailStatus({ loading: true, error: null, info: null });
+    try {
+      const res = await apiClient.post('/auth/profile/email/confirm', { code: emailCode.trim() });
+      const done = res.data?.data ?? res.data ?? {};
+      const email = done.email || emailChange?.newEmail;
+      setUser((prev) => ({ ...prev, email }));
+      setFormData((prev) => ({ ...prev, email }));
+      const stored = useAuthStore.getState().user;
+      if (stored) {
+        const next = { ...stored, email };
+        localStorage.setItem('user', JSON.stringify(next));
+        useAuthStore.setState({ user: next });
+      }
+      setEmailChange(null);
+      setEmailCode("");
+      setEmailStatus({ loading: false, error: null, info: "Your email has been changed." });
+    } catch (err) {
+      setEmailStatus({ loading: false, error: err.response?.data?.message || "Could not confirm the code.", info: null });
+    }
+  };
+
+  const resendEmailCode = async () => {
+    setEmailStatus({ loading: true, error: null, info: null });
+    try {
+      const res = await apiClient.post('/auth/profile/email/resend');
+      const state = res.data?.data ?? res.data ?? {};
+      if (state.sentTo) setEmailChange((prev) => ({ ...prev, sentTo: state.sentTo }));
+      setEmailStatus({ loading: false, error: null, info: `A new code was sent to ${state.sentTo || 'your current email'}.` });
+    } catch (err) {
+      setEmailStatus({ loading: false, error: err.response?.data?.message || "Could not send a new code.", info: null });
+    }
+  };
+
+  const cancelEmailChange = async () => {
+    setEmailStatus({ loading: true, error: null, info: null });
+    try {
+      await apiClient.post('/auth/profile/email/cancel');
+      setEmailChange(null);
+      setEmailCode("");
+      setEmailStatus({ loading: false, error: null, info: null });
+    } catch (err) {
+      setEmailStatus({ loading: false, error: err.response?.data?.message || "Could not cancel the change.", info: null });
+    }
+  };
+
+  // Update company info (the company settings route; admins only on the server)
   const updateCompany = async () => {
     try {
-      const token = localStorage.getItem("token");
-      if (!formData.company?.id) return;
+      const companyId = useAuthStore.getState().user?.company?.id || formData.company?.id;
+      if (!companyId) return;
 
-      await apiClient.patch(
-        `/company/${formData.company.id}`,
-        formData.company
-      );
+      const { name, website, industry, size } = formData.company || {};
+      await apiClient.patch(`/system-company/${companyId}`, { name, website, industry, size });
 
       setUser((prev) => ({ ...prev, company: { ...formData.company } }));
       setIsEditingCompany(false);
       alert("Company info updated successfully!");
     } catch (err) {
       console.error(err);
-      alert("Company info update failed");
+      alert(err.response?.data?.message || "Company info update failed");
     }
   };
 
@@ -226,7 +305,7 @@ const Profile = () => {
                     Edit Profile
                   </button>
                 )}
-                {activeSection === 'organization' && !isEditingCompany && user?.roles?.some(r => ['Admin', 'ADMIN', 'Super Admin'].includes(r.name)) && (
+                {activeSection === 'organization' && !isEditingCompany && user?.roles?.some(r => r.isAdmin || ['Admin', 'ADMIN', 'Super Admin'].includes(r.name)) && (
                   <button onClick={() => setIsEditingCompany(true)} className="text-sm font-semibold text-primary hover:text-primary">
                     Edit Company
                   </button>
@@ -238,24 +317,60 @@ const Profile = () => {
                   <div className="space-y-8">
                     {/* Hero Section */}
                     <div className="flex items-center gap-6 pb-8 border-b border-border">
-                      <ImageUpload
-                        initialImage={user?.avatar}
-                        initials={initials}
-                        size="w-24 h-24 shadow-md "
-                        onUploadSuccess={(url) => setFormData((prev) => ({ ...prev, avatar: url }))}
-                      />
+                      {/* No photo is stored for a login yet, so only initials show here. */}
+                      <div className="w-24 h-24 shadow-md rounded-full bg-primary/10 text-primary flex items-center justify-center text-2xl font-medium">
+                        {initials}
+                      </div>
                       <div>
                         <h3 className="text-xl font-bold text-foreground">{formData.firstName} {formData.lastName}</h3>
                         <p className="text-muted-foreground">{formData.email}</p>
                         <div className={`mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
- user?.roles?.some(r => ['Admin', 'ADMIN', 'Super Admin'].includes(r.name))
+ user?.roles?.some(r => r.isAdmin || ['Admin', 'ADMIN', 'Super Admin'].includes(r.name))
  ? 'bg-primary/10 text-primary border-border'
  : 'bg-emerald-50 text-emerald-700 border-emerald-100'
  }`}>
-                          {user?.roles?.find(r => ['Admin', 'ADMIN', 'Super Admin'].includes(r.name)) ? 'Company Administrator' : 'Employee'}
+                          {user?.roles?.find(r => r.isAdmin || ['Admin', 'ADMIN', 'Super Admin'].includes(r.name)) ? 'Company Administrator' : 'Employee'}
                         </div>
                       </div>
                     </div>
+
+                    {(emailChange || emailStatus.info || emailStatus.error) && (
+                      <div className="bg-muted/50 p-6 rounded-xl border border-border space-y-3">
+                        {emailChange && (
+                          <>
+                            <h4 className="text-base font-medium text-foreground">Confirm your new email</h4>
+                            <p className="text-sm font-normal text-foreground">
+                              To change your email to <span className="font-medium">{emailChange.newEmail}</span>, enter the 6-digit code we sent to {emailChange.sentTo}. Your email stays the same until then.
+                            </p>
+                          </>
+                        )}
+                        {emailStatus.error && (
+                          <div className="p-3 text-sm text-red-700 bg-red-50 rounded-lg border border-red-100">{emailStatus.error}</div>
+                        )}
+                        {emailStatus.info && (
+                          <div className="p-3 text-sm text-emerald-700 bg-emerald-50 rounded-lg border border-emerald-100">{emailStatus.info}</div>
+                        )}
+                        {emailChange && (
+                          <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+                            <div className="sm:w-48">
+                              <Input
+                                label="Code"
+                                name="emailCode"
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                maxLength={6}
+                                placeholder="123456"
+                                value={emailCode}
+                                onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, ''))}
+                              />
+                            </div>
+                            <button onClick={confirmEmailChange} disabled={emailStatus.loading} className="px-6 py-2.5 bg-primary text-white text-sm font-medium rounded-lg shadow-sm hover:bg-primary/90 disabled:opacity-70">Confirm</button>
+                            <button onClick={resendEmailCode} disabled={emailStatus.loading} className="px-4 py-2.5 text-sm font-normal text-foreground hover:text-primary disabled:opacity-70">Send a new code</button>
+                            <button onClick={cancelEmailChange} disabled={emailStatus.loading} className="px-4 py-2.5 text-sm font-normal text-muted-foreground hover:text-foreground disabled:opacity-70">Cancel change</button>
+                          </div>
+                        )}
+                      </div>
+                    )}
 
                     {isEditingUser ? (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-muted/50 p-6 rounded-xl border border-border">
@@ -263,6 +378,16 @@ const Profile = () => {
                         <Input label="Last Name" name="lastName" value={formData.lastName || ""} onChange={handleChange} />
                         <Input label="Email Address" name="email" value={formData.email || ""} onChange={handleChange} />
                         <Input label="Phone Number" name="phone" value={formData.phone || ""} onChange={handleChange} />
+                        {(formData.email || "").trim().toLowerCase() !== (user?.email || "").trim().toLowerCase() && (
+                          <Input
+                            label="Current Password (needed to change email; we then email a code to your current address)"
+                            name="emailPassword"
+                            type="password"
+                            autoComplete="current-password"
+                            value={emailPassword}
+                            onChange={(e) => setEmailPassword(e.target.value)}
+                          />
+                        )}
                         <div className="md:col-span-2 flex justify-end gap-3 mt-4">
                           <button onClick={() => setIsEditingUser(false)} className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">Cancel</button>
                           <button onClick={updateUser} className="px-6 py-2 bg-primary text-white text-sm font-semibold rounded-lg shadow-sm hover:bg-primary/90">Save Profile</button>
@@ -273,7 +398,6 @@ const Profile = () => {
                         <DetailRow label="Full Name" value={`${formData.firstName} ${formData.lastName}`} icon="User" />
                         <DetailRow label="Email Address" value={formData.email} icon="Mail" />
                         <DetailRow label="Mobile Phone" value={formData.phone || 'Not linked'} icon="Phone" />
-                        <DetailRow label="Account Security" value="Two-factor authentication enabled" icon="ShieldCheck" />
                       </div>
                     )}
                   </div>
@@ -324,6 +448,16 @@ const Profile = () => {
                         </div>
                       )}
 
+                      <Input
+                        label="Current Password"
+                        name="currentPassword"
+                        type="password"
+                        autoComplete="current-password"
+                        placeholder="Enter current password"
+                        value={passwordData.currentPassword}
+                        onChange={(e) => setPasswordData(prev => ({...prev, currentPassword: e.target.value}))}
+                        required
+                      />
                       <Input 
                         label="New Password" 
                         name="newPassword" 

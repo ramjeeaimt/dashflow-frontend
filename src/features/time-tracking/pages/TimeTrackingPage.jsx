@@ -115,7 +115,8 @@ const TimeTrackingPage = () => {
         timeTrackingService.getAll(viewEmployeeId, dates),
         timeTrackingService.getSummary(viewEmployeeId),
         myEmployeeId ? timeTrackingService.getActive(myEmployeeId) : Promise.resolve(null),
-        timeTrackingService.getTeamSummary(user.company.id),
+        // The team board is for managers and HR only.
+        canViewOthers ? timeTrackingService.getTeamSummary(user.company.id) : Promise.resolve([]),
       ]);
       if (entryList.status === 'fulfilled') setEntries(entryList.value);
       if (sum.status === 'fulfilled') setSummary(sum.value);
@@ -124,7 +125,7 @@ const TimeTrackingPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [user?.company?.id, viewEmployeeId, dates, myEmployeeId]);
+  }, [user?.company?.id, viewEmployeeId, dates, myEmployeeId, canViewOthers]);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -258,7 +259,7 @@ const TimeTrackingPage = () => {
 
           {/* Tabs */}
           <div className="flex gap-0.5 border-b border-border">
-            {TABS.map((t) => {
+            {TABS.filter((t) => t.id !== 'team' || canViewOthers).map((t) => {
               const Icon = t.icon;
               return (
                 <button key={t.id} onClick={() => setActiveTab(t.id)}

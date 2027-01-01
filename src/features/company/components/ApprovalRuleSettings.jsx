@@ -6,8 +6,8 @@ import { FormSkeleton } from '../../../components/ui/Skeleton';
 const ToggleRow = ({ title, description, checked, onChange }) => (
   <div className="flex items-start justify-between gap-4 py-3 border-b border-border last:border-0">
     <div>
-      <p className="text-xs font-semibold text-foreground">{title}</p>
-      {description && <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{description}</p>}
+      <p className="text-xs font-medium text-foreground">{title}</p>
+      {description && <p className="text-[11px] text-foreground mt-0.5 leading-snug">{description}</p>}
     </div>
     <button
       type="button"
@@ -16,6 +16,27 @@ const ToggleRow = ({ title, description, checked, onChange }) => (
     >
       <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-card rounded-full shadow transition-transform ${checked ? 'translate-x-4' : ''}`} />
     </button>
+  </div>
+);
+
+const NumberRow = ({ title, description, value, min, max, step = 1, suffix, onChange }) => (
+  <div className="flex items-start justify-between gap-4 py-3 border-b border-border last:border-0">
+    <div>
+      <p className="text-xs font-medium text-foreground">{title}</p>
+      {description && <p className="text-[11px] text-foreground mt-0.5 leading-snug">{description}</p>}
+    </div>
+    <div className="flex items-center gap-1.5 shrink-0">
+      <input
+        type="number"
+        min={min}
+        max={max}
+        step={step}
+        value={value ?? ''}
+        onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
+        className="w-16 px-2 py-1 text-xs text-foreground bg-card border border-border rounded-md"
+      />
+      {suffix && <span className="text-[11px] text-muted-foreground">{suffix}</span>}
+    </div>
   </div>
 );
 
@@ -28,6 +49,11 @@ const ApprovalRuleSettings = () => {
     promotionRequiresApproval: true,
     managerApprovalForLeaves: true,
     overtimeRequiresApproval: false,
+    adminBypassesPromotionApproval: true,
+    allowEditApprovedLeave: true,
+    overtimeMaxDaysBack: 30,
+    overtimeCapToWorkedHours: true,
+    defaultShiftHours: 8,
   });
 
   useEffect(() => {
@@ -57,7 +83,17 @@ const ApprovalRuleSettings = () => {
       setSaving(true);
       setSaved(false);
       setError('');
-      await apiClient.put('/hr/settings', { settings });
+      const clamp = (v, lo, hi, dflt) => {
+        const n = Number(v);
+        return Number.isFinite(n) && v !== '' ? Math.min(hi, Math.max(lo, n)) : dflt;
+      };
+      const payload = {
+        ...settings,
+        overtimeMaxDaysBack: clamp(settings.overtimeMaxDaysBack, 1, 365, 30),
+        defaultShiftHours: clamp(settings.defaultShiftHours, 1, 16, 8),
+      };
+      await apiClient.put('/hr/settings', { settings: payload });
+      setSettings(payload);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (e) {
@@ -89,16 +125,53 @@ const ApprovalRuleSettings = () => {
           onChange={(val) => setSettings((s) => ({ ...s, promotionRequiresApproval: val }))}
         />
         <ToggleRow
+          title="Admins Can Change Pay Without CEO / Founder"
+          description="When on, a company admin can change salary or designation directly and approve promotion requests, even while CEO / Founder approval is required."
+          checked={settings.adminBypassesPromotionApproval !== false}
+          onChange={(val) => setSettings((s) => ({ ...s, adminBypassesPromotionApproval: val }))}
+        />
+        <ToggleRow
           title="Require Manager Approval for Leave Requests"
           description="Leave applications route to the reporting manager first before HR review."
           checked={Boolean(settings.managerApprovalForLeaves)}
           onChange={(val) => setSettings((s) => ({ ...s, managerApprovalForLeaves: val }))}
         />
         <ToggleRow
+          title="HR Can Edit Approved Leave"
+          description="When on, HR can change the dates or type of an approved leave. Attendance and the leave balance are updated, and the employee is told."
+          checked={settings.allowEditApprovedLeave !== false}
+          onChange={(val) => setSettings((s) => ({ ...s, allowEditApprovedLeave: val }))}
+        />
+        <ToggleRow
           title="Require Approval for Overtime Requests"
           description="Payroll only includes overtime hours that have been explicitly approved."
           checked={Boolean(settings.overtimeRequiresApproval)}
           onChange={(val) => setSettings((s) => ({ ...s, overtimeRequiresApproval: val }))}
+        />
+        <NumberRow
+          title="Overtime Claim Window"
+          description="How many days back an employee can claim overtime."
+          value={settings.overtimeMaxDaysBack}
+          min={1}
+          max={365}
+          suffix="days"
+          onChange={(val) => setSettings((s) => ({ ...s, overtimeMaxDaysBack: val }))}
+        />
+        <ToggleRow
+          title="Limit Overtime to Hours Worked"
+          description="When on, a claim cannot be more than the hours worked beyond the shift that day. When off, any hours up to 16 can be claimed, but a check-in is still needed."
+          checked={settings.overtimeCapToWorkedHours !== false}
+          onChange={(val) => setSettings((s) => ({ ...s, overtimeCapToWorkedHours: val }))}
+        />
+        <NumberRow
+          title="Default Shift Length"
+          description="Used for overtime when the employee has no shift set."
+          value={settings.defaultShiftHours}
+          min={1}
+          max={16}
+          step={0.5}
+          suffix="hours"
+          onChange={(val) => setSettings((s) => ({ ...s, defaultShiftHours: val }))}
         />
       </div>
 

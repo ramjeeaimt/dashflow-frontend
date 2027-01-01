@@ -37,6 +37,7 @@ export const API_ENDPOINTS = {
         BASE: '/tasks',
         BY_ID: (id) => `/tasks/${id}`,
         MOVE: (id) => `/tasks/${id}/move`,
+        RESPOND: (id) => `/tasks/${id}/respond`,
         COMMENTS: (id) => `/tasks/${id}/comments`,
         ACTIVITY: (id) => `/tasks/${id}/activity`,
         TIME_LOGS: (id) => `/tasks/${id}/time-logs`,
@@ -53,6 +54,7 @@ export const API_ENDPOINTS = {
         REACTIONS: (id) => `/team-chat/messages/${id}/reactions`,
         DM: '/team-chat/dm',
         UPLOAD: '/team-chat/upload',
+        LEAVE: (id) => `/team-chat/channels/${id}/leave`,
     },
     DESIGNATIONS: {
         BASE: '/designations',
@@ -102,6 +104,10 @@ export const API_ENDPOINTS = {
         UPDATE_STATUS: (id) => `/leaves/${id}/status`,
         BY_EMPLOYEE: (employeeId) => `/leaves?employeeId=${employeeId}`,
     },
+    OVERTIME: {
+        CREATE: '/hr/overtime',
+        ME: '/hr/overtime/me',
+    },
     WFH_REQUESTS: {
         BASE: '/wfh-requests',
         BY_ID: (id) => `/wfh-requests/${id}`,
@@ -145,16 +151,18 @@ export const API_ENDPOINTS = {
         CHAT: '/assistant/chat',
     }
     ,
+    // Dashflow's own backend (company-scoped). Never an outside host: the
+    // shared client sends the login token with these.
     JOBS: {
-        BASE: 'https://difmo-api.vercel.app/api/jobs',
-        BY_ID: (id) => `https://difmo-api.vercel.app/api/jobs/${id}`,
-        CREATE_APPLICATION: (jobId) => `https://difmo-api.vercel.app/api/jobs/${jobId}/applications`,
-        APPLICATIONS: 'https://difmo-api.vercel.app/api/jobs/applications', // Keep consistent if needed
+        BASE: '/jobs',
+        BY_ID: (id) => `/jobs/${id}`,
+        CREATE_APPLICATION: (jobId) => `/jobs/${jobId}/applications`,
+        APPLICATIONS: '/jobs/applications',
         MESSAGES: '/jobs/messages',
     },
     JOB_APPLICATIONS: {
-        BASE: 'https://difmo-api.vercel.app/api/applications',
-        UPDATE_STATUS: (id) => `https://difmo-api.vercel.app/api/applications/${id}/status`,
+        BASE: '/applications',
+        UPDATE_STATUS: (id) => `/applications/${id}/status`,
     },
     HOLIDAYS: {
         BASE: (companyId) => `/system-company/${companyId}/holidays`,

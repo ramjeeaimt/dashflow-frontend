@@ -154,11 +154,19 @@ const AdminLeaveManagement = () => {
         });
     }, [leaves, filterStatus, searchTerm]);
 
-    const stats = useMemo(() => ({
-        pending: leaves.filter(l => l.status === "PENDING").length,
-        approved: leaves.filter(l => l.status === "APPROVED").length,
-        onLeaveToday: leaves.filter(l => l.status === "APPROVED").length,
-    }), [leaves]);
+    const stats = useMemo(() => {
+        // Today's date on this device (YYYY-MM-DD), not UTC
+        const now = new Date();
+        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        const isApproved = (l) => String(l.status || "").toUpperCase() === "APPROVED";
+        return {
+            pending: leaves.filter(l => String(l.status || "").toUpperCase() === "PENDING").length,
+            approved: leaves.filter(isApproved).length,
+            onLeaveToday: leaves.filter(l => isApproved(l)
+                && String(l.startDate || "").slice(0, 10) <= today
+                && String(l.endDate || l.startDate || "").slice(0, 10) >= today).length,
+        };
+    }, [leaves]);
 
     return (
         <div className="min-h-screen bg-muted/50 font-sans text-foreground">

@@ -7,9 +7,9 @@ import { STATUS_COLUMNS, statusMeta } from '../taskConstants';
  * Kanban board using native HTML5 drag-and-drop (no external DnD dependency,
  * which keeps the bundle lean and sidesteps the artifact CSP concerns).
  *
- * Dropping a card calls `onMove(taskId, status, order)`; the parent persists it
- * and refreshes. `order` is chosen so the card lands where it was dropped
- * relative to its new neighbours.
+ * Dropping a card calls `onMove(taskId, status, order, beforeId)`; the parent
+ * persists it and refreshes. The server places the card above `beforeId` (or
+ * at the top); `order` is only for the optimistic redraw.
  */
 const TaskKanban = ({ tasks, statuses = STATUS_COLUMNS, onTaskClick, onMove, onCreateInColumn, onCustomizeStatuses }) => {
   const [dragId, setDragId] = useState(null);
@@ -17,20 +17,24 @@ const TaskKanban = ({ tasks, statuses = STATUS_COLUMNS, onTaskClick, onMove, onC
 
   const byStatus = (status) => tasks.filter((t) => t.status === status);
 
-  const handleDrop = (e, status) => {
+  // Dropping on a card puts the dragged card just above it; dropping on the
+  // column's empty space puts it at the top. The server works out the order.
+  const handleDrop = (e, status, beforeId = null) => {
     e.preventDefault();
+    e.stopPropagation();
     setOverCol(null);
     const id = e.dataTransfer.getData('text/plain') || dragId;
-    if (!id) return;
+    if (!id || id === beforeId) return;
     const task = tasks.find((t) => t.id === id);
     if (!task) return;
 
-    // Place above the current top card of the target column.
     const columnTasks = byStatus(status).filter((t) => t.id !== id);
+    if (task.status === status && !beforeId) return; // dropped on its own column's background
+    const before = beforeId ? columnTasks.find((t) => t.id === beforeId) : null;
+    // Optimistic order only, so the card shows in the right place until the reload.
     const topOrder = columnTasks.length ? Math.min(...columnTasks.map((t) => t.order ?? 0)) : 0;
-
-    if (task.status === status) return; // same column, no-op (no reorder within column yet)
-    onMove(id, status, topOrder - 1);
+    const order = before ? (before.order ?? 0) - 0.5 : topOrder - 1;
+    onMove(id, status, order, before ? before.id : null);
   };
 
   return (
@@ -84,8 +88,12 @@ const TaskKanban = ({ tasks, statuses = STATUS_COLUMNS, onTaskClick, onMove, onC
                 </button>
               ) : (
                 columnTasks.map((task) => (
-                  <TaskCard
+                  <div
                     key={task.id}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => handleDrop(e, col.key, task.id)}
+                  >
+                  <TaskCard
                     task={task}
                     draggable
                     onDragStart={(e) => {
@@ -99,6 +107,7 @@ const TaskKanban = ({ tasks, statuses = STATUS_COLUMNS, onTaskClick, onMove, onC
                     }}
                     onClick={onTaskClick}
                   />
+                  </div>
                 ))
               )}
             </div>

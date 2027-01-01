@@ -4,7 +4,7 @@
 import React from "react";
 import { BrowserRouter, Routes as RouterRoutes, Route, Navigate } from "react-router-dom";
 import useAuthStore from "./store/useAuthStore";
-import { isAdminUser, isPlatformSuperAdmin } from "./config/roles";
+import { isAdminUser, isPlatformSuperAdmin, isSystemAdmin, isGlobalOwner, canUser } from "./config/roles";
 // import ScrollToTop from "components/ScrollToTop";
 import ErrorBoundary from "./components/ErrorBoundary";
 import NotFound from "./features/misc/pages/NotFoundPage";
@@ -109,6 +109,37 @@ const DashboardSwitcher = () => {
   return <EmployeeDashboard />;
 };
 
+const NoAccess = () => (
+  <div className="min-h-screen bg-background flex items-center justify-center p-6">
+    <div className="text-center max-w-sm">
+      <h1 className="text-lg font-medium text-foreground">No access</h1>
+      <p className="mt-2 text-sm font-normal text-foreground">
+        This page needs a permission you do not have. Ask your admin if you need it.
+      </p>
+    </div>
+  </div>
+);
+
+/**
+ * Admin pages: shown only to people who may use them (the server checks
+ * again). `any` is a list of [action, resource]; one match is enough.
+ * `platform` pages are only for the people who run the platform.
+ */
+const Allowed = ({ any = [], platform = false, children }) => {
+  const user = useAuthStore((state) => state.user);
+  if (!user) return children; // still loading; ProtectedRoute handles it
+  if (isPlatformSuperAdmin(user) || isSystemAdmin(user) || isGlobalOwner(user)) return children;
+  if (platform) return <NoAccess />;
+  if (isAdminUser(user) || any.some(([action, resource]) => canUser(user, action, resource))) return children;
+  return <NoAccess />;
+};
+
+const PAYROLL_STAFF = [['manage', 'payroll'], ['create', 'payroll'], ['update', 'payroll']];
+const ROLE_ADMINS = [['manage', 'access-control']];
+const TEMPLATE_EDITORS = [['create', 'notification'], ['update', 'payroll']];
+// Same permission the sidebar uses for the Monitoring item.
+const MONITORING_VIEWERS = [['manage', 'monitoring']];
+
 const Routes = () => {
   const { isAuthenticated } = useAuthStore();
   return (
@@ -125,7 +156,7 @@ const Routes = () => {
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/global-users" element={<ProtectedRoute><GlobalUsersPage /></ProtectedRoute>} />
+          <Route path="/global-users" element={<ProtectedRoute><Allowed platform><GlobalUsersPage /></Allowed></ProtectedRoute>} />
           <Route path="/d/:token" element={<Lazy><SharedDocumentPage /></Lazy>} />
           <Route path="/tasks/share/:id" element={<SharedTaskPage />} />
           <Route path="/connectors" element={<ProtectedRoute><ConnectorsPage /></ProtectedRoute>} />
@@ -262,7 +293,7 @@ const Routes = () => {
           } />
           <Route path="/monitoring-dashboard" element={
             <ProtectedRoute>
-              <MonitoringDashboard />
+              <Allowed any={MONITORING_VIEWERS}><MonitoringDashboard /></Allowed>
             </ProtectedRoute>
           } />
           <Route path="/attendance-management" element={
@@ -301,27 +332,27 @@ const Routes = () => {
 
           <Route path="/payroll" element={
             <ProtectedRoute>
-              <PayrollPage />
+              <Allowed any={PAYROLL_STAFF}><PayrollPage /></Allowed>
             </ProtectedRoute>
           } />
           <Route path="/payroll/:id" element={
             <ProtectedRoute>
-              <PayrollDetailsPage />
+              <Allowed any={PAYROLL_STAFF}><PayrollDetailsPage /></Allowed>
             </ProtectedRoute>
           } />
           <Route path="/payroll/:id/attendance" element={
             <ProtectedRoute>
-              <PayrollAttendancePage />
+              <Allowed any={PAYROLL_STAFF}><PayrollAttendancePage /></Allowed>
             </ProtectedRoute>
           } />
           <Route path="/settings/roles" element={
             <ProtectedRoute>
-              <RolesManagement />
+              <Allowed any={ROLE_ADMINS}><RolesManagement /></Allowed>
             </ProtectedRoute>
           } />
           <Route path="/settings/user-permissions" element={
             <ProtectedRoute>
-              <UserPermissionsPage />
+              <Allowed any={ROLE_ADMINS}><UserPermissionsPage /></Allowed>
             </ProtectedRoute>
           } />
 
@@ -368,6 +399,7 @@ const Routes = () => {
 
           <Route path="/notifications" element={
             <ProtectedRoute>
+              {/* Also everyone's inbox: the page itself shows the composer to admins only. */}
               <NotificationsPage />
             </ProtectedRoute>
           } />
@@ -379,25 +411,25 @@ const Routes = () => {
 
           <Route path="/notifications/templates" element={
             <ProtectedRoute>
-              <EmailTemplatesPage />
+              <Allowed any={TEMPLATE_EDITORS}><EmailTemplatesPage /></Allowed>
             </ProtectedRoute>
           } />
 
           <Route path="/notifications/templates/design" element={
             <ProtectedRoute>
-              <TemplateDesignerPage />
+              <Allowed any={TEMPLATE_EDITORS}><TemplateDesignerPage /></Allowed>
             </ProtectedRoute>
           } />
 
           <Route path="/notifications/templates/design/:id" element={
             <ProtectedRoute>
-              <TemplateDesignerPage />
+              <Allowed any={TEMPLATE_EDITORS}><TemplateDesignerPage /></Allowed>
             </ProtectedRoute>
           } />
 
           <Route path="/system/companies" element={
             <ProtectedRoute>
-              <CompanyManagement />
+              <Allowed platform><CompanyManagement /></Allowed>
             </ProtectedRoute>
           } />
 

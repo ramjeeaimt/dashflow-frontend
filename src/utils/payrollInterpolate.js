@@ -13,14 +13,14 @@ const MONTH_NAMES = [
 /**
  * Generates an authoritative, standard long corporate Payslip ID:
  * Format: {COMPANY}-PAY-{YYYY}{MM}-{EMP_CODE}-{SUFFIX}
- * Example: DIFMO-PAY-202611-DIF0012-279057
+ * Example: ACME-PAY-202611-EMP0012-279057
  */
 export function generateStandardPayslipId(payroll, selectedMonth, selectedYear) {
-    if (!payroll) return 'DIFMO-PAY-STANDARD-REF';
+    if (!payroll) return 'PAY-STANDARD-REF';
     const employee = payroll.employee || {};
     const company = employee.company || payroll.company || {};
-    const companyName = company.name || 'DIFMO';
-    const companyPrefix = companyName.replace(/[^a-zA-Z0-9]/g, '').slice(0, 5).toUpperCase() || 'DIFMO';
+    const companyName = company.name || 'COMP';
+    const companyPrefix = companyName.replace(/[^a-zA-Z0-9]/g, '').slice(0, 5).toUpperCase() || 'COMP';
 
     const monthNum = Number(payroll.month || selectedMonth || new Date().getMonth() + 1);
     const yearNum = Number(payroll.year || selectedYear || new Date().getFullYear());
@@ -87,12 +87,8 @@ export function getPayrollPlaceholderData(row, selectedMonth, selectedYear) {
         maximumFractionDigits: 2
     });
 
-    const totalDeductionsNum = Number(
-        (row?.deductions || 0) +
-        (row?.leaveDeduction || 0) +
-        (row?.halfDeduction || 0) +
-        (row?.lateDeductionAmount || 0)
-    );
+    // `deductions` already includes the leave, half-day and late cuts
+    const totalDeductionsNum = Number(row?.deductions || 0);
     const deductionsFormatted = totalDeductionsNum.toLocaleString('en-IN', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
@@ -155,7 +151,7 @@ export function interpolatePayrollTemplate(templateText, data) {
     if (!templateText) return '';
     let res = String(templateText);
 
-    // 0. Payslip ID / Reference (Long & Standard: e.g. DIFMO-PAY-202611-DIF0012-279057)
+    // 0. Payslip ID / Reference (Long & Standard: e.g. ACME-PAY-202611-EMP0012-279057)
     res = res.replace(/\[(payslip\s*id|payslip\s*no|payslip\s*number|slip\s*id|payslip-id|payslip_id|payslip)\]/gi, data.payslipId);
     res = res.replace(/\{(\s*payslipId|\s*payslip_id|\s*payslipNo|\s*payslipNumber\s*)\}/gi, data.payslipId);
     res = res.replace(/\$\{(\s*payslipId|\s*payslip_id|\s*payslipNo|\s*payslipNumber|\s*slipId\s*)\}/gi, data.payslipId);

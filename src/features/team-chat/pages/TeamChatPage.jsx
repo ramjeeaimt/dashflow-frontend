@@ -161,6 +161,18 @@ export default function TeamChatPage() {
     }
   };
 
+  // A thread reply raises its parent's count once, whether it comes back from
+  // our own POST or from the socket echo.
+  const countedRepliesRef = useRef(new Set());
+  const countReply = (reply) => {
+    if (!reply?.id || !reply.parentId || countedRepliesRef.current.has(reply.id)) return;
+    countedRepliesRef.current.add(reply.id);
+    setMessages((prev) =>
+      prev.map((m) => (m.id === reply.parentId ? { ...m, replyCount: (m.replyCount || 0) + 1 } : m)),
+    );
+  };
+  const bootstrapTimerRef = useRef(null);
+
   // Socket.io real-time connection
   useEffect(() => {
     if (!currentUserId) return undefined;
@@ -186,9 +198,7 @@ export default function TeamChatPage() {
         if (threadParentRef.current?.id === msg.parentId) {
           setThreadReplies((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
         }
-        setMessages((prev) =>
-          prev.map((m) => (m.id === msg.parentId ? { ...m, replyCount: (m.replyCount || 0) + 1 } : m)),
-        );
+        countReply(msg);
       } else {
         setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
       }
@@ -204,7 +214,13 @@ export default function TeamChatPage() {
       }
     });
 
-    on('team_chat:delete', ({ id }) => {
+    on('team_chat:delete', ({ id, parentId }) => {
+      if (parentId) {
+        countedRepliesRef.current.delete(id);
+        setMessages((prev) =>
+          prev.map((m) => (m.id === parentId ? { ...m, replyCount: Math.max(0, (m.replyCount || 0) - 1) } : m)),
+        );
+      }
       setMessages((prev) => prev.filter((m) => m.id !== id));
       setThreadReplies((prev) => prev.filter((m) => m.id !== id));
       if (threadParentRef.current?.id === id) setThreadParent(null);
@@ -221,12 +237,15 @@ export default function TeamChatPage() {
       setTypingUsers((prev) => ({ ...prev, [userId]: { name: userName, at: Date.now() } }));
     });
 
+    // Several channel events often arrive together; reload the lists once.
     on('team_chat:channel', () => {
-      loadBootstrap();
+      clearTimeout(bootstrapTimerRef.current);
+      bootstrapTimerRef.current = setTimeout(() => loadBootstrap(), 400);
     });
 
-    on('team_chat:unread', ({ channelId }) => {
-      if (channelId === activeChannelRef.current) return;
+    on('team_chat:unread', ({ channelId, parentId }) => {
+      // Thread replies don't raise the badge (the server's count skips them too).
+      if (channelId === activeChannelRef.current || parentId) return;
       setChannels((prev) =>
         prev.map((c) => (c.id === channelId ? { ...c, unreadCount: (c.unreadCount || 0) + 1 } : c)),
       );
@@ -237,6 +256,7 @@ export default function TeamChatPage() {
 
     return () => {
       Object.entries(handlers).forEach(([event, fn]) => socket.off(event, fn));
+      clearTimeout(bootstrapTimerRef.current);
       socketRef.current = null;
     };
   }, [currentUserId]);
@@ -300,9 +320,7 @@ export default function TeamChatPage() {
     if (!created || activeChannelRef.current !== channelId) return;
     if (parentId) {
       setThreadReplies((prev) => (prev.some((m) => m.id === created.id) ? prev : [...prev, created]));
-      setMessages((prev) =>
-        prev.map((m) => (m.id === parentId ? { ...m, replyCount: (m.replyCount || 0) + 1 } : m)),
-      );
+      countReply(created);
     } else {
       setMessages((prev) => (prev.some((m) => m.id === created.id) ? prev : [...prev, created]));
     }
@@ -329,8 +347,8 @@ export default function TeamChatPage() {
       const patch = (list) => list.map((m) => (m.id === msg.id ? { ...m, ...updated } : m));
       setMessages(patch);
       toast.success(updated?.isPinned ? 'Message pinned' : 'Message unpinned');
-    } catch {
-      toast.error('Failed to update pin');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to update pin');
     }
   };
 
@@ -778,7 +796,7 @@ export default function TeamChatPage() {
         </aside>
       )}
 
-      {detailsTab && activeChannel && <ChannelDetailsModal key={`${activeChannelId}:${detailsTab}`} channel={activeChannel} currentUserId={currentUserId} initialTab={detailsTab} onClose={() => setDetailsTab(null)} onUpdated={updateChannel} onAddMembers={openAddMembers} onMessageMember={handleOpenDm} onOpenThread={openConversation} />}
+      {detailsTab && activeChannel && <ChannelDetailsModal key={`${activeChannelId}:${detailsTab}`} channel={activeChannel} currentUserId={currentUserId} initialTab={detailsTab} onClose={() => setDetailsTab(null)} onUpdated={updateChannel} onAddMembers={openAddMembers} onMessageMember={handleOpenDm} onOpenThread={openConversation} onLeft={() => { activeChannelRef.current = null; loadBootstrap(); }} />}
 
       {/* Create Channel Modal */}
       {showNewChannel && (

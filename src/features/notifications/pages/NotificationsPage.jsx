@@ -287,6 +287,7 @@ const NotificationsPage = () => {
   const handleMarkAllAsRead = async () => {
     try {
       await notificationService.markAllAsRead();
+      await useNotificationStore.getState().fetchNow();
     } catch (error) {
       console.error('Failed to mark notifications as read:', error);
     }
@@ -296,6 +297,7 @@ const NotificationsPage = () => {
     if (!window.confirm('Clear all notifications from your inbox?')) return;
     try {
       await notificationService.clearAll();
+      await useNotificationStore.getState().fetchNow();
     } catch (error) {
       console.error('Failed to clear notifications:', error);
     }

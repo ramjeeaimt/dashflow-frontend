@@ -188,6 +188,7 @@ const InviteMemberSettings = () => {
               Invited {inviteResult.email} {inviteResult.emailSent ? '(Email sent!)' : '(Account created; email delivery skipped)'}
             </span>
           </div>
+          {inviteResult.tempPassword && (
           <div className="flex flex-wrap items-center gap-2 text-[11px] text-emerald-900 dark:text-emerald-300">
             <span>Temporary Password:</span>
             <code className="px-2 py-0.5 rounded bg-background border border-border font-mono">{inviteResult.tempPassword}</code>
@@ -199,6 +200,7 @@ const InviteMemberSettings = () => {
               Copy Password
             </button>
           </div>
+          )}
         </div>
       )}
     </div>

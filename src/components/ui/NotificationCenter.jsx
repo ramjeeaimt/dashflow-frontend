@@ -6,7 +6,7 @@ import notificationService from '../../services/notification.service';
 
 const NotificationCenter = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { notifications, clearNotifications } = useNotificationStore();
+  const { notifications, clearNotifications, fetchNow, markRead } = useNotificationStore();
   const [now, setNow] = useState(Date.now());
 
   // Update "time ago" every 30 seconds for better precision
@@ -61,6 +61,11 @@ const NotificationCenter = () => {
 
   const handleNotificationClick = (notification) => {
     const type = notification?.metadata?.type || notification?.type;
+    if (!notification?.read && notification?.id) {
+      // Keep it read even if the page changes below.
+      notificationService.markRead([notification.id]).catch(() => undefined);
+      markRead([notification.id]);
+    }
     
     // Navigate to relevant page
     if (notification?.actionUrl) {
@@ -88,7 +93,8 @@ const NotificationCenter = () => {
   const markAllAsRead = async () => {
     try {
       await notificationService.markAllAsRead();
-      // Firestore onSnapshot will automatically update local state
+      // Read state is stored on the server; reload the list from there.
+      await fetchNow();
     } catch (err) {
       console.error('Failed to mark all as read:', err);
     }
@@ -98,6 +104,8 @@ const NotificationCenter = () => {
     try {
       if (window.confirm('Are you sure you want to clear all notifications?')) {
         await notificationService.clearAll();
+        clearNotifications();
+        await fetchNow();
       }
     } catch (err) {
       console.error('Failed to clear notifications:', err);

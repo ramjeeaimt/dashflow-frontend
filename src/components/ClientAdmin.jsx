@@ -9,6 +9,7 @@ import {
   UserPlus, Eye, MessageSquare
 } from 'lucide-react';
 import { useClientStore } from '../store/useClientStore';
+import apiClient from '../api/client';
 import Sidebar from './ui/Sidebar';
 import Header from './ui/Header';
 import { FaRupeeSign } from "react-icons/fa";
@@ -20,6 +21,7 @@ import uploadService from '../features/upload/uploadService';
 import ProjectDetailsModal from '../features/projects/components/ProjectDetailsModal';
 import ProjectEditModal from '../features/projects/components/ProjectEditModal';
 import ModalBehavior from './ui/ModalBehavior';
+import InvoicesPanel from '../features/clients/InvoicesPanel';
 
 const ClientAdmin = () => {
   const { clients, fetchClients, processInvoice, addClient, updateClient } = useClientStore();
@@ -80,6 +82,11 @@ const ClientAdmin = () => {
   ]);
   const [gstNumber, setGstNumber] = useState('');
   const [invoiceCurrency, setInvoiceCurrency] = useState({ code: 'INR', symbol: '₹' });
+  // GST: CGST + SGST (same state), IGST (other state) or none (export)
+  const [invoiceTaxType, setInvoiceTaxType] = useState('cgst_sgst');
+  const [invoiceTaxRate, setInvoiceTaxRate] = useState(18);
+  const [invoiceDueDate, setInvoiceDueDate] = useState('');
+  const [invoiceRefresh, setInvoiceRefresh] = useState(0);
 
   useEffect(() => {
     if (isAuthenticated && user?.company?.id) {
@@ -595,6 +602,10 @@ const ClientAdmin = () => {
         items: invoiceItems,
         total: subtotal,
         currency: invoiceCurrency.code,
+        currencySymbol: invoiceCurrency.symbol,
+        taxType: invoiceTaxType,
+        taxRate: invoiceTaxType === 'none' ? 0 : Number(invoiceTaxRate) || 0,
+        dueDate: invoiceDueDate || undefined,
         gstNumber: gstNumber,
         clientEmail: clientEmail,
         clientName: clientName,
@@ -605,17 +616,28 @@ const ClientAdmin = () => {
       if (clientId) {
         await processInvoice(clientId, invoicePayload);
       } else {
-        await processInvoice(null, invoicePayload);
+        // Project whose client has no client record: name and email go in the body
+        await apiClient.post('/api/clients/send-invoice', invoicePayload);
       }
 
       alert(`Invoice sent successfully to ${clientName || clientEmail}!`);
       setIsInvoiceModalOpen(false);
       setInvoiceItems([{ service: '', isCustom: false, phase: 'Phase 1', quantity: 1, price: 0 }]);
       setGstNumber('');
+      setInvoiceDueDate('');
       setSelectedEntity(null);
+      setInvoiceRefresh((n) => n + 1);
     } catch (err) {
       console.error(err);
-      alert("Failed to send invoice: " + (err.response?.data?.message || err.message));
+      const msg = err.response?.data?.message;
+      // The invoice was saved as a draft but the email failed: it is in the
+      // list below and can be sent again from there (no second invoice).
+      if (err.response?.data?.invoiceId) {
+        setIsInvoiceModalOpen(false);
+        setSelectedEntity(null);
+        setInvoiceRefresh((n) => n + 1);
+      }
+      alert("Failed to send invoice: " + (Array.isArray(msg) ? msg.join(', ') : msg || err.message));
     } finally {
       setIsSubmitting(false);
     }
@@ -640,8 +662,9 @@ const ClientAdmin = () => {
     setInvoiceItems(invoiceItems.filter((_, i) => i !== idx));
   };
 
-  const subtotal = invoiceItems.reduce((acc, i) => acc + (i.quantity * i.price), 0);
-  const taxAmount = subtotal * 0.18;
+  const subtotal = invoiceItems.reduce((acc, i) => acc + ((Number(i.quantity) || 0) * (Number(i.price) || 0)), 0);
+  const effectiveTaxRate = invoiceTaxType === 'none' ? 0 : Number(invoiceTaxRate) || 0;
+  const taxAmount = Math.round(subtotal * effectiveTaxRate) / 100;
   const grandTotal = subtotal + taxAmount;
 
   const handleDeleteProject = async (id) => {
@@ -669,6 +692,10 @@ const ClientAdmin = () => {
 
   const handleGenerateInvoiceClick = (entity) => {
     setSelectedEntity(entity);
+    // A client abroad usually pays no GST (export); change it on the form if needed
+    const abroad = entity?.country && !/^india$/i.test(String(entity.country).trim());
+    setInvoiceTaxType(abroad ? 'none' : 'cgst_sgst');
+    setInvoiceTaxRate(18);
     setIsInvoiceModalOpen(true);
   };
 
@@ -859,6 +886,8 @@ const ClientAdmin = () => {
               ))}
             </div>
           )}
+
+          <InvoicesPanel refreshKey={invoiceRefresh} />
         </main>
       </div>
 
@@ -1748,7 +1777,7 @@ const ClientAdmin = () => {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-5">
                   <div>
-                    <label className="block text-xs font-medium text-foreground/80 mb-1">GST Number</label>
+                    <label className="block text-xs font-medium text-foreground/80 mb-1">Client GST number (shown on the invoice)</label>
                     <input
                       className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                       placeholder="27XXXXXXXXXXXXZ1"
@@ -1813,7 +1842,7 @@ const ClientAdmin = () => {
                                 type="number"
                                 className="w-full px-2 py-1.5 text-xs border border-border rounded-lg mt-1"
                                 value={item.price}
-                                onChange={(e) => updateInvItem(idx, 'price', parseInt(e.target.value) || 0)}
+                                onChange={(e) => updateInvItem(idx, 'price', parseFloat(e.target.value) || 0)}
                               />
                             </div>
                             <div className="col-span-1 flex items-end justify-end pb-1">
@@ -1837,7 +1866,9 @@ const ClientAdmin = () => {
                       <span className="font-medium text-white">{invoiceCurrency.symbol}{subtotal.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-400">GST (18%)</span>
+                      <span className="text-gray-400">
+                        {invoiceTaxType === 'none' ? 'No GST' : `${invoiceTaxType === 'igst' ? 'IGST' : 'CGST + SGST'} (${effectiveTaxRate}%)`}
+                      </span>
                       <span className="font-medium text-white">{invoiceCurrency.symbol}{taxAmount.toLocaleString()}</span>
                     </div>
                     <div className="pt-3 mt-3 border-t border-gray-700 flex justify-between items-end">
@@ -1867,7 +1898,51 @@ const ClientAdmin = () => {
                       >
                         EUR
                       </button>
+                      <button
+                        onClick={() => setInvoiceCurrency({ code: 'GBP', symbol: '£' })}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${invoiceCurrency.code === 'GBP' ? 'bg-primary text-white' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                      >
+                        GBP
+                      </button>
                     </div>
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-3 gap-2">
+                    <div className="col-span-2">
+                      <label className="block text-xs font-medium text-gray-400 mb-1">GST</label>
+                      <select
+                        value={invoiceTaxType}
+                        onChange={(e) => setInvoiceTaxType(e.target.value)}
+                        className="w-full px-2 py-1.5 text-xs rounded-lg bg-gray-800 text-white border border-gray-700"
+                      >
+                        <option value="cgst_sgst">CGST + SGST (same state)</option>
+                        <option value="igst">IGST (other state)</option>
+                        <option value="none">No GST (export / exempt)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-400 mb-1">Rate %</label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        disabled={invoiceTaxType === 'none'}
+                        value={invoiceTaxType === 'none' ? 0 : invoiceTaxRate}
+                        onChange={(e) => setInvoiceTaxRate(e.target.value)}
+                        className="w-full px-2 py-1.5 text-xs rounded-lg bg-gray-800 text-white border border-gray-700 disabled:opacity-50"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-3">
+                    <label className="block text-xs font-medium text-gray-400 mb-1">Due date (empty = 7 days)</label>
+                    <input
+                      type="date"
+                      value={invoiceDueDate}
+                      onChange={(e) => setInvoiceDueDate(e.target.value)}
+                      className="w-full px-2 py-1.5 text-xs rounded-lg bg-gray-800 text-white border border-gray-700"
+                    />
                   </div>
 
                   <button

@@ -30,13 +30,13 @@ export const taskService = {
   update: async (id, payload) =>
     unwrap(await apiClient.put(API_ENDPOINTS.TASKS.BY_ID(id), payload)),
 
-  // Kanban drag: move to a column at a position.
-  move: async (id, status, order) =>
-    unwrap(await apiClient.patch(API_ENDPOINTS.TASKS.MOVE(id), { status, order })),
+  // Kanban drag: move to a column, above `beforeId` (or to the top). The server picks the order.
+  move: async (id, status, order, beforeId = null) =>
+    unwrap(await apiClient.patch(API_ENDPOINTS.TASKS.MOVE(id), { status, order, beforeId })),
 
   // Assignee response: accept or decline a task (initially pending).
   respond: async (id, acceptance) =>
-    unwrap(await apiClient.patch(`${API_ENDPOINTS.TASKS.BY_ID(id)}/respond`, { acceptance })),
+    unwrap(await apiClient.patch(API_ENDPOINTS.TASKS.RESPOND(id), { acceptance })),
 
   remove: async (id) => unwrap(await apiClient.delete(API_ENDPOINTS.TASKS.BY_ID(id))),
 

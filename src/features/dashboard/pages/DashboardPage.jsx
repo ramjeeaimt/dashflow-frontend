@@ -157,7 +157,7 @@ const Dashboard = () => {
         lastName: employeeData.lastName || '',
         email: employeeData.email || '',
         phone: employeeData.phone || '',
-        password: 'welcome123',
+        // No fixed password: the server makes a random one and emails it.
         companyId,
         role: employeeData.roleIds?.[0] || 'Employee',
         roleIds: employeeData.roleIds || [],

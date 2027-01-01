@@ -2,9 +2,11 @@ import apiClient, { LONG_TIMEOUT } from '../api/client';
 import { API_ENDPOINTS } from '../api/endpoints';
 
 const financeService = {
-    getSummary: async (companyId) => {
+    // Period: { month, year } or { startDate, endDate } (YYYY-MM-DD); none = all time.
+    // The server's totals are the one source for the website and the app.
+    getSummary: async (companyId, period = {}) => {
         const response = await apiClient.get(`${API_ENDPOINTS.FINANCE.BASE}/summary`, {
-            params: { companyId }
+            params: { companyId, ...period }
         });
         return response.data;
     },
@@ -144,6 +146,11 @@ const financeService = {
         return response.data;
     },
 
+    /** Admin only: move a sent or paid payslip back to draft. A reason is required. */
+    reopenPayroll: async (id, reason) => {
+        const response = await apiClient.post(`${API_ENDPOINTS.FINANCE.BASE}/payroll/${id}/reopen`, { reason });
+        return response.data;
+    },
     deletePayroll: async (id) => {
         const response = await apiClient.delete(`${API_ENDPOINTS.FINANCE.BASE}/payroll/${id}`);
         return response.data;

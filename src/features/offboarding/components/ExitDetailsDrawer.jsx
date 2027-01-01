@@ -6,6 +6,8 @@ import useModalBehavior from '../../../hooks/useModalBehavior';
 import offboardingService, { apiErrorMessage } from '../../../services/offboarding.service';
 import financeService from '../../../services/finance.service';
 import hr from '../../../services/hr.service';
+import apiClient from '../../../api/client';
+import { API_ENDPOINTS } from '../../../api/endpoints';
 import {
   EXIT_REASONS,
   EXIT_STATUS,
@@ -510,7 +512,27 @@ const ExitDetailsDrawer = ({ exitId, onClose, onChanged }) => {
                       <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">Earnings</p>
                       {SETTLEMENT_EARNINGS.map(([k, l]) => (
                         <div key={k}>
-                          <label className={label} htmlFor={`s-${k}`}>{l}</label>
+                          <div className="flex items-center justify-between gap-2">
+                            <label className={label} htmlFor={`s-${k}`}>{l}</label>
+                            {k === 'leaveEncashment' && isNotice && (
+                              <button
+                                type="button"
+                                className="text-[11px] text-primary hover:underline"
+                                onClick={async () => {
+                                  try {
+                                    const res = await apiClient.get(API_ENDPOINTS.OFFBOARDING.ACTION(exit.id, 'encashment'));
+                                    const data = res?.data?.data !== undefined ? res.data.data : res?.data;
+                                    setSettlement((s) => ({ ...s, leaveEncashment: data?.amount ?? 0 }));
+                                    toast.success(`${data?.days ?? 0} encashable day(s) at ${data?.dailyPay ?? 0} a day`);
+                                  } catch (err) {
+                                    toast.error(apiErrorMessage(err, 'Could not read the leave balance'));
+                                  }
+                                }}
+                              >
+                                From leave balance
+                              </button>
+                            )}
+                          </div>
                           <input id={`s-${k}`} type="number" min="0" step="0.01" disabled={!isNotice} className={field} value={settlement[k] ?? ''} onChange={(e) => setSettlement((s) => ({ ...s, [k]: e.target.value }))} placeholder="0" />
                         </div>
                       ))}

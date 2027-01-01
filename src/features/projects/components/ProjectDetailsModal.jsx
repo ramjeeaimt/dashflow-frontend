@@ -196,7 +196,7 @@ const ProjectDetailsModal = ({ projectId, onClose }) => {
                                                                 </td>
                                                                 <td className="px-6 py-3">
                                                                     <span className={`px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${
- inv.status === 'Paid' ? 'bg-emerald-50 text-emerald-600' : 'bg-orange-50 text-orange-600'
+ String(inv.status || '').toLowerCase() === 'paid' ? 'bg-emerald-50 text-emerald-600' : 'bg-orange-50 text-orange-600'
  }`}>
                                                                         {inv.status}
                                                                     </span>

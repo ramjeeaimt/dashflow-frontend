@@ -1,5 +1,13 @@
 import apiClient from '../api/client';
 import useAuthStore from '../store/useAuthStore';
+import { API_ENDPOINTS } from '../api/endpoints';
+
+/** An error the pages can show as-is (they read err.response.data.message). */
+function friendlyError(message) {
+  const err = new Error(message);
+  err.response = { data: { message } };
+  return err;
+}
 
 export const holidayService = {
   /**
@@ -68,65 +76,103 @@ export const holidayService = {
   },
 
   /**
-   * Add a single holiday
+   * Add one holiday through POST /system-company/:id/holidays, so two admins
+   * editing at once don't overwrite each other's lists. A date that already
+   * has a holiday is refused (edit that one instead).
    */
   async addHoliday(companyId, holidayData) {
     if (!companyId) throw new Error('Company ID is missing');
     const existing = await this.getHolidays(companyId);
+    const clash = existing.find((h) => h.date === holidayData.date);
+    if (clash) {
+      throw friendlyError(`${holidayData.date} already has a holiday ("${clash.name}"). Edit or remove it first.`);
+    }
 
-    const newHoliday = {
-      id: `hol_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-      name: holidayData.name.trim(),
+    const res = await apiClient.post(API_ENDPOINTS.HOLIDAYS.BASE(companyId), {
+      name: String(holidayData.name || '').trim(),
       date: holidayData.date,
-      type: holidayData.type || 'full',
+      type: holidayData.type === 'half' ? 'half' : 'full',
       category: holidayData.category || 'Festival',
       description: holidayData.description?.trim() || '',
-    };
-
-    // Replace if same date exists, else append
-    const updated = [
-      ...existing.filter((h) => h.date !== holidayData.date),
-      newHoliday,
-    ].sort((a, b) => (a.date > b.date ? 1 : -1));
-
-    await this.bulkSaveHolidays(companyId, updated);
-    return { holiday: newHoliday, holidays: updated };
+    });
+    const result = res.data?.data || res.data || {};
+    const holidays = Array.isArray(result.holidays) ? result.holidays : await this.getHolidays(companyId);
+    this._syncLocalUserHolidays(holidays);
+    return { holiday: result.holiday, holidays };
   },
 
   /**
-   * Update an existing holiday
+   * Add several holidays (a date range or presets) one by one. Dates that
+   * already have a holiday are skipped, never replaced.
+   */
+  async addHolidays(companyId, items) {
+    if (!companyId) throw new Error('Company ID is missing');
+    const taken = new Set((await this.getHolidays(companyId)).map((h) => h.date));
+    let added = 0;
+    let skipped = 0;
+    let holidays = null;
+    for (const item of Array.isArray(items) ? items : []) {
+      if (!item?.name || !item?.date) continue;
+      if (taken.has(item.date)) {
+        skipped++;
+        continue;
+      }
+      const res = await apiClient.post(API_ENDPOINTS.HOLIDAYS.BASE(companyId), {
+        name: String(item.name).trim(),
+        date: item.date,
+        type: item.type === 'half' ? 'half' : 'full',
+        category: item.category || 'Festival',
+        description: item.description ? String(item.description).trim() : '',
+      });
+      const result = res.data?.data || res.data || {};
+      if (Array.isArray(result.holidays)) holidays = result.holidays;
+      taken.add(item.date);
+      added++;
+    }
+    if (!holidays) holidays = await this.getHolidays(companyId);
+    this._syncLocalUserHolidays(holidays);
+    return { added, skipped, holidays };
+  },
+
+  /**
+   * Update one holiday through PATCH /system-company/:id/holidays/:holidayId.
+   * Moving it onto a date that already has another holiday is refused.
    */
   async updateHoliday(companyId, holidayId, holidayData) {
     if (!companyId) throw new Error('Company ID is missing');
-    const existing = await this.getHolidays(companyId);
-
-    const updated = existing.map((h) => {
-      if (h.id === holidayId || h.date === holidayId) {
-        return {
-          ...h,
-          ...holidayData,
-          name: holidayData.name !== undefined ? holidayData.name.trim() : h.name,
-          description: holidayData.description !== undefined ? holidayData.description?.trim() : h.description,
-        };
+    if (holidayData.date) {
+      const existing = await this.getHolidays(companyId);
+      const clash = existing.find(
+        (h) => h.date === holidayData.date && h.id !== holidayId && h.date !== holidayId,
+      );
+      if (clash) {
+        throw friendlyError(`${holidayData.date} already has a holiday ("${clash.name}").`);
       }
-      return h;
-    }).sort((a, b) => (a.date > b.date ? 1 : -1));
+    }
+    const patch = {};
+    if (holidayData.name !== undefined) patch.name = String(holidayData.name).trim();
+    if (holidayData.date !== undefined) patch.date = holidayData.date;
+    if (holidayData.type !== undefined) patch.type = holidayData.type === 'half' ? 'half' : 'full';
+    if (holidayData.category !== undefined) patch.category = holidayData.category;
+    if (holidayData.description !== undefined) patch.description = holidayData.description?.trim() || '';
 
-    await this.bulkSaveHolidays(companyId, updated);
-    const target = updated.find((h) => h.id === holidayId || h.date === holidayId);
-    return { holiday: target, holidays: updated };
+    const res = await apiClient.patch(API_ENDPOINTS.HOLIDAYS.BY_ID(companyId, holidayId), patch);
+    const result = res.data?.data || res.data || {};
+    const holidays = Array.isArray(result.holidays) ? result.holidays : await this.getHolidays(companyId);
+    this._syncLocalUserHolidays(holidays);
+    return { holiday: result.holiday, holidays };
   },
 
   /**
-   * Delete a holiday by ID or date
+   * Delete one holiday (by id or date) through DELETE /system-company/:id/holidays/:holidayId.
    */
   async deleteHoliday(companyId, holidayId) {
     if (!companyId) throw new Error('Company ID is missing');
-    const existing = await this.getHolidays(companyId);
-
-    const updated = existing.filter((h) => h.id !== holidayId && h.date !== holidayId);
-    await this.bulkSaveHolidays(companyId, updated);
-    return { deletedId: holidayId, holidays: updated };
+    const res = await apiClient.delete(API_ENDPOINTS.HOLIDAYS.BY_ID(companyId, holidayId));
+    const result = res.data?.data || res.data || {};
+    const holidays = Array.isArray(result.holidays) ? result.holidays : await this.getHolidays(companyId);
+    this._syncLocalUserHolidays(holidays);
+    return { deletedId: holidayId, holidays };
   },
 
   /**

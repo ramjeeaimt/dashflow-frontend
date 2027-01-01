@@ -5,6 +5,7 @@ import api from '../../../api/client';
 import Icon from '../../../components/AppIcon';
 import { FormSkeleton } from '../../../components/ui/Skeleton';
 import ModalBehavior from '../../../components/ui/ModalBehavior';
+import { isAdminUser } from '../../../config/roles';
 
 const FieldGroup = ({ label, hint, children }) => (
   <div className="py-2 border-b border-border last:border-0">
@@ -66,6 +67,14 @@ const AttendancePolicySettings = () => {
     holidays: [],
   });
 
+  // Office point for the check-in location check. Kept out of `form` so the
+  // policy save (open to HR too) never sends it; only the company admin may.
+  const canEditOffice = isAdminUser(user);
+  const [office, setOffice] = useState({ lat: '', lng: '', radius: '' });
+  const [officeSaving, setOfficeSaving] = useState(false);
+  const [officeLocating, setOfficeLocating] = useState(false);
+  const [officeMsg, setOfficeMsg] = useState(null); // { ok, text }
+
   const [newEmailInput, setNewEmailInput] = useState('');
   const [isEditingSchedule, setIsEditingSchedule] = useState(false);
   const [showHolidayModal, setShowHolidayModal] = useState(false);
@@ -98,6 +107,11 @@ const AttendancePolicySettings = () => {
             workingDays: c.workingDays || ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
             saturdayRule: c.saturdayRule || 'second_saturday_half_day',
             holidays: Array.isArray(c.holidays) ? c.holidays : [],
+          });
+          setOffice({
+            lat: c.officeLatitude ?? '',
+            lng: c.officeLongitude ?? '',
+            radius: c.officeRadiusMeters ?? '',
           });
         }
       } catch (e) {
@@ -185,6 +199,90 @@ const AttendancePolicySettings = () => {
       setSaving(false);
     }
   };
+
+  const useMyLocation = () => {
+    if (!navigator.geolocation) {
+      setOfficeMsg({ ok: false, text: 'This browser cannot share its location.' });
+      return;
+    }
+    setOfficeLocating(true);
+    setOfficeMsg(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setOffice((prev) => ({
+          ...prev,
+          lat: pos.coords.latitude.toFixed(6),
+          lng: pos.coords.longitude.toFixed(6),
+        }));
+        setOfficeLocating(false);
+        setOfficeMsg({ ok: true, text: `Location found (accurate to about ${Math.round(pos.coords.accuracy)} m). Press Save location to keep it.` });
+      },
+      () => {
+        setOfficeLocating(false);
+        setOfficeMsg({ ok: false, text: 'Could not read your location. Allow location access in the browser, or type the numbers.' });
+      },
+      { enableHighAccuracy: true, timeout: 15000 },
+    );
+  };
+
+  /** `clear` turns the location check off (all three fields empty). */
+  const saveOffice = async (clear = false) => {
+    const activeCompanyId = user?.company?.id || user?.companyId;
+    if (!activeCompanyId) return;
+    const toNum = (v) => (v === '' || v === null || v === undefined ? null : Number(v));
+    const payload = clear
+      ? { officeLatitude: null, officeLongitude: null, officeRadiusMeters: null }
+      : { officeLatitude: toNum(office.lat), officeLongitude: toNum(office.lng), officeRadiusMeters: toNum(office.radius) };
+    if (!clear) {
+      const { officeLatitude: lat, officeLongitude: lng, officeRadiusMeters: r } = payload;
+      if ((lat === null) !== (lng === null)) {
+        setOfficeMsg({ ok: false, text: 'Fill both latitude and longitude, or leave both empty.' });
+        return;
+      }
+      if (lat !== null && (!Number.isFinite(lat) || lat < -90 || lat > 90)) {
+        setOfficeMsg({ ok: false, text: 'Latitude must be between -90 and 90.' });
+        return;
+      }
+      if (lng !== null && (!Number.isFinite(lng) || lng < -180 || lng > 180)) {
+        setOfficeMsg({ ok: false, text: 'Longitude must be between -180 and 180.' });
+        return;
+      }
+      if (r !== null && (!Number.isFinite(r) || r < 25 || r > 5000)) {
+        setOfficeMsg({ ok: false, text: 'Radius must be between 25 and 5000 metres, or empty for 350 m.' });
+        return;
+      }
+    }
+    try {
+      setOfficeSaving(true);
+      setOfficeMsg(null);
+      const res = await api.patch(`/system-company/${activeCompanyId}`, payload);
+      const c = res.data?.data || res.data || {};
+      const savedOffice = {
+        officeLatitude: c.officeLatitude ?? payload.officeLatitude,
+        officeLongitude: c.officeLongitude ?? payload.officeLongitude,
+        officeRadiusMeters: c.officeRadiusMeters ?? payload.officeRadiusMeters,
+      };
+      setOffice({
+        lat: savedOffice.officeLatitude ?? '',
+        lng: savedOffice.officeLongitude ?? '',
+        radius: savedOffice.officeRadiusMeters ?? '',
+      });
+      const updatedUser = { ...user, company: { ...user.company, ...savedOffice } };
+      useAuthStore.setState({ user: updatedUser });
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+      setOfficeMsg({
+        ok: true,
+        text: savedOffice.officeLatitude === null ? 'Location check is off.' : 'Office location saved.',
+      });
+    } catch (e) {
+      console.error('Failed to save office location', e);
+      setOfficeMsg({ ok: false, text: e?.response?.data?.message || 'Failed to save. Please try again.' });
+    } finally {
+      setOfficeSaving(false);
+    }
+  };
+
+  const officeSet = office.lat !== '' && office.lng !== '';
 
   const emailList = form.attendanceAlertEmails ? form.attendanceAlertEmails.split(',').map(e => e.trim()).filter(Boolean) : [];
 
@@ -743,6 +841,97 @@ const AttendancePolicySettings = () => {
               unit="days/year"
             />
           </FieldGroup>
+        </div>
+      </div>
+
+      {/* Office Location */}
+      <div className="bg-card border border-border rounded-lg overflow-hidden mb-2.5">
+        <div className="px-3 py-2 border-b border-border flex items-center gap-2">
+          <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center">
+            <Icon name="MapPin" size={16} className="text-primary" />
+          </div>
+          <div>
+            <p className="text-xs font-medium text-foreground">Office location</p>
+            <p className="text-[11px] text-muted-foreground/70">Self check-in works only within the radius of this point. Empty = no location check at check-in.</p>
+          </div>
+        </div>
+        <div className="px-3">
+          <FieldGroup label="Latitude" hint="From -90 to 90.">
+            <input
+              type="number"
+              step="any"
+              value={office.lat}
+              onChange={(e) => setOffice((p) => ({ ...p, lat: e.target.value }))}
+              disabled={!canEditOffice}
+              placeholder="e.g. 26.846700"
+              className="w-28 px-2 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring disabled:bg-muted/60 disabled:text-muted-foreground/70"
+            />
+          </FieldGroup>
+          <FieldGroup label="Longitude" hint="From -180 to 180.">
+            <input
+              type="number"
+              step="any"
+              value={office.lng}
+              onChange={(e) => setOffice((p) => ({ ...p, lng: e.target.value }))}
+              disabled={!canEditOffice}
+              placeholder="e.g. 80.946200"
+              className="w-28 px-2 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring disabled:bg-muted/60 disabled:text-muted-foreground/70"
+            />
+          </FieldGroup>
+          <FieldGroup label="Radius" hint="25 to 5000 metres. Empty = 350 m.">
+            <div className="flex items-center gap-1.5 w-full">
+              <input
+                type="number"
+                min={25}
+                max={5000}
+                value={office.radius}
+                onChange={(e) => setOffice((p) => ({ ...p, radius: e.target.value }))}
+                disabled={!canEditOffice}
+                placeholder="350"
+                className="w-28 px-2 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring disabled:bg-muted/60 disabled:text-muted-foreground/70"
+              />
+              <span className="text-[11px] text-muted-foreground">metres</span>
+            </div>
+          </FieldGroup>
+        </div>
+        <div className="px-3 py-2 border-t border-border flex flex-wrap items-center gap-2">
+          {canEditOffice ? (
+            <>
+              <button
+                type="button"
+                onClick={useMyLocation}
+                disabled={officeLocating || officeSaving}
+                className="flex items-center gap-1.5 px-2.5 py-1 border border-border text-xs font-normal text-foreground rounded-md hover:bg-muted/60 transition-all disabled:opacity-60"
+              >
+                <Icon name="Crosshair" size={14} />
+                {officeLocating ? 'Finding…' : 'Use my current location'}
+              </button>
+              <button
+                type="button"
+                onClick={() => saveOffice(false)}
+                disabled={officeSaving}
+                className="flex items-center gap-1.5 px-2.5 py-1 bg-primary hover:bg-primary/90 text-white text-xs font-medium rounded-md transition-all disabled:opacity-60"
+              >
+                <Icon name="Save" size={14} />
+                {officeSaving ? 'Saving…' : 'Save location'}
+              </button>
+              {officeSet && (
+                <button
+                  type="button"
+                  onClick={() => saveOffice(true)}
+                  disabled={officeSaving}
+                  className="px-2.5 py-1 text-xs font-normal text-destructive rounded-md hover:bg-destructive/10 transition-all disabled:opacity-60"
+                >
+                  Turn off location check
+                </button>
+              )}
+            </>
+          ) : (
+            <p className="text-[11px] text-muted-foreground">Only the company admin can change the office location.</p>
+          )}
+          {officeMsg && (
+            <span className={`text-[11px] ${officeMsg.ok ? 'text-emerald-600' : 'text-destructive'}`}>{officeMsg.text}</span>
+          )}
         </div>
       </div>
 

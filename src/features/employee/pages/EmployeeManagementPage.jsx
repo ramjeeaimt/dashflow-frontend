@@ -233,7 +233,8 @@ const EmployeeManagement = () => {
         lastName: employeeData.lastName || '',
         email: employeeData.email || '',
         phone: employeeData.phone || '',
-        password: 'welcome123',
+        // No fixed password: the server makes a random first password and
+        // emails it, and an edit must never reset someone's password.
         companyId: user?.company?.id || '',
         departmentId: employeeData.departmentId || '',
         designationId: employeeData.designationId || '',

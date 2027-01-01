@@ -6,6 +6,20 @@ import { playNotificationSound } from '../utils/notificationSound';
 import { realtimeState } from '../utils/activeChat';
 import { chatToast, showNotificationToast } from './useRealtimeNotifications';
 
+/** A random id for this browser, kept across visits (the user agent is the same on many laptops). */
+const browserDeviceId = () => {
+    try {
+        let id = localStorage.getItem('fcm_device_id');
+        if (!id) {
+            id = (window.crypto?.randomUUID?.() || `web-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+            localStorage.setItem('fcm_device_id', id);
+        }
+        return id;
+    } catch {
+        return undefined;
+    }
+};
+
 export const usePushNotifications = (userId) => {
 
     const requestAndSaveToken = useCallback(async () => {
@@ -32,7 +46,7 @@ export const usePushNotifications = (userId) => {
                     console.log('FCM Token Generated successfully');
 
                     // Send to backend
-                    await notificationService.saveFcmToken(token, 'web', navigator.userAgent);
+                    await notificationService.saveFcmToken(token, 'web', browserDeviceId());
 
                     // Save locally so we can delete it on logout
                     localStorage.setItem('fcm_token', token);
@@ -56,8 +70,8 @@ export const usePushNotifications = (userId) => {
         if (!messaging) return;
 
         const unsubscribe = onMessage(messaging, (payload) => {
-            //  Reactively fetch the latest notifications for the UI dropdown!
-            useNotificationStore.getState().fetchNow();
+            // Refresh the bell list (one fetch even if many pushes arrive together).
+            useNotificationStore.getState().fetchSoon();
 
             // While the live connection is up it already showed this toast and
             // played the sound; showing it again here would double it.
@@ -73,6 +87,9 @@ export const usePushNotifications = (userId) => {
                 chatToast({ channelId: data.channelId, title, body, mentioned: /mentioned you/i.test(title) });
                 return;
             }
+
+            // Our own action (for example a task we just moved) stays silent.
+            if (data.actorUserId && data.actorUserId === userId) return;
 
             showNotificationToast({ title, body });
             const quiet = data.selfAction === 'true' || data.type === 'TASK_ACTIVITY';

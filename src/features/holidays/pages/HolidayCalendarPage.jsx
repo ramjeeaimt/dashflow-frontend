@@ -105,25 +105,19 @@ const HolidayCalendarPage = () => {
     if (!companyId) return;
     try {
       if (form.isRange && form.dates && form.dates.length > 0) {
-        const existingHolidays = holidays || [];
-        const newDatesSet = new Set(form.dates);
-
-        // Keep existing holidays outside of this range
-        const retained = existingHolidays.filter((h) => !newDatesSet.has(h.date));
-
-        // Create an entry for each date in the range
-        const newItems = form.dates.map((d, idx) => ({
-          id: `hol_${Date.now()}_${idx}_${Math.random().toString(36).substring(2, 6)}`,
+        // One holiday per date; dates that already have a holiday are kept, not replaced.
+        const newItems = form.dates.map((d) => ({
           name: form.name,
           date: d,
           type: form.type || 'full',
           category: form.category || 'Festival',
           description: form.description || '',
         }));
-
-        const merged = [...retained, ...newItems].sort((a, b) => (a.date > b.date ? 1 : -1));
-        await holidayService.bulkSaveHolidays(companyId, merged);
-        toast.success(`Added ${newItems.length} holiday dates for "${form.name}"!`);
+        const { added, skipped } = await holidayService.addHolidays(companyId, newItems);
+        toast.success(
+          `Added ${added} holiday date${added === 1 ? '' : 's'} for "${form.name}"` +
+            (skipped ? ` (${skipped} skipped: already a holiday)` : ''),
+        );
       } else if (form.id) {
         await holidayService.updateHoliday(companyId, form.id, form);
         toast.success(`Updated "${form.name}"`);
@@ -167,18 +161,9 @@ const HolidayCalendarPage = () => {
     }
     if (!selectedPresets || !selectedPresets.length) return;
     try {
-      // Merge with existing holidays without duplicating dates
-      const existingDateSet = new Set((holidays || []).map((h) => h.date));
-      const newItems = selectedPresets
-        .filter((p) => !existingDateSet.has(p.date))
-        .map((p, idx) => ({
-          ...p,
-          id: `hol_${Date.now()}_${idx}_${Math.random().toString(36).substring(2, 6)}`,
-        }));
-
-      const merged = [...(holidays || []), ...newItems].sort((a, b) => (a.date > b.date ? 1 : -1));
-      await holidayService.bulkSaveHolidays(companyId, merged);
-      toast.success(`Imported ${newItems.length} holidays for ${selectedYear}!`);
+      // Added one by one; dates that already have a holiday are skipped.
+      const { added } = await holidayService.addHolidays(companyId, selectedPresets);
+      toast.success(`Imported ${added} holidays for ${selectedYear}!`);
       await fetchHolidays();
     } catch (err) {
       console.error('Import presets error:', err);

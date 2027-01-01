@@ -8,6 +8,7 @@ import {
   Hash,
   Loader2,
   Lock,
+  LogOut,
   Pin,
   Search,
   Star,
@@ -37,6 +38,7 @@ export default function ChannelDetailsModal({
   onAddMembers,
   onMessageMember,
   onOpenThread,
+  onLeft,
 }) {
   const [tab, setTab] = useState(initialTab);
   const [detail, setDetail] = useState(null);
@@ -163,6 +165,22 @@ export default function ChannelDetailsModal({
       toast.success(updated.isMuted ? 'Muted. You will only hear @mentions here.' : 'Notifications on');
     } catch {
       toast.error('Could not update notifications.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const leaveChannel = async () => {
+    const owner = detail?.canManage ? ' You are an owner, so another member will become the owner.' : '';
+    if (!window.confirm(`Leave #${channel.name}?${owner}`)) return;
+    setSaving(true);
+    try {
+      await apiClient.post(endpoints.LEAVE(channel.id));
+      toast.success(`You left #${channel.name}`);
+      onClose();
+      onLeft?.(channel.id);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not leave the channel.');
     } finally {
       setSaving(false);
     }
@@ -333,6 +351,16 @@ export default function ChannelDetailsModal({
                       >
                         <Copy size={14} /> Copy link
                       </button>
+                      {!isDm && (
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={leaveChannel}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs hover:bg-muted disabled:opacity-50"
+                        >
+                          <LogOut size={14} /> Leave channel
+                        </button>
+                      )}
                     </div>
                     {!isDm && (
                       <form
