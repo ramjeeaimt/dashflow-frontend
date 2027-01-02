@@ -4,6 +4,8 @@ import apiClient from "../../../api/client";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import { employeeService } from "../../../services/employee.service";
 import useModalBehavior from '../../../hooks/useModalBehavior';
+import { formatCurrency } from "../projectUtils";
+import ProjectAttachmentsSection from "./ProjectAttachmentsSection";
 
 const ProjectDetailsModal = ({ projectId, onClose }) => {
   useModalBehavior(!!projectId, onClose);
@@ -108,7 +110,7 @@ const ProjectDetailsModal = ({ projectId, onClose }) => {
                                 <MetricCard 
                                     icon={<DollarSign size={16} className="text-primary" />} 
                                     label="Project Budget" 
-                                    value={`₹${(project.totalPayment || project.budget || 0).toLocaleString()}`} 
+                                    value={formatCurrency(project.totalPayment || project.budget || 0, project.currency)} 
                                 />
                                 <MetricCard 
                                     icon={<Clock size={16} className="text-primary" />} 
@@ -164,6 +166,14 @@ const ProjectDetailsModal = ({ projectId, onClose }) => {
                                             )}
                                         </div>
                                     </div>
+
+                                    {/* Project Documents & PDFs */}
+                                    <ProjectAttachmentsSection
+                                        projectId={project.id}
+                                        attachments={project.attachments || []}
+                                        canEdit={true}
+                                        onUpdated={(updated) => setProject((prev) => ({ ...prev, ...updated }))}
+                                    />
 
                                     {/* Invoice History Section */}
                                     <div className="bg-card border border-border overflow-hidden">
@@ -263,11 +273,11 @@ const ProjectDetailsModal = ({ projectId, onClose }) => {
                                         <div className="grid grid-cols-2 gap-4 mt-6 pt-6 border-t border-border">
                                             <div>
                                                 <p className="text-[9px] font-bold text-muted-foreground/70 uppercase tracking-wide mb-1">Received</p>
-                                                <p className="text-sm font-bold text-foreground">₹{project.paymentReceived?.toLocaleString()}</p>
+                                                <p className="text-sm font-bold text-foreground">{formatCurrency(project.paymentReceived, project.currency)}</p>
                                             </div>
                                             <div className="text-right">
                                                 <p className="text-[9px] font-bold text-muted-foreground/70 uppercase tracking-wide mb-1">Outstanding</p>
-                                                <p className="text-sm font-bold text-rose-600">₹{(project.totalPayment - project.paymentReceived)?.toLocaleString()}</p>
+                                                <p className="text-sm font-bold text-rose-600">{formatCurrency(Number(project.totalPayment || 0) - Number(project.paymentReceived || 0), project.currency)}</p>
                                             </div>
                                         </div>
                                     </div>

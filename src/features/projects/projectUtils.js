@@ -102,8 +102,27 @@ export const decorateProject = (project) => {
   };
 };
 
-export const formatCurrency = (value) =>
-  `₹${Number(value || 0).toLocaleString("en-IN")}`;
+export const CURRENCY_OPTIONS = [
+  { code: "INR", symbol: "₹", label: "INR (₹)" },
+  { code: "AUD", symbol: "A$", label: "AUD (A$)" },
+  { code: "USD", symbol: "$", label: "USD ($)" },
+  { code: "EUR", symbol: "€", label: "EUR (€)" },
+  { code: "GBP", symbol: "£", label: "GBP (£)" },
+  { code: "CAD", symbol: "C$", label: "CAD (C$)" },
+  { code: "SGD", symbol: "S$", label: "SGD (S$)" },
+  { code: "AED", symbol: "AED ", label: "AED" },
+];
+
+export const getCurrencySymbol = (currency = "INR") => {
+  const code = String(currency || "INR").toUpperCase();
+  return CURRENCY_OPTIONS.find((c) => c.code === code)?.symbol || `${code} `;
+};
+
+export const formatCurrency = (value, currency = "INR") => {
+  const code = String(currency || "INR").toUpperCase();
+  const locale = code === "INR" ? "en-IN" : "en-AU";
+  return `${getCurrencySymbol(code)}${Number(value || 0).toLocaleString(locale)}`;
+};
 
 export const formatDate = (value) => {
   if (!value) return "No deadline";

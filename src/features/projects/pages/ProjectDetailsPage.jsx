@@ -35,6 +35,7 @@ import {
   deadlineLabel,
   initials,
 } from "../projectUtils";
+import ProjectAttachmentsSection from "../components/ProjectAttachmentsSection";
 
 const TABS = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
@@ -357,12 +358,12 @@ const ProjectDetails = () => {
                     <Stat
                       icon={<Wallet size={14} />}
                       label="Contract value"
-                      value={formatCurrency(project.totalPayment)}
+                      value={formatCurrency(project.totalPayment, project.currency)}
                     />
                     <Stat
                       icon={<Wallet size={14} />}
                       label="Outstanding"
-                      value={formatCurrency(project.outstandingPayment)}
+                      value={formatCurrency(project.outstandingPayment, project.currency)}
                       emphasis={project.outstandingPayment > 0 ? "text-error" : undefined}
                     />
 </>}
@@ -415,6 +416,12 @@ const ProjectDetails = () => {
                       </Card>
 
 {!project.limitedView && <>
+                      <ProjectAttachmentsSection
+                        projectId={project.id}
+                        attachments={project.attachments || []}
+                        canEdit={!project.limitedView}
+                        onUpdated={(updated) => setProject(decorateProject(updated))}
+                      />
                       <Card title="Links">
                         <div className="divide-y-[0.5px] divide-border -my-1">
                           <LinkRow
@@ -490,28 +497,28 @@ const ProjectDetails = () => {
                     <Stat
                       icon={<Wallet size={14} />}
                       label="Contract value"
-                      value={formatCurrency(project.totalPayment)}
+                      value={formatCurrency(project.totalPayment, project.currency)}
                     />
                     <Stat
                       icon={<Wallet size={14} />}
                       label="Collected"
-                      value={formatCurrency(project.paymentReceived)}
+                      value={formatCurrency(project.paymentReceived, project.currency)}
                       emphasis="text-success"
                     />
                     <Stat
                       icon={<Wallet size={14} />}
                       label="Outstanding"
-                      value={formatCurrency(project.outstandingPayment)}
+                      value={formatCurrency(project.outstandingPayment, project.currency)}
                       emphasis={project.outstandingPayment > 0 ? "text-error" : "text-success"}
                     />
                   </div>
                   <Card title="Payment Progress">
                     <div className="flex items-baseline justify-between mb-1.5">
                       <span className="text-base font-medium text-foreground tracking-tight">
-                        {formatCurrency(project.paymentReceived)}
+                        {formatCurrency(project.paymentReceived, project.currency)}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        of {formatCurrency(project.totalPayment)}
+                        of {formatCurrency(project.totalPayment, project.currency)}
                       </span>
                     </div>
                     <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
@@ -532,7 +539,7 @@ const ProjectDetails = () => {
                         }
                       >
                         {project.outstandingPayment > 0
-                          ? `${formatCurrency(project.outstandingPayment)} due`
+                          ? `${formatCurrency(project.outstandingPayment, project.currency)} due`
                           : "Fully paid"}
                       </span>
                     </div>

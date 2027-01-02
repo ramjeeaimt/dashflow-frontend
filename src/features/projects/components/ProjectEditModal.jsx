@@ -4,6 +4,7 @@ import apiClient from "../../../api/client";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import { toast } from "react-hot-toast";
 import useModalBehavior from '../../../hooks/useModalBehavior';
+import { CURRENCY_OPTIONS } from "../projectUtils";
 
 const ProjectEditModal = ({ projectId, onClose, onSaveSuccess }) => {
   useModalBehavior(!!projectId, onClose);
@@ -20,6 +21,7 @@ const ProjectEditModal = ({ projectId, onClose, onSaveSuccess }) => {
         deploymentLink: "",
         totalPayment: "",
         paymentReceived: "",
+        currency: "INR",
         assignedEmployeeIds: [],
         notes: "",
         isCompanyProject: false
@@ -179,10 +181,25 @@ const ProjectEditModal = ({ projectId, onClose, onSaveSuccess }) => {
 
                             <hr className="border-border dark:border-slate-800" />
 
-                            {/* Financials & Links Section */}
+            {/* Financials & Links Section */}
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div className="flex flex-col">
+                                    <label className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wide mb-2 ml-1">Currency</label>
+                                    <select
+                                        name="currency"
+                                        value={project.currency || "INR"}
+                                        onChange={handleChange}
+                                        className="w-full bg-muted/60 dark:bg-sidebar border border-border dark:border-slate-800 px-4 py-3 rounded-lg text-sm font-medium outline-none"
+                                    >
+                                        {CURRENCY_OPTIONS.map((c) => (
+                                            <option key={c.code} value={c.code}>{c.label}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <FormInput label="Total Payment" name="totalPayment" type="number" value={project.totalPayment} onChange={handleChange} />
+                                <FormInput label="Payment Received" name="paymentReceived" type="number" value={project.paymentReceived} onChange={handleChange} />
+                            </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <FormInput label="Total Payment (₹)" name="totalPayment" type="number" value={project.totalPayment} onChange={handleChange} />
-                                <FormInput label="Payment Received (₹)" name="paymentReceived" type="number" value={project.paymentReceived} onChange={handleChange} />
                                 <FormInput label="GitHub Repository" name="githubLink" value={project.githubLink} onChange={handleChange} placeholder="https://..." />
                                 <FormInput label="Deployment URL" name="deploymentLink" value={project.deploymentLink} onChange={handleChange} placeholder="https://..." />
                             </div>

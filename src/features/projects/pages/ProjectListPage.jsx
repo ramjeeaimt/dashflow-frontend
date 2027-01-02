@@ -470,7 +470,7 @@ const ProjectTable = ({ projects, onOpen, onEdit, onDelete }) => (
 
               {!project.limitedView && (<td className="px-3 py-3 align-middle whitespace-nowrap">
                 <div className="text-sm font-medium text-foreground tabular-nums">
-                  {formatCurrency(project.totalPayment)}
+                  {formatCurrency(project.totalPayment, project.currency)}
                 </div>
                 <div className="mt-1.5 flex items-center gap-2">
                   <div className="h-1.5 w-16 shrink-0 rounded-full bg-muted overflow-hidden">
